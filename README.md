@@ -62,12 +62,8 @@ npm run build     # production build
 | --- | --- |
 | [docs/SETUP.md](docs/SETUP.md) | Database, sign-in, AI keys, hosting |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How the pieces fit, data flow, security |
-| [docs/PANTRY.md](docs/PANTRY.md) | Receipts, OCR, kitchen scene, cooking and nutrition in detail |
-| [docs/TESTING.md](docs/TESTING.md) | What to click to check each feature |
-| [docs/STYLE.md](docs/STYLE.md) | The visual style ("Garden") |
 | [docs/kitchen-layout.md](docs/kitchen-layout.md) | The kitchen layout file format |
 | [docs/EXERCISE-IMPORT.md](docs/EXERCISE-IMPORT.md) | Optional import of about 850 exercises |
-| [CHANGELOG.md](CHANGELOG.md) | What changed and why |
 
 ## Project layout
 ```

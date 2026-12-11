@@ -3,7 +3,7 @@
 @import "tw-animate-css";
 
 /*
- * Design tokens. The rules are in docs/STYLE.md; the sheets are at /design (dev only).
+ * Design tokens. The sheets are at /design (dev only).
  * Three themes (data-theme on <html>): garden (default), clay, tide. Each has a light and a dark set (.dark on <html>).
  * Components use the semantic names only (bg-card, text-muted-foreground, shadow-card, ...), never a raw colour.
  */
