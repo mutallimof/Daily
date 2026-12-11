@@ -1,0 +1,105 @@
+# Setup and deployment
+
+Everything you need to run your own copy: a Supabase project (database and sign-in), a host (Vercel or Cloudflare Pages) and, optionally, a free AI provider key.
+
+## 1. What you need
+- Node 22 or newer and npm
+- A free [Supabase](https://supabase.com) project
+- A free account on [Vercel](https://vercel.com) or [Cloudflare Pages](https://pages.cloudflare.com) to host it
+- Optional: a free AI key (see section 5)
+
+## 2. Run it locally
+1. `npm install`
+2. Copy `.env.example` to `.env` and fill in your Supabase URL and publishable key (Supabase > Project Settings > API).
+3. `npm run dev`, open the address it prints, create an account.
+
+`.env` is git-ignored. Never commit it, and never put the `service_role` / `sb_secret_` key anywhere: the app does not use it.
+
+## 3. Database (Supabase SQL editor)
+1. Open your project, then **SQL Editor > New query**.
+2. Run `setup.sql` once (base schema and exercise library).
+3. Run every file in `migrations/` in numeric order, once each: open the file, copy everything, paste, **Run**. Each file is safe to run again and ends with "Success. No rows returned".
+4. Check: **Table Editor** lists the tables, each with an "RLS enabled" badge.
+
+| File | Adds | Used by |
+| --- | --- | --- |
+| `0002_workout_logs.sql` | `workout_logs`, `workout_sets` | Start workout, progress, next suggested session |
+| `0003_body_weight_logs.sql` | `body_weight_logs` | Weigh-ins on the Profile page |
+| `0004_pantry.sql` | `pantry_locations`, `pantry_items`, `pantry_settings` | Pantry items |
+| `0005_product_aliases.sql` | `product_aliases` | Dictionary, receipt matching and learning |
+| `0006_pantry_ai_check.sql` | AI check columns | Optional AI check on receipt import |
+| `0007_kitchen_zones.sql` | `kitchen_zones` | Original kitchen map |
+| `0008_recipes.sql` | recipes, ingredients, nutrition, cooked log, `cook_recipe` and `undo_cook` | Cooking |
+| `0009_kitchen_scene.sql` | `kitchen_layouts`, icons and shelves | Illustrated kitchen |
+| `0010_categories_places.sql` | categories, places that accept categories | Receipt placement, Organize |
+| `0011_ai_chat_shopping.sql` | AI chat settings, `shopping_list` | Cooking chat, Shopping |
+| `0012_nutrition_macros.sql` | carbs, fat and portions | Nutrition "Eaten" section |
+| `0015_ai_cache.sql` | `ai_cache` | Cached AI answers for receipt lines |
+
+Numbers 0013 and 0014 are intentionally missing: they belonged to a removed feature. Until a file is run, the screen that needs it shows "Could not load this". The rest of the app keeps working.
+
+## 4. Sign-in and redirect addresses
+In Supabase > **Authentication > URL Configuration**:
+1. **Site URL:** your live address, `https://YOUR-DOMAIN`.
+2. **Redirect URLs:** add `https://YOUR-DOMAIN/**` and `http://localhost:5173/**` (use the port `npm run dev` prints).
+
+**Google sign-in (optional):** Supabase > Authentication > Providers > Google, paste the Client ID and Secret from Google Cloud Console (APIs & Services > Credentials). In that OAuth client add `https://<your-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI.
+
+**Password reset:** Authentication > Email Templates > Reset Password must use `{{ .ConfirmationURL }}` (the default does). The built-in mail sender allows only a few emails an hour; add your own SMTP under Authentication > SMTP for more.
+
+## 5. AI (optional)
+The app works without AI. With a key, you get the gym coach, plan generation, the cooking chat and the AI check on receipt lines. All calls go through the server (`src/features/gym/ai-provider.server.ts`); keys never reach the browser. Do not use a `VITE_` prefix for AI keys.
+
+Main provider (default Gemini, free tier from [Google AI Studio](https://aistudio.google.com/apikey)):
+
+| Variable | Meaning |
+| --- | --- |
+| `AI_API_KEY` | your key |
+| `AI_PROVIDER`, `AI_BASE_URL` | provider and its OpenAI-style address (see `.env.example`) |
+| `AI_MODEL` | main model, default `gemini-3.6-flash` |
+| `AI_LIGHT_MODEL` | smaller model for easy jobs such as receipt lines (optional) |
+| `AI_FALLBACK_MODEL` | tried when the main model has no quota |
+
+**Free-tier fallback chain.** Free quotas run out. You can add up to four more providers; when one is out of quota the next answers, and the exhausted one is skipped for a while:
+
+| Variable | Example |
+| --- | --- |
+| `AI_FB1_BASE_URL` | `https://api.groq.com/openai/v1` |
+| `AI_FB1_API_KEY` | your Groq key |
+| `AI_FB1_MODEL` | `llama-3.3-70b-versatile` |
+| `AI_FB1_LIGHT_MODEL` | `llama-3.1-8b-instant` (optional) |
+
+Repeat as `AI_FB2_*` to `AI_FB4_*`. A set with a missing value is ignored. Check each provider's data policy: some free tiers may use prompts for training unless you opt out.
+
+If the cooking chat cannot be answered because every provider is out of quota, the message waits and is sent again by itself once the quota is back (only while the app is open).
+
+**Which data is sent:** your message and, for the cooking chat, your stock names, amounts, units and recipe titles. Never receipts, photos or dates.
+
+## 6. Deploy
+Both hosts build the same code.
+
+- **Build command:** `npm run build` · **Install command:** `npm install` · **Node:** 22 or newer
+- Set the environment variables in the host's dashboard *before* the first build. The `VITE_*` ones are baked into the build.
+
+| Name | Value |
+| --- | --- |
+| `VITE_SUPABASE_URL`, `SUPABASE_URL` | `https://<ref>.supabase.co` |
+| `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_...` (or the legacy `anon` key) |
+| `AI_*` | optional, see section 5 |
+
+**Vercel:** Add New > Project, import the GitHub repo, framework preset **Other**, leave the output directory empty, add the variables, Deploy.
+
+**Cloudflare Pages:** Workers & Pages > Create > Pages > Connect to Git. Framework preset **None**, build command `npm run build`, output directory `dist`, add the variables and `NODE_VERSION` = `22`, Save and Deploy.
+
+After the first deploy, put the live address into Supabase (section 4).
+
+## 7. Install on a phone
+Open the deployed address over https. Android Chrome: menu > **Install app**. iPhone Safari: Share > **Add to Home Screen**. The offline shell only runs on the production build, not on `npm run dev`.
+
+## 8. Optional features
+- **Receipts (photo OCR):** the first photo downloads the OCR engine and German data once from a CDN. The photo never leaves your device. The in-app camera needs https or localhost. The thresholds for "too dark / blurry / small" are in `src/features/pantry/photo-config.ts`.
+- **Measure OCR on your own photos:** put photos and expected text in `scripts/ocr-eval/samples/` (git-ignored) and run `npm run ocr:eval`. See `scripts/ocr-eval/README.md`.
+- **Nutrition data:** filled once from USDA FoodData Central the first time you open the Cook tab. It holds energy and protein only; add carbs, fat and foods it lacks under Cook > Nutrition.
+- **Kitchen layout:** starts with a default template. Edit it in Pantry > Settings, or import a layout file (`docs/kitchen-layout.md`).
+- **Screenshots and overlap check:** `node scripts/kitchen-shots/shoot.mjs screenshots/kitchen` and `npx tsx scripts/kitchen-shots/layout-check.ts` (need Microsoft Edge; set `EDGE_PATH` otherwise).
+- **Shopping rows added by the AI:** nothing is deleted for you. Remove them with the trash button in Cook > Shopping.
