@@ -63,6 +63,9 @@ export function todayTotals(logs: readonly CookedLog[], now: Date): Totals {
   return sumMeals(activeMeals(logs).filter((l) => sameDay(l.cooked_at, now)));
 }
 
+/** What was eaten on one local day. */
+export const dayTotals = (logs: readonly CookedLog[], date: Date): Totals => sumMeals(activeMeals(logs).filter((l) => sameDay(l.cooked_at, date)));
+
 export type DayBar = Totals & { key: string; date: Date };
 
 /** The last `count` days ending today, oldest first, each with what was eaten that day (days with nothing are zero). */

@@ -35,6 +35,45 @@ export type Database = {
         }
         Relationships: []
       }
+      meal_plan: {
+        Row: {
+          created_at: string
+          day: string
+          id: string
+          kcal: number | null
+          people: number
+          protein_g: number | null
+          recipe_id: string | null
+          slot: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          day: string
+          id?: string
+          kcal?: number | null
+          people?: number
+          protein_g?: number | null
+          recipe_id?: string | null
+          slot: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          id?: string
+          kcal?: number | null
+          people?: number
+          protein_g?: number | null
+          recipe_id?: string | null
+          slot?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       chat_messages: {
         Row: {
           content: string

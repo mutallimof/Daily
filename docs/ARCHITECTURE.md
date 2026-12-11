@@ -35,13 +35,15 @@ All model calls go through `src/features/gym/ai-provider.server.ts`.
 ## Data flows
 **Receipt to pantry.** Input (paste, PDF, HTML or photo) > photo helper and OCR (browser) > `receipt.ts` parse > `normalize.ts` and `match.ts` against the dictionary > `review.ts` review lines > save to `pantry_items`, and corrections to `product_aliases` (`learn.ts`). Lines the dictionary cannot match can optionally be sent as text to the AI for a suggestion, which is only applied when you accept it.
 
+**Week plan.** `week-plan.ts` plans days x meals greedily from saved recipes: each chosen meal takes its food out of a copy of the pantry, so no food is counted twice, and recipes score for coverage, food that expires soon and variety. Energy and protein come from the nutrition table, never from the AI. The calendar is stored in `meal_plan` (one meal per day and slot, migration 0016); "Cook and log" reuses the normal cook flow.
+
 **Cooking.** `can-cook.ts` ranks recipes against the pantry (units convert only within weight or volume, never between pieces and grams). "Cook this" calls the database function `cook_recipe`, which reduces pantry amounts and writes the cooked log in one transaction. `undo_cook` restores them.
 
 **Kitchen scene.** A layout file (`default-layout.json`, schema in `docs/kitchen-layout.md`) lists cabinets and shelves. The scene is drawn as SVG by code; a view state machine (`view-machine.ts`) handles open, zoom, back and reduced motion.
 
 ## Testing
 - Pure logic has unit tests; screens have Testing Library tests with mocked server functions.
-- `src/test/migrations.test.ts` and `ai-cache-migration.test.ts` run the SQL on PGlite (Postgres in memory) with a stand-in for `auth.uid()`, checking that migrations can run twice, that row-level security separates users, and that `cook_recipe` is all-or-nothing. This does not test Supabase itself.
+- `src/test/migrations.test.ts` and `ai-cache-migration.test.ts` and `meal-plan-migration.test.ts` run the SQL on PGlite (Postgres in memory) with a stand-in for `auth.uid()`, checking that migrations can run twice, that row-level security separates users, and that `cook_recipe` is all-or-nothing. This does not test Supabase itself.
 - `src/test/layout-check.test.ts` starts its own small dev server and opens every kitchen view in headless Microsoft Edge, failing if text or buttons overlap. It is skipped when Edge is not installed. It takes about two minutes, so it is the slowest test.
 
 ## Decisions worth knowing

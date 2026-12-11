@@ -34,6 +34,7 @@ Everything you need to run your own copy: a Supabase project (database and sign-
 | `0010_categories_places.sql` | categories, places that accept categories | Receipt placement, Organize |
 | `0011_ai_chat_shopping.sql` | AI chat settings, `shopping_list` | Cooking chat, Shopping |
 | `0012_nutrition_macros.sql` | carbs, fat and portions | Nutrition "Eaten" section |
+| `0016_meal_plan.sql` | `meal_plan` | Cook > Plan (meal calendar) |
 | `0015_ai_cache.sql` | `ai_cache` | Cached AI answers for receipt lines |
 
 Numbers 0013 and 0014 are intentionally missing: they belonged to a removed feature. Until a file is run, the screen that needs it shows "Could not load this". The rest of the app keeps working.

@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { ChefHat, NotebookText, Salad, ShoppingCart, Sparkles } from "lucide-react";
+import { CalendarDays, ChefHat, NotebookText, Salad, ShoppingCart, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CanCookTab } from "./CanCookTab";
 import { ChatTab } from "./ChatTab";
 import { NutritionTab } from "./NutritionTab";
+import { PlanTab } from "./PlanTab";
 import { RecipesTab } from "./RecipesTab";
 import { ShoppingTab } from "./ShoppingTab";
 
 const VIEWS = [
+  { id: "plan", label: "Plan", icon: CalendarDays },
   { id: "cook", label: "Can cook", icon: ChefHat },
   { id: "recipes", label: "Recipes", icon: NotebookText },
   { id: "chat", label: "Ask AI", icon: Sparkles },
@@ -18,18 +20,19 @@ const VIEWS = [
 type View = (typeof VIEWS)[number]["id"];
 
 export function CookPage() {
-  const [view, setView] = useState<View>("cook");
+  const [view, setView] = useState<View>("plan");
   return (
     // The tabs sit at the bottom, where the dock is on other screens, so a thumb reaches them.
     <div className="flex min-h-[calc(100dvh-6.5rem)] flex-col gap-4">
       <div className="flex flex-1 flex-col">
+        {view === "plan" && <PlanTab />}
         {view === "cook" && <CanCookTab />}
         {view === "recipes" && <RecipesTab />}
         {view === "chat" && <ChatTab />}
         {view === "shopping" && <ShoppingTab />}
         {view === "nutrition" && <NutritionTab />}
       </div>
-      <div role="tablist" aria-label="Cook" className="sticky bottom-2 z-20 grid h-16 grid-cols-5 rounded-full border bg-card/95 px-1.5 shadow-pop backdrop-blur">
+      <div role="tablist" aria-label="Cook" className="sticky bottom-2 z-20 grid h-16 grid-cols-6 rounded-full border bg-card/95 px-1.5 shadow-pop backdrop-blur">
         {VIEWS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

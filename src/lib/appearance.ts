@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
 
-/** Look of the app on this device: one of three themes, and light, dark or whatever the system says. */
+/** Look of the app on this device: one of four themes, and light, dark or whatever the system says. */
 export const THEMES = [
+  { id: "paper", label: "Paper", fonts: "Instrument Serif + Geist", swatch: ["#F3EFE6", "#C8391B", "#1C1B18"] },
   { id: "garden", label: "Garden", fonts: "Bricolage Grotesque + Figtree", swatch: ["#F7F6F0", "#22C55E", "#10261C"] },
   { id: "clay", label: "Clay", fonts: "Fraunces + DM Sans", swatch: ["#F6F1E8", "#B85C38", "#33261C"] },
   { id: "tide", label: "Tide", fonts: "Space Grotesk + IBM Plex Sans", swatch: ["#F4F6FA", "#2F5BD8", "#131C36"] },
@@ -12,12 +13,13 @@ export const MODES = ["system", "light", "dark"] as const;
 export type Mode = (typeof MODES)[number];
 
 export type Appearance = { theme: ThemeId; mode: Mode };
-export const DEFAULT_APPEARANCE: Appearance = { theme: "garden", mode: "system" };
+export const DEFAULT_APPEARANCE: Appearance = { theme: "paper", mode: "system" };
 
 export const APPEARANCE_KEY = "lifeplan.appearance";
 
 /** Browser bar colour per theme: [light, dark]. Close to each theme's --background. */
 const BAR: Record<ThemeId, readonly [string, string]> = {
+  paper: ["#F3EFE6", "#161513"],
   garden: ["#F7F6F0", "#0D1410"],
   clay: ["#F6F1E8", "#16120E"],
   tide: ["#F4F6FA", "#0C1120"],
@@ -63,7 +65,7 @@ export function applyAppearance(a: Appearance): void {
  * Runs in <head> before the first paint, so the page never flashes the wrong theme.
  * Kept as text because it must not wait for the app bundle; it mirrors parseAppearance and applyAppearance.
  */
-export const APPEARANCE_SCRIPT = `(function(){try{var d=document.documentElement,v=JSON.parse(localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)})||"{}")||{},t=${JSON.stringify(THEMES.map((t) => t.id))}.indexOf(v.theme)<0?"garden":v.theme,m=v.mode,k=m==="dark"||(m!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);d.dataset.theme=t;d.classList.toggle("dark",k);var b=${JSON.stringify(BAR)},c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute("content",b[t][k?1:0])}catch(e){}})()`;
+export const APPEARANCE_SCRIPT = `(function(){try{var d=document.documentElement,v=JSON.parse(localStorage.getItem(${JSON.stringify(APPEARANCE_KEY)})||"{}")||{},t=${JSON.stringify(THEMES.map((t) => t.id))}.indexOf(v.theme)<0?"paper":v.theme,m=v.mode,k=m==="dark"||(m!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);d.dataset.theme=t;d.classList.toggle("dark",k);var b=${JSON.stringify(BAR)},c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute("content",b[t][k?1:0])}catch(e){}})()`;
 
 const listeners = new Set<() => void>();
 let current: Appearance | null = null;

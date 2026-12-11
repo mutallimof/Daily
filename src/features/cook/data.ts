@@ -6,6 +6,7 @@ import type { CookedLog } from "./cooked";
 import type { Amounts } from "./nutrition";
 import { NUTRITION_SEED } from "./nutrition-seed";
 import { cleanIngredients, type RecipeDraft } from "./recipes";
+import { addDays, dayKeyOf, type Slot } from "./week-plan";
 
 export type Recipe = Tables<"recipes">;
 export type RecipeIngredient = Tables<"recipe_ingredients">;
@@ -183,5 +184,30 @@ export const shopping = {
   },
   async clearDone(): Promise<void> {
     check(await supabase.from("shopping_list").delete().eq("done", true));
+  },
+};
+
+export type MealPlanRow = Tables<"meal_plan">;
+
+/** Planned meals from yesterday on (what the calendar shows). */
+export const mealPlanQuery = queryOptions({
+  queryKey: ["cook", "plan"],
+  queryFn: async (): Promise<MealPlanRow[]> => {
+    const from = dayKeyOf(addDays(new Date(), -1));
+    return check(await supabase.from("meal_plan").select("*").gte("day", from).order("day")) ?? [];
+  },
+});
+
+export type MealInput = { day: string; slot: Slot; recipe_id: string | null; title: string; people: number; kcal: number | null; protein_g: number | null };
+
+export const mealPlan = {
+  /** Adds meals, or replaces the meal in the same day and slot. */
+  async save(meals: readonly MealInput[]): Promise<void> {
+    if (!meals.length) return;
+    const user_id = await uid();
+    check(await supabase.from("meal_plan").upsert(meals.map((m) => ({ ...m, user_id })), { onConflict: "user_id,day,slot" }));
+  },
+  async remove(id: string): Promise<void> {
+    check(await supabase.from("meal_plan").delete().eq("id", id));
   },
 };

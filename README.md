@@ -20,6 +20,8 @@ Built as a full-stack TypeScript project: React 19 on TanStack Start, Supabase (
 
 **Cooking**
 - Your own recipes with calories and protein computed from a nutrition table (USDA data), never from an AI
+- Week plan: a meal calendar for breakfast, lunch and dinner, and "Plan my week" for N days and 1 to 6 people from recipes and the food in your pantry, with what is missing
+- Calories and protein per meal, per day and per week, from a nutrition table; "Food at home" shows how many days the pantry feeds you
 - "What can I cook": recipes ranked against your pantry, food that expires soon first
 - "Cook this" removes used food in one all-or-nothing database transaction, with undo
 - Optional AI cooking chat
@@ -70,7 +72,7 @@ npm run build     # production build
 src/routes/            pages (file-based; routeTree.gen.ts is generated, do not edit)
 src/features/gym/      plan, workouts, progress, exercise library, AI provider layer and tools
 src/features/pantry/   items, dictionary, receipt parsing, OCR and photo helper, review screen
-src/features/cook/     recipes, nutrition, what can I cook, cooking chat, shopping
+src/features/cook/     week plan, recipes, nutrition, what can I cook, cooking chat, shopping
 src/features/kitchen/  the illustrated kitchen: layout file, open/zoom view, interiors
 src/integrations/      Supabase client, auth middleware, generated types
 migrations/            SQL to run by hand in the Supabase SQL editor (setup.sql is the base)
