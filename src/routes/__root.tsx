@@ -16,6 +16,7 @@ import { resetChatSession } from "@/features/cook/chat-session";
 import { Toaster } from "@/components/ui/sonner";
 import { clearPlanCache } from "@/lib/plan-cache";
 import { APPEARANCE_SCRIPT, useAppearance } from "@/lib/appearance";
+import { SKIN_SCRIPT } from "@/lib/skins";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/Logo";
 
@@ -81,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Anton&family=Geist+Mono:wght@400..600&family=Geist:wght@400..700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:wght@400..800&family=Fraunces:opsz,wght@9..144,400..700&family=DM+Sans:opsz,wght@9..40,400..700&family=Space+Grotesk:wght@400..700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter+Tight:wght@400..800&family=Doto:wght@700;900&family=Pixelify+Sans:wght@500..700&family=Silkscreen&family=Questrial&family=Archivo:wdth,wght@100..125,400..900&family=Anton&family=Geist+Mono:wght@400..600&family=Geist:wght@400..700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:wght@400..800&family=Fraunces:opsz,wght@9..144,400..700&family=DM+Sans:opsz,wght@9..40,400..700&family=Space+Grotesk:wght@400..700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
@@ -101,6 +102,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         {/* sets the theme before the first paint */}
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: SKIN_SCRIPT }} />
       </head>
       <body>
         {children}

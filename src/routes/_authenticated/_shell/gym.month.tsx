@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { QueryError } from "@/components/states";
 import { cn } from "@/lib/utils";
+import { useSkin } from "@/lib/skins";
+import { MonthHero } from "@/features/skins/MonthHero";
 import { planQuery, scheduleQuery } from "@/features/gym/data";
 import { WEEKDAYS, fromISO, monthGrid, toISO } from "@/features/gym/dates";
 import {
@@ -36,6 +38,7 @@ function MonthPage() {
   const scheduled = schedQuery.data;
   const actions = useScheduleActions();
   const [selected, setSelected] = useState<string | null>(null);
+  const skin = useSkin();
 
   const names = useMemo(() => new Map(sessions.map((s) => [s.id, s.name])), [sessions]);
   const byDate = useMemo(() => {
@@ -51,8 +54,22 @@ function MonthPage() {
   const go = (date: Date) => navigate({ search: { d: toISO(date) } });
   const selectedEntries = selected ? (byDate.get(selected) ?? []) : [];
 
+  const title = anchor.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   return (
     <div className="space-y-4">
+      {skin !== "classic" && (
+        <MonthHero
+          skin={skin}
+          title={title}
+          days={grid.map((day) => ({
+            iso: toISO(day),
+            date: day.getDate(),
+            inMonth: day.getMonth() === month,
+            count: (byDate.get(toISO(day)) ?? []).length,
+            today: toISO(day) === todayISO,
+          }))}
+        />
+      )}
       <PeriodNav
         unit="month"
         title={anchor.toLocaleDateString("en-US", { month: "long", year: "numeric" })}
@@ -69,7 +86,7 @@ function MonthPage() {
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-7">
+        <div className="month-grid grid grid-cols-7">
           {grid.map((day) => {
             const iso = toISO(day);
             const entries = byDate.get(iso) ?? [];

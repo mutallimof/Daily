@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Loading, QueryError } from "@/components/states";
 import { gym, logsQuery, planQuery, useInvalidateGym } from "@/features/gym/data";
 import { estimateMinutes, suggestNext } from "@/features/gym/workout";
-import { photoFor } from "@/features/gym/photos";
+import { GymArt } from "@/components/Illustration";
+import { useSkin } from "@/lib/skins";
+import { GymPlanStudio, GymPlanVoxel, GymPlanWidgets } from "@/features/skins/GymPlanSkins";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/")({
   head: () => ({ meta: [{ title: "Plan — Lifeplan" }] }),
@@ -30,7 +32,19 @@ function PlanPage() {
     }
   }
 
-  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  const skin = useSkin();
+  if (skin !== "classic" && isError && !sessions.length)
+    return <QueryError onRetry={() => refetch()} />;
+  if (skin !== "classic" && isLoading) return <Loading rows={3} className="h-24" />;
+  const nextId = next?.session.id ?? null;
+  if (skin === "widgets") return <GymPlanWidgets sessions={sessions} nextId={nextId} onAdd={add} />;
+  if (skin === "voxel") return <GymPlanVoxel sessions={sessions} nextId={nextId} onAdd={add} />;
+  if (skin === "studio") return <GymPlanStudio sessions={sessions} nextId={nextId} onAdd={add} />;
+  const today = new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
   const minutes = next && next.session.items.length > 0 ? estimateMinutes(next.session.items) : 0;
   const pill = "h-12 rounded-full px-6 font-semibold";
 
@@ -44,8 +58,14 @@ function PlanPage() {
       {isError && !sessions.length && <QueryError onRetry={() => refetch()} />}
 
       {next && next.session.items.length > 0 && (
-        <section aria-label="Next session" className="animate-rise flex items-center gap-4 rounded-[2rem] bg-card p-3 pr-5 text-card-foreground shadow-card" style={{ animationDelay: "60ms" }}>
-          <img src={photoFor(next.session.name, 0)} alt="" className="h-24 w-24 shrink-0 rounded-full object-cover" />
+        <section
+          aria-label="Next session"
+          className="animate-rise flex items-center gap-4 rounded-[2rem] bg-card p-3 pr-5 text-card-foreground shadow-card"
+          style={{ animationDelay: "60ms" }}
+        >
+          <div className="h-24 w-24 shrink-0 overflow-hidden rounded-full">
+            <GymArt name={next.session.name} />
+          </div>
           <div className="min-w-0 flex-1">
             <p className="eyebrow">Next · about {minutes} min</p>
             <p className="gym-big truncate text-3xl">{next.session.name}</p>
@@ -62,26 +82,51 @@ function PlanPage() {
         <Loading rows={3} className="h-24" />
       ) : (
         <ol className="relative space-y-3">
-          <span aria-hidden="true" className="absolute bottom-6 left-[2.15rem] top-6 w-px bg-foreground/15" />
+          <span
+            aria-hidden="true"
+            className="absolute bottom-6 left-[2.15rem] top-6 w-px bg-foreground/15"
+          />
           {sessions.map((s, i) => {
             const isNext = next?.session.id === s.id;
             return (
-              <li key={s.id} className="animate-rise relative" style={{ animationDelay: `${Math.min(i, 8) * 50 + 120}ms` }}>
-                <Link to="/gym/session/$id" params={{ id: s.id }} className="flex items-center gap-4 rounded-[2rem] bg-card p-3 pr-5 text-card-foreground shadow-card transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  <img src={photoFor(s.name, i)} alt="" className="relative h-[4.5rem] w-[4.5rem] shrink-0 rounded-full object-cover ring-4 ring-background" loading="lazy" />
+              <li
+                key={s.id}
+                className="animate-rise relative"
+                style={{ animationDelay: `${Math.min(i, 8) * 50 + 120}ms` }}
+              >
+                <Link
+                  to="/gym/session/$id"
+                  params={{ id: s.id }}
+                  className="flex items-center gap-4 rounded-[2rem] bg-card p-3 pr-5 text-card-foreground shadow-card transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <div className="relative h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-full ring-4 ring-background">
+                    <GymArt name={s.name} index={i} />
+                  </div>
                   <div className="min-w-0 flex-1">
                     <p className="gym-big truncate text-2xl">{s.name}</p>
                     <p className="truncate text-sm text-muted-foreground">
-                      {s.items.length ? `${s.items.length} ${s.items.length === 1 ? "exercise" : "exercises"} · ${s.items.slice(0, 2).map((it) => it.exercise.name).join(", ")}` : "No exercises yet"}
+                      {s.items.length
+                        ? `${s.items.length} ${s.items.length === 1 ? "exercise" : "exercises"} · ${s.items
+                            .slice(0, 2)
+                            .map((it) => it.exercise.name)
+                            .join(", ")}`
+                        : "No exercises yet"}
                     </p>
                   </div>
-                  {isNext && <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">Next</span>}
+                  {isNext && (
+                    <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                      Next
+                    </span>
+                  )}
                 </Link>
               </li>
             );
           })}
           <li>
-            <button onClick={add} className="flex h-14 w-full items-center justify-center gap-2 rounded-full border-2 border-dashed border-foreground/25 text-sm font-semibold text-muted-foreground transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <button
+              onClick={add}
+              className="flex h-14 w-full items-center justify-center gap-2 rounded-full border-2 border-dashed border-foreground/25 text-sm font-semibold text-muted-foreground transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
               <Plus className="h-5 w-5" /> Add session
             </button>
           </li>

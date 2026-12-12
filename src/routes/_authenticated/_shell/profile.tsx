@@ -2,7 +2,15 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { LogOut, Trash2 } from "lucide-react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +21,9 @@ import { toISO } from "@/features/gym/dates";
 import { parseProfileForm } from "@/features/gym/profile";
 import { cn } from "@/lib/utils";
 import { PalettePicker } from "@/components/PalettePicker";
+import { StylePicker } from "@/components/StylePicker";
+import { ProfileHero, displayName } from "@/features/skins/ProfileHero";
+import { useSkin } from "@/lib/skins";
 import { AREAS, type AreaId } from "@/lib/palettes";
 
 export const Route = createFileRoute("/_authenticated/_shell/profile")({
@@ -65,15 +76,30 @@ function ProfileForm() {
       <div className="grid grid-cols-3 gap-3 text-xs text-muted-foreground">
         <label className="space-y-1">
           Height (cm)
-          <Input className="h-11" inputMode="decimal" value={height} onChange={(e) => setHeight(e.target.value)} />
+          <Input
+            className="h-11"
+            inputMode="decimal"
+            value={height}
+            onChange={(e) => setHeight(e.target.value)}
+          />
         </label>
         <label className="space-y-1">
           Weight (kg)
-          <Input className="h-11" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} />
+          <Input
+            className="h-11"
+            inputMode="decimal"
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+          />
         </label>
         <label className="space-y-1">
           Sessions / week
-          <Input className="h-11" inputMode="numeric" value={perWeek} onChange={(e) => setPerWeek(e.target.value)} />
+          <Input
+            className="h-11"
+            inputMode="numeric"
+            value={perWeek}
+            onChange={(e) => setPerWeek(e.target.value)}
+          />
         </label>
       </div>
       <div className="space-y-2">
@@ -90,7 +116,9 @@ function ProfileForm() {
               onClick={() => setGoal(g)}
               className={cn(
                 "h-11 rounded-full border px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                goal === g ? "border-primary-ink bg-accent font-semibold text-accent-foreground" : "border-input bg-card text-muted-foreground",
+                goal === g
+                  ? "border-primary-ink bg-accent font-semibold text-accent-foreground"
+                  : "border-input bg-card text-muted-foreground",
               )}
             >
               {g}
@@ -129,7 +157,10 @@ function BodyWeight() {
   }
 
   const points = data.map((d) => ({
-    label: new Date(d.date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    label: new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+    }),
     kg: d.weight_kg,
   }));
   const recent = [...data].reverse().slice(0, 8);
@@ -140,7 +171,13 @@ function BodyWeight() {
       <div className="flex flex-wrap items-end gap-2 tile p-4">
         <label className="min-w-36 flex-1 space-y-1 text-xs text-muted-foreground">
           Date
-          <Input className="h-11" type="date" value={date} max={toISO(new Date())} onChange={(e) => setDate(e.target.value)} />
+          <Input
+            className="h-11"
+            type="date"
+            value={date}
+            max={toISO(new Date())}
+            onChange={(e) => setDate(e.target.value)}
+          />
         </label>
         <label className="w-28 space-y-1 text-xs text-muted-foreground">
           kg
@@ -171,19 +208,51 @@ function BodyWeight() {
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
                   <CartesianGrid stroke="var(--border)" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
-                  <YAxis domain={[(m: number) => Math.floor(m - 1), (m: number) => Math.ceil(m + 1)]} allowDecimals={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} width={44} />
-                  <Tooltip contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 12, color: "var(--foreground)" }} />
-                  <Line type="monotone" dataKey="kg" stroke="var(--primary)" strokeWidth={2.5} dot={{ r: 3 }} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    domain={[(m: number) => Math.floor(m - 1), (m: number) => Math.ceil(m + 1)]}
+                    allowDecimals={false}
+                    tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                    tickLine={false}
+                    axisLine={false}
+                    width={44}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      background: "var(--popover)",
+                      border: "1px solid var(--border)",
+                      borderRadius: 12,
+                      color: "var(--foreground)",
+                    }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="kg"
+                    stroke="var(--primary)"
+                    strokeWidth={2.5}
+                    dot={{ r: 3 }}
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           )}
           <ul className="tile divide-y">
             {recent.map((d) => (
-              <li key={d.id} className="flex min-h-12 items-center justify-between gap-2 px-4 text-sm">
+              <li
+                key={d.id}
+                className="flex min-h-12 items-center justify-between gap-2 px-4 text-sm"
+              >
                 <span className="text-muted-foreground">
-                  {new Date(d.date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                  {new Date(d.date + "T00:00:00").toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
                 </span>
                 <span className="flex items-center gap-1">
                   <span className="font-medium">{d.weight_kg} kg</span>
@@ -214,18 +283,36 @@ function BodyWeight() {
 
 function ProfilePage() {
   const navigate = useNavigate();
+  const skin = useSkin();
+  const { user } = Route.useRouteContext();
   return (
     <div className="space-y-6">
-      <h1 className="text-[1.75rem] leading-tight">Profile</h1>
-      <section className="space-y-3 rounded-3xl bg-card p-4 text-card-foreground" aria-label="Colours">
-        <h2 className="text-lg">Colours</h2>
-        {(Object.keys(AREAS) as AreaId[]).map((a) => (
-          <div key={a} className="flex items-center justify-between">
-            <span className="text-sm font-semibold">{AREAS[a].label}</span>
-            <PalettePicker area={a} />
-          </div>
-        ))}
+      {skin === "classic" ? (
+        <h1 className="text-[1.75rem] leading-tight">Profile</h1>
+      ) : (
+        <ProfileHero skin={skin} name={displayName(user)} />
+      )}
+      <section
+        className="space-y-3 rounded-3xl bg-card p-4 text-card-foreground"
+        aria-label="Style"
+      >
+        <h2 className="text-lg">Style</h2>
+        <StylePicker />
       </section>
+      {skin === "classic" && (
+        <section
+          className="space-y-3 rounded-3xl bg-card p-4 text-card-foreground"
+          aria-label="Colours"
+        >
+          <h2 className="text-lg">Colours</h2>
+          {(Object.keys(AREAS) as AreaId[]).map((a) => (
+            <div key={a} className="flex items-center justify-between">
+              <span className="text-sm font-semibold">{AREAS[a].label}</span>
+              <PalettePicker area={a} />
+            </div>
+          ))}
+        </section>
+      )}
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <ProfileForm />
         <BodyWeight />

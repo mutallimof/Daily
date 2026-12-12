@@ -4,7 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Info } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { QueryError } from "@/components/states";
 import { BodyMap } from "@/features/gym/BodyMap";
@@ -14,6 +20,8 @@ import { weightUpdates, type WeightUpdate } from "@/features/gym/progress";
 import { draftFromPlan, setRowsFromDraft, type DraftExercise } from "@/features/gym/workout";
 import { cn } from "@/lib/utils";
 import { ProgressRing } from "@/components/ProgressRing";
+import { useSkin } from "@/lib/skins";
+import { WorkoutHero } from "@/features/skins/WorkoutHero";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/workout/$id")({
   head: () => ({ meta: [{ title: "Workout — Lifeplan" }] }),
@@ -53,6 +61,7 @@ function WorkoutPage() {
   const [saving, setSaving] = useState(false);
   const [offer, setOffer] = useState<WeightUpdate[] | null>(null);
   const started = useRef(false);
+  const skin = useSkin();
 
   // Resume an unfinished workout for this session, or start from the plan.
   useEffect(() => {
@@ -60,7 +69,10 @@ function WorkoutPage() {
     started.current = true;
     const saved = load(id);
     const fresh = draftFromPlan(session.items);
-    const usable = saved && saved.draft.length === fresh.length && saved.draft.every((d, i) => d.itemId === fresh[i]?.itemId);
+    const usable =
+      saved &&
+      saved.draft.length === fresh.length &&
+      saved.draft.every((d, i) => d.itemId === fresh[i]?.itemId);
     setState(usable ? saved : { startedAt: new Date().toISOString(), draft: fresh });
   }, [session, id]);
 
@@ -68,8 +80,14 @@ function WorkoutPage() {
     if (state) store(id, state);
   }, [state, id]);
 
-  const doneCount = useMemo(() => state?.draft.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0) ?? 0, [state]);
-  const totalCount = useMemo(() => state?.draft.reduce((n, e) => n + e.sets.length, 0) ?? 0, [state]);
+  const doneCount = useMemo(
+    () => state?.draft.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0) ?? 0,
+    [state],
+  );
+  const totalCount = useMemo(
+    () => state?.draft.reduce((n, e) => n + e.sets.length, 0) ?? 0,
+    [state],
+  );
 
   // Rest timer: finishing a set starts 90 seconds of rest; it counts down on its own.
   const [rest, setRest] = useState(0);
@@ -100,13 +118,16 @@ function WorkoutPage() {
     );
 
   function update(ei: number, si: number, patch: Partial<DraftExercise["sets"][number]>) {
-    setState((s) =>
-      s && {
-        ...s,
-        draft: s.draft.map((e, i) =>
-          i !== ei ? e : { ...e, sets: e.sets.map((x, j) => (j === si ? { ...x, ...patch } : x)) },
-        ),
-      },
+    setState(
+      (s) =>
+        s && {
+          ...s,
+          draft: s.draft.map((e, i) =>
+            i !== ei
+              ? e
+              : { ...e, sets: e.sets.map((x, j) => (j === si ? { ...x, ...patch } : x)) },
+          ),
+        },
     );
   }
 
@@ -119,12 +140,19 @@ function WorkoutPage() {
     setSaving(true);
     try {
       const sets = setRowsFromDraft(state.draft);
-      await gym.saveWorkout({ sessionId: session.id, sessionName: session.name, startedAt: state.startedAt, sets });
+      await gym.saveWorkout({
+        sessionId: session.id,
+        sessionName: session.name,
+        startedAt: state.startedAt,
+        sets,
+      });
       store(id, null);
       await invalidate();
       const performed = state.draft.map((e) => ({
         exercise_id: e.exerciseId,
-        sets: sets.filter((s) => s.exercise_id === e.exerciseId).map((s) => ({ done: s.done, weight_kg: s.weight_kg })),
+        sets: sets
+          .filter((s) => s.exercise_id === e.exerciseId)
+          .map((s) => ({ done: s.done, weight_kg: s.weight_kg })),
       }));
       const ups = weightUpdates(session.items, performed);
       toast.success("Workout saved");
@@ -154,24 +182,60 @@ function WorkoutPage() {
 
   return (
     <div className="space-y-5 pb-24">
-      <Link to="/gym/session/$id" params={{ id }} className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground">
+      <Link
+        to="/gym/session/$id"
+        params={{ id }}
+        className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground"
+      >
         <ArrowLeft className="h-4 w-4" /> {session.name}
       </Link>
 
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="gym-big text-5xl">{session.name}</h1>
-        <ProgressRing value={totalCount ? (doneCount / totalCount) * 100 : 0} label={`${doneCount} of ${totalCount} sets done`}>
-          <span aria-live="polite" className="text-sm">
-            {doneCount}/{totalCount}
-          </span>
-        </ProgressRing>
-      </div>
+      {skin !== "classic" ? (
+        (() => {
+          const cur = state.draft.find((e) => e.sets.some((x) => !x.done));
+          return (
+            <WorkoutHero
+              skin={skin}
+              session={session.name}
+              exercise={cur?.name ?? null}
+              target={
+                cur
+                  ? `${cur.sets.length} × ${cur.plannedReps}${cur.plannedWeight != null ? ` · ${cur.plannedWeight} kg` : ""}`
+                  : "Finish and save"
+              }
+              done={doneCount}
+              total={totalCount}
+              rest={rest}
+            />
+          );
+        })()
+      ) : (
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="gym-big text-5xl">{session.name}</h1>
+          <ProgressRing
+            value={totalCount ? (doneCount / totalCount) * 100 : 0}
+            label={`${doneCount} of ${totalCount} sets done`}
+          >
+            <span aria-live="polite" className="text-sm">
+              {doneCount}/{totalCount}
+            </span>
+          </ProgressRing>
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         {state.draft.map((ex, ei) => (
-          <section key={ex.itemId} className="animate-rise space-y-3 tile p-4" style={{ animationDelay: `${Math.min(ei, 8) * 60}ms` }} aria-label={ex.name}>
+          <section
+            key={ex.itemId}
+            className="animate-rise space-y-3 tile p-4"
+            style={{ animationDelay: `${Math.min(ei, 8) * 60}ms` }}
+            aria-label={ex.name}
+          >
             <div
-              className={cn("gym-block -mx-4 -mt-4 mb-1 flex h-24 items-end justify-between !rounded-b-none !rounded-t-3xl", ["gym-block-ink", "gym-block-cobalt", "gym-block-saffron"][ei % 3])}
+              className={cn(
+                "gym-block -mx-4 -mt-4 mb-1 flex h-24 items-end justify-between !rounded-b-none !rounded-t-3xl",
+                ["gym-block-ink", "gym-block-cobalt", "gym-block-saffron"][ei % 3],
+              )}
               aria-hidden="true"
             >
               <span className="eyebrow opacity-80">
@@ -220,12 +284,20 @@ function WorkoutPage() {
 
       <div className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4rem+0.75rem)] z-20 rounded-full border bg-card/95 p-1.5 shadow-pop backdrop-blur md:sticky md:inset-x-auto md:bottom-4">
         {rest > 0 && (
-          <div className="mx-1 mb-1.5 flex animate-rise items-center justify-between rounded-full bg-foreground px-4 py-2 text-background" role="timer" aria-label="Rest timer">
+          <div
+            className="mx-1 mb-1.5 flex animate-rise items-center justify-between rounded-full bg-foreground px-4 py-2 text-background"
+            role="timer"
+            aria-label="Rest timer"
+          >
             <span className="text-xs font-medium tracking-wide opacity-70">REST</span>
             <span className="text-lg font-semibold tabular-nums">
               {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, "0")}
             </span>
-            <button type="button" className="rounded-full border border-background/30 px-3 py-1 text-xs font-medium" onClick={() => setRest(0)}>
+            <button
+              type="button"
+              className="rounded-full border border-background/30 px-3 py-1 text-xs font-medium"
+              onClick={() => setRest(0)}
+            >
               Skip
             </button>
           </div>
@@ -254,7 +326,10 @@ function WorkoutPage() {
           </DialogHeader>
           {infoExercise && (
             <div className="space-y-5">
-              <BodyMap primary={infoExercise.primary_muscles} secondary={infoExercise.secondary_muscles} />
+              <BodyMap
+                primary={infoExercise.primary_muscles}
+                secondary={infoExercise.secondary_muscles}
+              />
               <ExerciseGuide exercise={infoExercise} />
             </div>
           )}
@@ -341,7 +416,9 @@ function SetRow({
         onClick={() => onChange({ done: !set.done })}
         className={cn(
           "flex h-11 w-11 items-center justify-center rounded-xl border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          set.done ? "animate-pop border-primary bg-primary text-primary-foreground" : "bg-background text-transparent",
+          set.done
+            ? "animate-pop border-primary bg-primary text-primary-foreground"
+            : "bg-background text-transparent",
         )}
       >
         <Check className="h-5 w-5" />

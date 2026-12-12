@@ -5,7 +5,9 @@ import { ChefHat, List, Plus, Receipt, Search, Settings, type LucideIcon } from 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CookPage } from "@/features/cook/CookPage";
-import { locationsQuery } from "./data";
+import { itemsQuery, locationsQuery } from "./data";
+import { useSkin } from "@/lib/skins";
+import { KitchenSkin } from "@/features/skins/KitchenSkins";
 import { ItemDialog } from "./ItemDialog";
 import { ItemsPage } from "./ItemsPage";
 import { KitchenScreen } from "@/features/kitchen/KitchenScreen";
@@ -15,10 +17,30 @@ import { SettingsSheet } from "./SettingsSheet";
 import type { PantrySearch, Sheet } from "./sheets";
 
 /** One of the four things you do from the kitchen: a big target with the icon above the word. */
-function Action({ icon: Icon, label, primary = false, onClick }: { icon: LucideIcon; label: string; primary?: boolean; onClick: () => void }) {
+function Action({
+  icon: Icon,
+  label,
+  primary = false,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  primary?: boolean;
+  onClick: () => void;
+}) {
   return (
-    <button type="button" onClick={onClick} className="tile press flex min-h-[4.75rem] flex-col items-center justify-center gap-1.5 px-1 py-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <span className={primary ? "flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground" : "flex h-9 w-9 items-center justify-center rounded-full bg-secondary"}>
+    <button
+      type="button"
+      onClick={onClick}
+      className="tile press flex min-h-[4.75rem] flex-col items-center justify-center gap-1.5 px-1 py-2.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span
+        className={
+          primary
+            ? "flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground"
+            : "flex h-9 w-9 items-center justify-center rounded-full bg-secondary"
+        }
+      >
         <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
       </span>
       {label}
@@ -30,6 +52,8 @@ function Action({ icon: Icon, label, primary = false, onClick }: { icon: LucideI
 export function PantryHome({ search }: { search: PantrySearch }) {
   const navigate = useNavigate({ from: "/pantry/" });
   const places = useQuery(locationsQuery);
+  const allItems = useQuery(itemsQuery);
+  const skin = useSkin();
   const [adding, setAdding] = useState(false);
 
   const pushed = useRef(false);
@@ -41,7 +65,8 @@ export function PantryHome({ search }: { search: PantrySearch }) {
     if (pushed.current) {
       pushed.current = false;
       window.history.back();
-    } else void navigate({ search: { ...search, open: undefined, item: undefined }, replace: true });
+    } else
+      void navigate({ search: { ...search, open: undefined, item: undefined }, replace: true });
   };
   const go = (next: PantrySearch) => navigate({ search: next });
   const openSheet = (sheet: Sheet) => go({ ...search, sheet });
@@ -57,29 +82,59 @@ export function PantryHome({ search }: { search: PantrySearch }) {
             placeholder="Search"
             className="h-12 rounded-full pl-11 text-base sm:text-sm"
             value={search.q ?? ""}
-            onChange={(e) => void navigate({ search: { ...search, q: e.target.value || undefined }, replace: true })}
+            onChange={(e) =>
+              void navigate({
+                search: { ...search, q: e.target.value || undefined },
+                replace: true,
+              })
+            }
             onKeyDown={(e) => e.key === "Enter" && search.q && void openSheet("items")}
           />
         </div>
-        <Button variant="outline" size="icon" className="h-12 w-12 shrink-0" aria-label="Settings" onClick={() => void openSheet("settings")}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="h-12 w-12 shrink-0"
+          aria-label="Settings"
+          onClick={() => void openSheet("settings")}
+        >
           <Settings className="h-5 w-5" />
         </Button>
       </div>
-      <div className="grid grid-cols-4 gap-2">
-        <Action primary icon={Receipt} label="Add receipt" onClick={() => void openSheet("receipt")} />
-        <Action icon={Plus} label="Add item" onClick={() => setAdding(true)} />
-        <Action icon={ChefHat} label="Cook" onClick={() => void openSheet("cook")} />
-        <Action icon={List} label="All items" onClick={() => void openSheet("items")} />
-      </div>
+      {skin !== "classic" ? (
+        <KitchenSkin
+          skin={skin}
+          locations={places.data ?? []}
+          items={allItems.data ?? []}
+          onReceipt={() => void openSheet("receipt")}
+          onAdd={() => setAdding(true)}
+          onCook={() => void openSheet("cook")}
+          onList={() => void openSheet("items")}
+        />
+      ) : (
+        <>
+          <div className="grid grid-cols-4 gap-2">
+            <Action
+              primary
+              icon={Receipt}
+              label="Add receipt"
+              onClick={() => void openSheet("receipt")}
+            />
+            <Action icon={Plus} label="Add item" onClick={() => setAdding(true)} />
+            <Action icon={ChefHat} label="Cook" onClick={() => void openSheet("cook")} />
+            <Action icon={List} label="All items" onClick={() => void openSheet("items")} />
+          </div>
 
-      <KitchenScreen
-        query={search.q ?? ""}
-        openKey={search.open ?? null}
-        highlightItemId={search.item ?? null}
-        onOpen={onOpen}
-        onClose={onClose}
-        onShowList={() => void openSheet("items")}
-      />
+          <KitchenScreen
+            query={search.q ?? ""}
+            openKey={search.open ?? null}
+            highlightItemId={search.item ?? null}
+            onOpen={onOpen}
+            onClose={onClose}
+            onShowList={() => void openSheet("items")}
+          />
+        </>
+      )}
 
       {search.sheet === "receipt" && (
         <PantrySheet title="Add receipt" onClose={() => void closeSheet()}>
@@ -97,9 +152,15 @@ export function PantryHome({ search }: { search: PantrySearch }) {
         </PantrySheet>
       )}
       {search.sheet === "settings" && (
-        <SettingsSheet section={search.section} onSection={(section) => void go({ ...search, section })} onClose={() => void closeSheet()} />
+        <SettingsSheet
+          section={search.section}
+          onSection={(section) => void go({ ...search, section })}
+          onClose={() => void closeSheet()}
+        />
       )}
-      {adding && places.data && <ItemDialog locations={places.data} onClose={() => setAdding(false)} />}
+      {adding && places.data && (
+        <ItemDialog locations={places.data} onClose={() => setAdding(false)} />
+      )}
     </div>
   );
 }
