@@ -101,12 +101,14 @@ export function CanCookTab() {
         <Empty>Nothing you can cook right now.</Empty>
       ) : (
         <ul className="space-y-3">
-          {ranked.map((c) => {
+          {ranked.map((c, i) => {
             const list = needs.get(c.recipe.id) ?? [];
             return (
               <li key={c.recipe.id}>
                 <RecipeCard
                   title={c.recipe.title}
+                  index={i}
+                  ingredients={list.map((n) => n.name)}
                   servings={c.recipe.servings}
                   facts={recipeNutrition(list, rows, c.recipe.servings)}
                   missing={c.missing}

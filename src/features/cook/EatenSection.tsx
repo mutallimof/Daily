@@ -41,7 +41,7 @@ export function EatenSection() {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="tile p-4">
           <p className="eyebrow">Today</p>
-          <p className="font-heading text-3xl font-bold tabular-nums">{kcalText(today.kcal)}</p>
+          <p className="text-3xl font-semibold tabular-nums tracking-tight">{kcalText(today.kcal)}</p>
           {today.meals > 0 ? (
             <p className="text-sm text-muted-foreground">
               {totalsText({ ...today, kcal: today.kcal }).split(" · ").slice(1).join(" · ")} ({approxLabel(today.missing)})
@@ -52,7 +52,7 @@ export function EatenSection() {
         </div>
         <div className="tile p-4">
           <p className="eyebrow">Last 7 days</p>
-          <p className="font-heading text-3xl font-bold tabular-nums">{kcalText(week.total.kcal)}</p>
+          <p className="text-3xl font-semibold tabular-nums tracking-tight">{kcalText(week.total.kcal)}</p>
           <p className="text-sm text-muted-foreground">
             {week.activeDays > 0
               ? `${totalsText(week.total).split(" · ").slice(1).join(" · ")} · about ${kcalText(week.averageKcal)} a day`

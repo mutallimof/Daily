@@ -137,7 +137,7 @@ export default function DesignSheets() {
           <h1 className="text-[1.75rem] leading-tight">Page title, 28</h1>
           <h2 className="text-xl font-semibold">Section title, 20</h2>
           <h3 className="font-semibold">Card title, 16</h3>
-          <p className="font-heading text-3xl font-bold tabular-nums">1,840 kcal</p>
+          <p className="text-3xl font-semibold tabular-nums tracking-tight">1,840 kcal</p>
           <p>Body, 16. Salmon with rice and peas, two portions, ready in 25 minutes.</p>
           <p className="text-sm text-muted-foreground">Secondary, 14. 620 kcal · 42 g protein per serving</p>
           <p className="text-xs font-medium">Caption, 12</p>
@@ -249,7 +249,7 @@ export default function DesignSheets() {
             </section>
             <div className="tile p-4">
               <p className="text-sm text-muted-foreground">Today</p>
-              <p className="font-heading text-3xl font-bold tabular-nums">1,840 kcal</p>
+              <p className="text-3xl font-semibold tabular-nums tracking-tight">1,840 kcal</p>
               <p className="text-sm text-muted-foreground">112 g protein · 190 g carbs · 61 g fat</p>
             </div>
           </div>

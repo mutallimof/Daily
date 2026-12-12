@@ -13,6 +13,9 @@ import { exercisesQuery, gym, planQuery, useInvalidateGym } from "@/features/gym
 import { weightUpdates, type WeightUpdate } from "@/features/gym/progress";
 import { draftFromPlan, setRowsFromDraft, type DraftExercise } from "@/features/gym/workout";
 import { cn } from "@/lib/utils";
+import { ProgressRing } from "@/components/ProgressRing";
+import { ExerciseArt } from "@/features/gym/ExerciseArt";
+import { tintFor } from "@/features/cook/RecipeCard";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/workout/$id")({
   head: () => ({ meta: [{ title: "Workout — Lifeplan" }] }),
@@ -69,6 +72,20 @@ function WorkoutPage() {
 
   const doneCount = useMemo(() => state?.draft.reduce((n, e) => n + e.sets.filter((s) => s.done).length, 0) ?? 0, [state]);
   const totalCount = useMemo(() => state?.draft.reduce((n, e) => n + e.sets.length, 0) ?? 0, [state]);
+
+  // Rest timer: finishing a set starts 90 seconds of rest; it counts down on its own.
+  const [rest, setRest] = useState(0);
+  const lastDone = useRef<number | null>(null);
+  useEffect(() => {
+    if (lastDone.current !== null && doneCount > lastDone.current) setRest(90);
+    if (lastDone.current !== null && doneCount < lastDone.current) setRest(0);
+    lastDone.current = doneCount;
+  }, [doneCount]);
+  useEffect(() => {
+    if (rest <= 0) return;
+    const t = setTimeout(() => setRest((r) => r - 1), 1000);
+    return () => clearTimeout(t);
+  }, [rest]);
 
   if (isLoading) return <div className="h-64 animate-pulse tile" />;
   if (isError) return <QueryError onRetry={() => refetch()} />;
@@ -143,16 +160,21 @@ function WorkoutPage() {
         <ArrowLeft className="h-4 w-4" /> {session.name}
       </Link>
 
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-center justify-between gap-3">
         <h1 className="text-[1.75rem] leading-tight">{session.name}</h1>
-        <span className="text-sm text-muted-foreground" aria-live="polite">
-          {doneCount}/{totalCount}
-        </span>
+        <ProgressRing value={totalCount ? (doneCount / totalCount) * 100 : 0} label={`${doneCount} of ${totalCount} sets done`}>
+          <span aria-live="polite" className="text-sm">
+            {doneCount}/{totalCount}
+          </span>
+        </ProgressRing>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         {state.draft.map((ex, ei) => (
-          <section key={ex.itemId} className="space-y-3 tile p-4" aria-label={ex.name}>
+          <section key={ex.itemId} className="animate-rise space-y-3 tile p-4" style={{ animationDelay: `${Math.min(ei, 8) * 60}ms` }} aria-label={ex.name}>
+            <div className={cn("-mx-4 -mt-4 mb-1 h-28 overflow-hidden rounded-t-[inherit] px-10 pt-2", tintFor(ex.name))}>
+              <ExerciseArt name={ex.name} className="h-full w-full" />
+            </div>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="font-medium">{ex.name}</h2>
@@ -191,6 +213,17 @@ function WorkoutPage() {
       </div>
 
       <div className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4rem+0.75rem)] z-20 rounded-full border bg-card/95 p-1.5 shadow-pop backdrop-blur md:sticky md:inset-x-auto md:bottom-4">
+        {rest > 0 && (
+          <div className="mx-1 mb-1.5 flex animate-rise items-center justify-between rounded-full bg-foreground px-4 py-2 text-background" role="timer" aria-label="Rest timer">
+            <span className="text-xs font-medium tracking-wide opacity-70">REST</span>
+            <span className="text-lg font-semibold tabular-nums">
+              {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, "0")}
+            </span>
+            <button type="button" className="rounded-full border border-background/30 px-3 py-1 text-xs font-medium" onClick={() => setRest(0)}>
+              Skip
+            </button>
+          </div>
+        )}
         <div className="mx-auto flex max-w-5xl gap-2 md:px-0">
           <Button className="h-12 flex-1" disabled={saving || doneCount === 0} onClick={finish}>
             Finish workout
@@ -302,7 +335,7 @@ function SetRow({
         onClick={() => onChange({ done: !set.done })}
         className={cn(
           "flex h-11 w-11 items-center justify-center rounded-xl border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          set.done ? "border-primary bg-primary text-primary-foreground" : "bg-background text-transparent",
+          set.done ? "animate-pop border-primary bg-primary text-primary-foreground" : "bg-background text-transparent",
         )}
       >
         <Check className="h-5 w-5" />

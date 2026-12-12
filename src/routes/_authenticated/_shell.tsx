@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { Dumbbell, LogOut, ShoppingBasket, User } from "lucide-react";
@@ -20,6 +20,7 @@ const NAV = [
 
 function Shell() {
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (l) => l.pathname });
   const { data: profile, isSuccess } = useQuery(profileQuery);
   const qc = useQueryClient();
   const { user } = Route.useRouteContext();
@@ -83,7 +84,9 @@ function Shell() {
 
       <main className="min-w-0 flex-1 pb-[calc(var(--dock)+2.5rem+env(safe-area-inset-bottom))] md:pb-10">
         <div className="mx-auto max-w-5xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] sm:px-8 sm:pt-[calc(2rem+env(safe-area-inset-top))]">
-          <Outlet />
+          <div key={pathname} className="animate-rise">
+            <Outlet />
+          </div>
         </div>
       </main>
 

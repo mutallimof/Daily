@@ -29,6 +29,7 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
 
+  --animate-pop: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-rise: rise 0.4s var(--ease-out-soft) both;
   --animate-leaf: leaf 0.7s var(--ease-spring) both;
   --animate-breathe: breathe 1.8s ease-in-out infinite;
@@ -120,24 +121,24 @@
   --font-heading: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
   --heading-weight: 400;
-  --heading-tracking: -0.02em;
+  --heading-tracking: 0.005em;
   --radius: 1.25rem;
   --tick: var(--tick-light);
 
-  --background: oklch(0.955 0.012 90);
+  --background: oklch(0.945 0.035 85);
   --foreground: oklch(0.22 0.006 90);
-  --card: oklch(0.983 0.007 90);
+  --card: oklch(0.985 0.014 88);
   --popover: oklch(0.99 0.005 90);
   /* tomato #C8391B, white text on it is 5.4:1 */
   --primary: oklch(0.545 0.185 33);
   --primary-foreground: oklch(0.99 0.004 90);
   --primary-ink: oklch(0.5 0.18 33);
   --primary-soft: oklch(0.91 0.05 40);
-  --secondary: oklch(0.93 0.012 90);
-  --muted: oklch(0.94 0.011 90);
+  --secondary: oklch(0.925 0.03 86);
+  --muted: oklch(0.935 0.028 86);
   --muted-foreground: oklch(0.47 0.015 90);
-  --accent: oklch(0.915 0.04 130);
-  --accent-foreground: oklch(0.3 0.06 140);
+  --accent: oklch(0.925 0.035 55);
+  --accent-foreground: oklch(0.36 0.1 35);
   --destructive: oklch(0.45 0.18 20);
   --destructive-foreground: oklch(1 0 0);
   --warning-soft: oklch(0.9 0.1 88);
@@ -152,10 +153,10 @@
   --chart-4: oklch(0.8 0.14 85);
   --chart-5: oklch(0.75 0.1 40);
   /* the soft food colours: breakfast, lunch, dinner, pantry */
-  --soft-butter: oklch(0.86 0.12 88);
-  --soft-sage: oklch(0.82 0.08 142);
-  --soft-blush: oklch(0.83 0.08 45);
-  --soft-sky: oklch(0.86 0.045 240);
+  --soft-butter: oklch(0.86 0.15 88);
+  --soft-sage: oklch(0.8 0.115 145);
+  --soft-blush: oklch(0.8 0.115 40);
+  --soft-sky: oklch(0.82 0.08 240);
 }
 
 .dark,
@@ -173,8 +174,8 @@
   --secondary: oklch(0.27 0.008 90);
   --muted: oklch(0.27 0.008 90);
   --muted-foreground: oklch(0.73 0.012 90);
-  --accent: oklch(0.3 0.04 140);
-  --accent-foreground: oklch(0.9 0.07 140);
+  --accent: oklch(0.32 0.05 40);
+  --accent-foreground: oklch(0.9 0.07 50);
   --destructive: oklch(0.7 0.16 22);
   --destructive-foreground: oklch(0.17 0.03 25);
   --warning-soft: oklch(0.34 0.06 85);
@@ -188,10 +189,22 @@
   --chart-3: oklch(0.72 0.07 240);
   --chart-4: oklch(0.83 0.14 85);
   --chart-5: oklch(0.76 0.1 40);
-  --soft-butter: oklch(0.42 0.07 88);
-  --soft-sage: oklch(0.4 0.05 142);
-  --soft-blush: oklch(0.42 0.06 40);
-  --soft-sky: oklch(0.4 0.04 240);
+  --soft-butter: oklch(0.47 0.085 78);
+  --soft-sage: oklch(0.43 0.06 150);
+  --soft-blush: oklch(0.46 0.085 36);
+  --soft-sky: oklch(0.42 0.05 240);
+}
+
+/* Instrument Serif has one weight. Asking it for bold makes the browser smear the letters, so it is never synthesised,
+   and the display type stays at its real weight whatever font-bold or font-semibold a component asks for. */
+[data-theme="paper"] {
+  font-synthesis-weight: none;
+}
+[data-theme="paper"] h1,
+[data-theme="paper"] h2,
+[data-theme="paper"] h3,
+[data-theme="paper"] .font-heading {
+  font-weight: 400;
 }
 
 /* Paper grain over the whole page: a fixed film of noise that never blocks a tap. */
@@ -567,6 +580,24 @@
   }
 }
 
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+.steam {
+  animation: steam 2.8s ease-in-out infinite;
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -608,4 +639,9 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@keyframes pop {
+  from { transform: scale(0.6); }
+  to { transform: scale(1); }
 }

@@ -281,6 +281,7 @@ function IdeaCard({ recipe, items, nutrition, onCook }: CardProps) {
     <RecipeCard
       className="shadow-pop"
       title={recipe.title}
+      ingredients={draft.ingredients.map((i) => i.name)}
       servings={recipe.servings}
       facts={recipeNutrition(draft.ingredients, nutrition, recipe.servings)}
       missing={missing}

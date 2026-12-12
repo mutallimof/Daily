@@ -72,8 +72,24 @@ function AuthPage() {
   }
 
   return (
-    <main className="flex min-h-dvh items-center justify-center px-5 py-10">
-      <div className="w-full max-w-sm space-y-6">
+    <main className="mx-auto grid min-h-dvh w-full max-w-5xl items-center gap-10 px-5 py-10 lg:grid-cols-2">
+      <aside aria-hidden="true" className="relative hidden h-[34rem] overflow-hidden rounded-[2rem] bg-[oklch(0.22_0.006_90)] p-10 text-[oklch(0.95_0.01_90)] lg:block">
+        <p className="font-heading text-5xl leading-[1.02]">
+          Plan the week.
+          <br />
+          Cook what <em className="text-[oklch(0.7_0.16_35)]">you have.</em>
+        </p>
+        <div className="absolute bottom-10 left-8 w-60 -rotate-3 rounded-3xl bg-card p-4 shadow-pop transition-transform duration-500 hover:rotate-0">
+          <p className="eyebrow">Dinner</p>
+          <p className="font-medium">Lentil dal with rice</p>
+          <p className="text-xs text-muted-foreground">740 kcal · 31 g protein</p>
+        </div>
+        <div className="absolute bottom-40 right-8 w-44 rotate-3 rounded-3xl bg-soft-butter p-4 shadow-pop transition-transform duration-500 hover:rotate-0">
+          <p className="font-heading text-4xl leading-none">92%</p>
+          <p className="text-xs">of the week in your pantry</p>
+        </div>
+      </aside>
+      <div className="mx-auto w-full max-w-sm space-y-6">
         <Logo markClassName="h-10 w-10" />
         <h1 className="text-4xl leading-none">
           {mode === "in" ? "Welcome back" : mode === "up" ? "Create account" : "Reset password"}

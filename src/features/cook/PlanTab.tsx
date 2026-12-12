@@ -13,6 +13,8 @@ import { dayTotals } from "./cooked";
 import { cook, cookedQuery, mealPlan, mealPlanQuery, nutritionQuery, recipesQuery, shopping, shoppingQuery, useInvalidateCook, type MealInput } from "./data";
 import { sameIngredient } from "./names";
 import { recipeNutrition, toNutritionRows } from "./nutrition";
+import { RecipeArt } from "./RecipeArt";
+import { ProgressRing } from "@/components/ProgressRing";
 import { groupByRecipe, scaleIngredients, toDrafts } from "./recipes";
 import {
   DEFAULT_GOAL_KCAL,
@@ -229,7 +231,7 @@ export function PlanTab() {
     <div className="space-y-5">
       <div className="space-y-1">
         <p className="eyebrow">Week plan</p>
-        <h2 className="font-heading text-4xl leading-none">This week</h2>
+        <h2 className="font-heading text-3xl leading-none">This week</h2>
       </div>
 
       <div role="tablist" aria-label="Day" className="grid grid-cols-7 gap-1.5">
@@ -251,32 +253,44 @@ export function PlanTab() {
               )}
             >
               <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70">{d.toLocaleDateString(LOCALE, { weekday: "short" })}</span>
-              <span className="font-heading text-2xl leading-none">{d.getDate()}</span>
+              <span className="text-xl font-semibold leading-none tabular-nums">{d.getDate()}</span>
               <span className={cn("h-1.5 w-1.5 rounded-full", p.meals ? (on ? "bg-background" : "bg-primary") : "bg-transparent")} aria-hidden="true" />
             </button>
           );
         })}
       </div>
 
-      <section className="tile space-y-3 p-4" aria-label="Energy of the day">
-        <div className="flex items-baseline justify-between gap-3">
-          <p className="font-heading text-4xl leading-none tabular-nums">{kcalText(day.kcal)}</p>
+      <section className="tile flex items-center gap-4 p-4" aria-label="Energy of the day">
+        <ProgressRing value={pct} label="Planned energy of the day">
+          {pct}%
+        </ProgressRing>
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <p className="whitespace-nowrap text-3xl font-semibold leading-none tabular-nums tracking-tight">
+            {Math.round(day.kcal).toLocaleString(LOCALE)}
+            <span className="ml-1 text-base font-medium text-muted-foreground">kcal</span>
+          </p>
           <p className="text-xs text-muted-foreground">of about {kcalText(goal)} · {Math.round(day.protein_g)} g protein</p>
+          <p className="text-xs text-muted-foreground">{eaten.meals > 0 ? `Eaten so far: ${kcalText(eaten.kcal)}.` : "Nothing logged yet."} Per person, approximate.</p>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Planned energy of the day">
-          <div className="h-full rounded-full bg-primary transition-[width] duration-500 ease-out-soft" style={{ width: `${pct}%` }} />
-        </div>
-        <p className="text-xs text-muted-foreground">{eaten.meals > 0 ? `Eaten so far: ${kcalText(eaten.kcal)} · ${Math.round(eaten.protein_g)} g protein` : "Nothing logged for this day yet."} Per person, from the nutrition table (approximate).</p>
       </section>
 
-      <ul className="space-y-2.5">
-        {SLOTS.map((slot) => {
+      <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {SLOTS.map((slot, slotIndex) => {
           const meal = sel.find((m) => m.slot === slot);
           const done = eatenOn(meal?.recipe_id ?? null);
           return (
-            <li key={slot} className={cn("lift rounded-3xl p-4", meal ? TINT[slot] : "border border-dashed border-input")}>
+            <li
+              key={`${selected}-${slot}`}
+              className={cn("lift animate-rise w-[86%] shrink-0 snap-center rounded-3xl p-4", meal ? TINT[slot] : "border border-dashed border-input")}
+              style={{ animationDelay: `${slotIndex * 70}ms` }}
+            >
               <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 space-y-0.5">
+                {meal && (
+                  <div className="-my-1 h-16 w-24 shrink-0 overflow-hidden rounded-2xl bg-card/60 px-1" aria-hidden="true">
+                    <RecipeArt title={meal.title} ingredients={(needs.get(meal.recipe_id ?? "") ?? []).map((n) => n.name)} />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1 space-y-0.5">
                   <p className="eyebrow">{SLOT_LABEL[slot]}</p>
                   {meal ? (
                     <>
@@ -383,7 +397,10 @@ export function PlanTab() {
 
       <section className="tile space-y-2 p-4" aria-label="Food at home">
         <p className="eyebrow">Food at home</p>
-        <p className="font-heading text-3xl leading-none tabular-nums">{kcalText(energy.kcal)}</p>
+        <p className="whitespace-nowrap text-2xl font-semibold leading-none tabular-nums tracking-tight">
+          {Math.round(energy.kcal).toLocaleString(LOCALE)}
+          <span className="ml-1 text-sm font-medium text-muted-foreground">kcal</span>
+        </p>
         <div className="h-2 overflow-hidden rounded-full bg-secondary">
           <div className="h-full rounded-full bg-soft-sage transition-[width] duration-500 ease-out-soft" style={{ width: `${need > 0 ? Math.min(100, Math.round((energy.kcal / need) * 100)) : 0}%` }} />
         </div>

@@ -100,13 +100,15 @@ export function RecipesTab() {
         <Empty>Nothing found.</Empty>
       ) : (
         <ul className="space-y-3">
-          {shown.map((r) => {
+          {shown.map((r, index) => {
             const list = toDrafts(grouped.get(r.id) ?? []);
             const missing = list.map((n) => lineStatus(n, pantryItems)).filter((l) => l.state !== "ok");
             return (
               <li key={r.id}>
                 <RecipeCard
                   title={r.title}
+                  index={index}
+                  ingredients={list.map((i) => i.name)}
                   servings={r.servings}
                   facts={recipeNutrition(list, rows, r.servings)}
                   missing={missing}
