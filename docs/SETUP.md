@@ -35,6 +35,7 @@ Everything you need to run your own copy: a Supabase project (database and sign-
 | `0011_ai_chat_shopping.sql` | AI chat settings, `shopping_list` | Cooking chat, Shopping |
 | `0012_nutrition_macros.sql` | carbs, fat and portions | Nutrition "Eaten" section |
 | `0016_meal_plan.sql` | `meal_plan` | Cook > Plan (meal calendar) |
+| `0017_recipe_photos.sql` | `recipes` (photo columns) | Cook > recipe and meal photos |
 | `0015_ai_cache.sql` | `ai_cache` | Cached AI answers for receipt lines |
 
 Numbers 0013 and 0014 are intentionally missing: they belonged to a removed feature. Until a file is run, the screen that needs it shows "Could not load this". The rest of the app keeps working.
@@ -47,6 +48,9 @@ In Supabase > **Authentication > URL Configuration**:
 **Google sign-in (optional):** Supabase > Authentication > Providers > Google, paste the Client ID and Secret from Google Cloud Console (APIs & Services > Credentials). In that OAuth client add `https://<your-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI.
 
 **Password reset:** Authentication > Email Templates > Reset Password must use `{{ .ConfirmationURL }}` (the default does). The built-in mail sender allows only a few emails an hour; add your own SMTP under Authentication > SMTP for more.
+
+## 4b. Recipe photos (optional)
+Free photos from [Unsplash](https://unsplash.com/developers). Create a free developer account and an app, copy its Access Key, and add it as `UNSPLASH_ACCESS_KEY` in Vercel (server only: no `VITE_` prefix, never in code or GitHub). Without it the app shows a plain coloured block with the first letter. Each photo shows a small credit link to Unsplash, as their terms ask.
 
 ## 5. AI (optional)
 The app works without AI. With a key, you get the gym coach, plan generation, the cooking chat and the AI check on receipt lines. All calls go through the server (`src/features/gym/ai-provider.server.ts`); keys never reach the browser. Do not use a `VITE_` prefix for AI keys.

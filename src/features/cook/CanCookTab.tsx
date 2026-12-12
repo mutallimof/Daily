@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Empty, Loading, QueryError } from "@/components/states";
 import { itemsQuery, settingsQuery } from "@/features/pantry/data";
-import { rankRecipes, type Need } from "./can-cook";
+import { lineStatus, rankRecipes, type Need } from "./can-cook";
 import { CookScreen } from "./CookScreen";
 import { activeMeals, canUndo, todayTotals } from "./cooked";
 import { cook, cookedQuery, nutritionQuery, recipesQuery, useInvalidateCook } from "./data";
@@ -13,7 +13,8 @@ import { RecipeCard } from "./RecipeCard";
 import { RecipeForm } from "./RecipeForm";
 import { RecipesEmpty } from "./RecipesEmpty";
 import { useOpenAiSettings } from "./open-settings";
-import { emptyDraft, groupByRecipe, toDrafts, type RecipeDraft } from "./recipes";
+import { emptyDraft, groupByRecipe, steps as stepList, toDrafts, type RecipeDraft } from "./recipes";
+import { photoOf } from "./photo";
 
 type Screen = { name: "list" } | { name: "cook"; id: string } | { name: "review"; draft: RecipeDraft };
 
@@ -100,7 +101,7 @@ export function CanCookTab() {
       ) : ranked.length === 0 ? (
         <Empty>Nothing you can cook right now.</Empty>
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {ranked.map((c, i) => {
             const list = needs.get(c.recipe.id) ?? [];
             return (
@@ -108,10 +109,12 @@ export function CanCookTab() {
                 <RecipeCard
                   title={c.recipe.title}
                   index={i}
-                  ingredients={list.map((n) => n.name)}
+                  photo={photoOf(c.recipe)}
                   servings={c.recipe.servings}
                   facts={recipeNutrition(list, rows, c.recipe.servings)}
+                  lines={list.map((n) => lineStatus(n, pantryItems))}
                   missing={c.missing}
+                  steps={stepList(c.recipe.steps)}
                   expiring={c.expiringUsed > 0}
                   actions={
                     <Button className="h-11" onClick={() => setScreen({ name: "cook", id: c.recipe.id })}>

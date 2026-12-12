@@ -1,18 +1,20 @@
 import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { Dumbbell, LogOut, ShoppingBasket, User } from "lucide-react";
+import { Dumbbell, House, LogOut, ShoppingBasket, User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { planQuery, profileQuery, type Session } from "@/features/gym/data";
 import { clearPlanCache, readPlanCache, writePlanCache } from "@/lib/plan-cache";
 import { ChatPanel } from "@/components/ChatPanel";
 import { Logo } from "@/components/Logo";
+import { applyPalette, areaOf, usePicks } from "@/lib/palettes";
 
 export const Route = createFileRoute("/_authenticated/_shell")({
   component: Shell,
 });
 
 const NAV = [
+  { to: "/home", label: "Home", icon: House },
   { to: "/gym", label: "Gym", icon: Dumbbell },
   { to: "/pantry", label: "Pantry", icon: ShoppingBasket },
   { to: "/profile", label: "Profile", icon: User },
@@ -24,6 +26,14 @@ function Shell() {
   const { data: profile, isSuccess } = useQuery(profileQuery);
   const qc = useQueryClient();
   const { user } = Route.useRouteContext();
+  const picks = usePicks();
+  const palette = picks[areaOf(pathname)];
+  useEffect(() => {
+    applyPalette(palette);
+    return () => {
+      document.documentElement.removeAttribute("data-pal");
+    };
+  }, [palette]);
 
   // Offline copy of the plan: restore the last one right away, keep it up to date after every load.
   useEffect(() => {
@@ -91,7 +101,7 @@ function Shell() {
       </main>
 
       {/* The dock: floats over the page, one thumb reaches all four. */}
-      <nav aria-label="Main" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid h-16 max-w-md grid-cols-4 rounded-full border bg-card/95 px-1.5 shadow-pop backdrop-blur md:hidden">
+      <nav aria-label="Main" className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid h-16 max-w-md grid-cols-4 rounded-full border-0 bg-secondary/95 px-1.5 shadow-pop backdrop-blur md:hidden">
         {NAV.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}

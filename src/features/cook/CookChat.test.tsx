@@ -16,6 +16,7 @@ import { RecipesEmpty } from "./RecipesEmpty";
 
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn, createServerFn: () => ({}) }));
 vi.mock("./chat.functions", () => ({ cookChat: vi.fn() }));
+vi.mock("./photo.functions", () => ({ findRecipePhoto: vi.fn(async () => ({ status: "off" })) }));
 vi.mock("./data", () => ({
   cook: { saveRecipe: vi.fn(), setAiChat: vi.fn(), undoCook: vi.fn(), saveNutrition: vi.fn() },
   shopping: { add: vi.fn() },
@@ -132,11 +133,15 @@ describe("the chat", () => {
     expect(await screen.findByText("Chicken and potatoes")).toBeInTheDocument();
     expect(ask).toHaveBeenCalledWith({ data: { turns: [{ role: "user", content: "something with chicken" }] } });
     // 400 g chicken (440 kcal, 92 g) + 600 g potatoes (462 kcal, 12 g), two servings; saffron has no row
-    expect(screen.getByText(/451 kcal · 52 g protein per serving \(approx\., 1 ingredient missing\)/)).toBeInTheDocument();
+    expect(screen.getByText("451 kcal")).toBeInTheDocument();
+    expect(screen.getByText("52 g protein")).toBeInTheDocument();
+    expect(screen.getByText("30 min")).toBeInTheDocument();
+    expect(screen.getByText(/\d to buy/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open Chicken and potatoes" })); // the whole recipe opens
+    expect(screen.getByText(/approx\., 1 ingredient missing/)).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /Saffron/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Add selected to shopping list" })).toBeInTheDocument();
     expect(shopping.add).not.toHaveBeenCalled(); // nothing is added until the button is pressed
-    expect(screen.getByText("30 min")).toBeInTheDocument();
   });
 
   it("shows the answer under StrictMode, which runs state updaters twice", async () => {
@@ -204,6 +209,7 @@ describe("the chat", () => {
     await send("idea");
     await screen.findByText("Chicken and potatoes");
     expect(cook.saveRecipe).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Open Chicken and potatoes" }));
     fireEvent.click(screen.getByRole("button", { name: "Save recipe" }));
     await waitFor(() => expect(cook.saveRecipe).toHaveBeenCalledTimes(1));
     expect(await screen.findByRole("button", { name: "Saved" })).toBeDisabled();

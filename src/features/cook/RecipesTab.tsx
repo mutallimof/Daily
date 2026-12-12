@@ -13,7 +13,8 @@ import { RecipeCard } from "./RecipeCard";
 import { RecipeForm } from "./RecipeForm";
 import { RecipesEmpty } from "./RecipesEmpty";
 import { useOpenAiSettings } from "./open-settings";
-import { emptyDraft, groupByRecipe, searchRecipes, toDrafts, type RecipeDraft } from "./recipes";
+import { emptyDraft, groupByRecipe, searchRecipes, steps as stepList, toDrafts, type RecipeDraft } from "./recipes";
+import { photoOf } from "./photo";
 
 type Editing = { recipe?: Recipe; draft: RecipeDraft } | null;
 
@@ -99,19 +100,22 @@ export function RecipesTab() {
       ) : !shown.length ? (
         <Empty>Nothing found.</Empty>
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-4 sm:grid-cols-2">
           {shown.map((r, index) => {
             const list = toDrafts(grouped.get(r.id) ?? []);
-            const missing = list.map((n) => lineStatus(n, pantryItems)).filter((l) => l.state !== "ok");
+            const lines = list.map((n) => lineStatus(n, pantryItems));
+            const missing = lines.filter((l) => l.state !== "ok");
             return (
               <li key={r.id}>
                 <RecipeCard
                   title={r.title}
                   index={index}
-                  ingredients={list.map((i) => i.name)}
+                  photo={photoOf(r)}
                   servings={r.servings}
                   facts={recipeNutrition(list, rows, r.servings)}
+                  lines={lines}
                   missing={missing}
+                  steps={stepList(r.steps)}
                   actions={
                     <>
                       <Button variant="outline" className="h-11" onClick={() => edit(r)}>

@@ -17,6 +17,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedShellRouteImport } from './routes/_authenticated/_shell'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedShellGymRouteImport } from './routes/_authenticated/_shell/gym'
+import { Route as AuthenticatedShellHomeRouteImport } from './routes/_authenticated/_shell/home'
 import { Route as AuthenticatedShellPantryRouteImport } from './routes/_authenticated/_shell/pantry'
 import { Route as AuthenticatedShellProfileRouteImport } from './routes/_authenticated/_shell/profile'
 import { Route as AuthenticatedShellGymIndexRouteImport } from './routes/_authenticated/_shell/gym.index'
@@ -68,6 +69,11 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
 const AuthenticatedShellGymRoute = AuthenticatedShellGymRouteImport.update({
   id: '/gym',
   path: '/gym',
+  getParentRoute: () => AuthenticatedShellRoute,
+} as any)
+const AuthenticatedShellHomeRoute = AuthenticatedShellHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
   getParentRoute: () => AuthenticatedShellRoute,
 } as any)
 const AuthenticatedShellPantryRoute =
@@ -162,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/gym': typeof AuthenticatedShellGymRouteWithChildren
+  '/home': typeof AuthenticatedShellHomeRoute
   '/pantry': typeof AuthenticatedShellPantryRouteWithChildren
   '/profile': typeof AuthenticatedShellProfileRoute
   '/gym/library': typeof AuthenticatedShellGymLibraryRoute
@@ -183,6 +190,7 @@ export interface FileRoutesByTo {
   '/design': typeof DesignRoute
   '/reset-password': typeof ResetPasswordRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/home': typeof AuthenticatedShellHomeRoute
   '/profile': typeof AuthenticatedShellProfileRoute
   '/gym/library': typeof AuthenticatedShellGymLibraryRoute
   '/gym/month': typeof AuthenticatedShellGymMonthRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/_authenticated/_shell': typeof AuthenticatedShellRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/_shell/gym': typeof AuthenticatedShellGymRouteWithChildren
+  '/_authenticated/_shell/home': typeof AuthenticatedShellHomeRoute
   '/_authenticated/_shell/pantry': typeof AuthenticatedShellPantryRouteWithChildren
   '/_authenticated/_shell/profile': typeof AuthenticatedShellProfileRoute
   '/_authenticated/_shell/gym/library': typeof AuthenticatedShellGymLibraryRoute
@@ -231,6 +240,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/onboarding'
     | '/gym'
+    | '/home'
     | '/pantry'
     | '/profile'
     | '/gym/library'
@@ -252,6 +262,7 @@ export interface FileRouteTypes {
     | '/design'
     | '/reset-password'
     | '/onboarding'
+    | '/home'
     | '/profile'
     | '/gym/library'
     | '/gym/month'
@@ -275,6 +286,7 @@ export interface FileRouteTypes {
     | '/_authenticated/_shell'
     | '/_authenticated/onboarding'
     | '/_authenticated/_shell/gym'
+    | '/_authenticated/_shell/home'
     | '/_authenticated/_shell/pantry'
     | '/_authenticated/_shell/profile'
     | '/_authenticated/_shell/gym/library'
@@ -355,6 +367,13 @@ declare module '@tanstack/react-router' {
       path: '/gym'
       fullPath: '/gym'
       preLoaderRoute: typeof AuthenticatedShellGymRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
+    }
+    '/_authenticated/_shell/home': {
+      id: '/_authenticated/_shell/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AuthenticatedShellHomeRouteImport
       parentRoute: typeof AuthenticatedShellRoute
     }
     '/_authenticated/_shell/pantry': {
@@ -508,12 +527,14 @@ const AuthenticatedShellPantryRouteWithChildren =
 
 interface AuthenticatedShellRouteChildren {
   AuthenticatedShellGymRoute: typeof AuthenticatedShellGymRouteWithChildren
+  AuthenticatedShellHomeRoute: typeof AuthenticatedShellHomeRoute
   AuthenticatedShellPantryRoute: typeof AuthenticatedShellPantryRouteWithChildren
   AuthenticatedShellProfileRoute: typeof AuthenticatedShellProfileRoute
 }
 
 const AuthenticatedShellRouteChildren: AuthenticatedShellRouteChildren = {
   AuthenticatedShellGymRoute: AuthenticatedShellGymRouteWithChildren,
+  AuthenticatedShellHomeRoute: AuthenticatedShellHomeRoute,
   AuthenticatedShellPantryRoute: AuthenticatedShellPantryRouteWithChildren,
   AuthenticatedShellProfileRoute: AuthenticatedShellProfileRoute,
 }

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
   // Already set up? Skip straight to the app. New users (no profile or onboarded = false) stay here.
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("profiles").select("onboarded").eq("id", context.user.id).maybeSingle();
-    if (data?.onboarded) throw redirect({ to: "/gym" });
+    if (data?.onboarded) throw redirect({ to: "/home" });
   },
   head: () => ({ meta: [{ title: "Get started — Lifeplan" }] }),
   component: Onboarding,
@@ -78,7 +78,7 @@ function Onboarding() {
         await gym.seedExample();
       }
       await qc.invalidateQueries({ queryKey: ["gym"] });
-      navigate({ to: "/gym" });
+      navigate({ to: "/home" });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Something went wrong");
     }

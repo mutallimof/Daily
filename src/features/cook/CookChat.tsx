@@ -8,13 +8,14 @@ import { Input } from "@/components/ui/input";
 import type { PantryItem } from "@/features/pantry/model";
 import type { PantrySettings } from "@/features/pantry/data";
 import { aiDraft, type AiRecipe } from "./ai-recipes";
-import { lineStatus, missingText, type Need } from "./can-cook";
+import { lineStatus, type Need } from "./can-cook";
 import { cookChat } from "./chat.functions";
 import { readChatEvents, type ChatEvent } from "./chat-stream";
 import { CookScreen } from "./CookScreen";
 import { cook, recipesQuery, useInvalidateCook } from "./data";
 import { recipeNutrition, type NutritionRow } from "./nutrition";
 import { RecipeCard } from "./RecipeCard";
+import { usePhotoFor } from "./usePhotoFor";
 import { takeId, setMessages, setBusy, useChatSession, type Message } from "./chat-session";
 import { clock, loadQueued, queueMessage, saveQueued, shouldQueue, waitMs, type Queued } from "./retry-queue";
 import { isStaple } from "./suggestions";
@@ -258,6 +259,7 @@ function IdeaCard({ recipe, items, nutrition, onCook }: CardProps) {
   const lines = useMemo(() => draft.ingredients.map((i) => lineStatus(i, items)), [draft, items]);
   // water, salt and pepper are assumed to be at home (the same rule the check in suggestions.ts uses)
   const missing = lines.filter((l) => l.state !== "ok" && !isStaple(l.need.name));
+  const photo = usePhotoFor(recipe.title);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -281,10 +283,13 @@ function IdeaCard({ recipe, items, nutrition, onCook }: CardProps) {
     <RecipeCard
       className="shadow-pop"
       title={recipe.title}
-      ingredients={draft.ingredients.map((i) => i.name)}
       servings={recipe.servings}
       facts={recipeNutrition(draft.ingredients, nutrition, recipe.servings)}
+      photo={photo}
+      lines={lines}
       missing={missing}
+      steps={recipe.steps}
+      minutes={recipe.minutes ?? null}
       actions={
         <>
           <Button
@@ -302,24 +307,6 @@ function IdeaCard({ recipe, items, nutrition, onCook }: CardProps) {
           </Button>
         </>
       }
-    >
-      {recipe.minutes ? <p className="text-sm text-muted-foreground">{recipe.minutes} min</p> : null}
-      <details className="text-sm">
-        <summary className="min-h-8 cursor-pointer font-medium">Ingredients and steps</summary>
-        <ul className="mt-2 space-y-1">
-          {lines.map((l, i) => (
-            <li key={i} className={l.state === "ok" ? "" : "text-muted-foreground"}>
-              {l.need.quantity} {l.need.unit} {l.need.name}
-              {l.state === "ok" ? " — have" : ` — ${missingText(l).replace(l.need.name, "").trim() || "missing"}`}
-            </li>
-          ))}
-        </ul>
-        <ol className="mt-3 list-decimal space-y-1 pl-5">
-          {recipe.steps.map((s, i) => (
-            <li key={i}>{s}</li>
-          ))}
-        </ol>
-      </details>
-    </RecipeCard>
+    />
   );
 }

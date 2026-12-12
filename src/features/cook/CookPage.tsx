@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, ChefHat, NotebookText, Salad, ShoppingCart, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CanCookTab } from "./CanCookTab";
+import { recipesQuery } from "./data";
+import { usePhotoFill } from "./usePhotoFill";
 import { ChatTab } from "./ChatTab";
 import { NutritionTab } from "./NutritionTab";
 import { PlanTab } from "./PlanTab";
@@ -21,6 +24,8 @@ type View = (typeof VIEWS)[number]["id"];
 
 export function CookPage() {
   const [view, setView] = useState<View>("plan");
+  const book = useQuery(recipesQuery);
+  usePhotoFill(book.data?.recipes);
   return (
     // The tabs sit at the bottom, where the dock is on other screens, so a thumb reaches them.
     <div className="flex min-h-[calc(100dvh-6.5rem)] flex-col gap-4">

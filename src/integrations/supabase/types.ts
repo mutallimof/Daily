@@ -213,6 +213,9 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          image_credit: string | null
+          image_link: string | null
+          image_url: string | null
           servings: number
           source: string
           steps: string
@@ -222,6 +225,9 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          image_credit?: string | null
+          image_link?: string | null
+          image_url?: string | null
           servings?: number
           source?: string
           steps?: string
@@ -231,6 +237,9 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          image_credit?: string | null
+          image_link?: string | null
+          image_url?: string | null
           servings?: number
           source?: string
           steps?: string

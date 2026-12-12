@@ -118,36 +118,36 @@
 /* ---------- Paper (default): warm paper with grain, ink, one tomato accent, soft food colours ---------- */
 :root,
 [data-theme="paper"] {
-  --font-heading: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-heading: "Bricolage Grotesque", "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Geist", ui-sans-serif, system-ui, sans-serif;
-  --heading-weight: 400;
-  --heading-tracking: 0.005em;
+  --heading-weight: 700;
+  --heading-tracking: -0.015em;
   --radius: 1.25rem;
   --tick: var(--tick-light);
 
-  --background: oklch(0.945 0.035 85);
-  --foreground: oklch(0.22 0.006 90);
-  --card: oklch(0.985 0.014 88);
-  --popover: oklch(0.99 0.005 90);
+  --background: oklch(0.972 0.003 255);
+  --foreground: oklch(0.2 0.01 260);
+  --card: oklch(1 0 0);
+  --popover: oklch(1 0 0);
   /* tomato #C8391B, white text on it is 5.4:1 */
   --primary: oklch(0.545 0.185 33);
   --primary-foreground: oklch(0.99 0.004 90);
   --primary-ink: oklch(0.5 0.18 33);
   --primary-soft: oklch(0.91 0.05 40);
-  --secondary: oklch(0.925 0.03 86);
-  --muted: oklch(0.935 0.028 86);
-  --muted-foreground: oklch(0.47 0.015 90);
-  --accent: oklch(0.925 0.035 55);
+  --secondary: oklch(0.945 0.004 255);
+  --muted: oklch(0.95 0.004 255);
+  --muted-foreground: oklch(0.48 0.012 260);
+  --accent: oklch(0.95 0.025 40);
   --accent-foreground: oklch(0.36 0.1 35);
   --destructive: oklch(0.45 0.18 20);
   --destructive-foreground: oklch(1 0 0);
   --warning-soft: oklch(0.9 0.1 88);
   --warning-ink: oklch(0.4 0.09 70);
-  --border: oklch(0.875 0.01 90);
-  --input: oklch(0.8 0.012 90);
-  --shade: oklch(0.25 0.012 90);
-  --body-base: oklch(0.925 0.011 90);
-  --muscle-idle: oklch(0.86 0.011 90);
+  --border: oklch(0.91 0.005 255);
+  --input: oklch(0.83 0.008 255);
+  --shade: oklch(0.25 0.015 260);
+  --body-base: oklch(0.93 0.004 255);
+  --muscle-idle: oklch(0.87 0.005 255);
   --chart-2: oklch(0.62 0.1 145);
   --chart-3: oklch(0.7 0.07 240);
   --chart-4: oklch(0.8 0.14 85);
@@ -204,7 +204,7 @@
 [data-theme="paper"] h2,
 [data-theme="paper"] h3,
 [data-theme="paper"] .font-heading {
-  font-weight: 400;
+  font-weight: 700;
 }
 
 /* Paper grain over the whole page: a fixed film of noise that never blocks a tap. */
@@ -214,7 +214,7 @@
   inset: 0;
   z-index: 100;
   pointer-events: none;
-  opacity: 0.09;
+  opacity: 0;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -645,3 +645,156 @@
   from { transform: scale(0.6); }
   to { transform: scale(1); }
 }
+
+/* ---------- Palettes: the "Warm bowls" look. One accent per screen, soft cards, arch photos, floating pill dock.
+   html[data-pal] is set by the shell from the area you are in (Home, Gym, Pantry and Cook) and your pick for it (src/lib/palettes.ts).
+   Light palettes keep white cards. Dark palettes keep light cards on a dark page, so photos and text stay easy on the eyes. */
+html[data-pal][data-theme] {
+  --font-heading: "Fraunces", Georgia, serif;
+  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --heading-weight: 500;
+  --heading-tracking: -0.01em;
+  --radius: 1.5rem;
+  --tick: var(--tick-light);
+}
+html[data-pal] :is(h1, h2, .font-heading) {
+  font-style: italic;
+  font-weight: 500;
+}
+
+html[data-pal="oat"][data-theme] {
+  color-scheme: light;
+  --background: #F4EFE6;
+  --foreground: #2B2A26;
+  --card: #FFFFFF;
+  --card-foreground: #2B2A26;
+  --popover: #FFFFFF;
+  --popover-foreground: #2B2A26;
+  --secondary: #E6DDCD;
+  --secondary-foreground: #2B2A26;
+  --muted: #E6DDCD;
+  --muted-foreground: #7A7468;
+  --border: color-mix(in oklab, #2B2A26 16%, transparent);
+  --input: color-mix(in oklab, #2B2A26 24%, transparent);
+  --primary: #D9805F;
+  --primary-foreground: #fff;
+  --primary-soft: color-mix(in oklab, #D9805F 22%, #F4EFE6);
+  --primary-ink: #D9805F;
+  --accent: #E6DDCD;
+  --accent-foreground: #2B2A26;
+  --ring: #D9805F;
+  --shade: #2B2A26;
+  --sidebar: #E6DDCD;
+}
+
+html[data-pal="blush"][data-theme] {
+  color-scheme: light;
+  --background: #F3E3DD;
+  --foreground: #3A2A2E;
+  --card: #FFF8F4;
+  --card-foreground: #3A2A2E;
+  --popover: #FFF8F4;
+  --popover-foreground: #3A2A2E;
+  --secondary: #E8D2CA;
+  --secondary-foreground: #3A2A2E;
+  --muted: #E8D2CA;
+  --muted-foreground: #86706F;
+  --border: color-mix(in oklab, #3A2A2E 16%, transparent);
+  --input: color-mix(in oklab, #3A2A2E 24%, transparent);
+  --primary: #C9654F;
+  --primary-foreground: #fff;
+  --primary-soft: color-mix(in oklab, #C9654F 22%, #F3E3DD);
+  --primary-ink: #C9654F;
+  --accent: #E8D2CA;
+  --accent-foreground: #3A2A2E;
+  --ring: #C9654F;
+  --shade: #3A2A2E;
+  --sidebar: #E8D2CA;
+}
+
+html[data-pal="mist"][data-theme] {
+  color-scheme: light;
+  --background: #E2EBF0;
+  --foreground: #1F2F3A;
+  --card: #FFFFFF;
+  --card-foreground: #1F2F3A;
+  --popover: #FFFFFF;
+  --popover-foreground: #1F2F3A;
+  --secondary: #CFDCE4;
+  --secondary-foreground: #1F2F3A;
+  --muted: #CFDCE4;
+  --muted-foreground: #60788A;
+  --border: color-mix(in oklab, #1F2F3A 16%, transparent);
+  --input: color-mix(in oklab, #1F2F3A 24%, transparent);
+  --primary: #E0835F;
+  --primary-foreground: #fff;
+  --primary-soft: color-mix(in oklab, #E0835F 22%, #E2EBF0);
+  --primary-ink: #E0835F;
+  --accent: #CFDCE4;
+  --accent-foreground: #1F2F3A;
+  --ring: #E0835F;
+  --shade: #1F2F3A;
+  --sidebar: #CFDCE4;
+}
+
+html[data-pal="warmdark"][data-theme] {
+  color-scheme: dark;
+  --background: #232120;
+  --foreground: #EFE7DA;
+  --card: #EFE7DA;
+  --card-foreground: #24211D;
+  --popover: #EFE7DA;
+  --popover-foreground: #24211D;
+  --secondary: #171615;
+  --secondary-foreground: #EFE7DA;
+  --muted: #171615;
+  --muted-foreground: #A9A296;
+  --border: color-mix(in oklab, #EFE7DA 16%, transparent);
+  --input: color-mix(in oklab, #EFE7DA 24%, transparent);
+  --primary: #E58E6E;
+  --primary-foreground: #2A1710;
+  --primary-soft: color-mix(in oklab, #E58E6E 22%, #232120);
+  --primary-ink: #E58E6E;
+  --accent: #171615;
+  --accent-foreground: #EFE7DA;
+  --ring: #E58E6E;
+  --shade: #000;
+  --sidebar: #171615;
+}
+
+html[data-pal="forest"][data-theme] {
+  color-scheme: dark;
+  --background: #1F2D27;
+  --foreground: #EDE6D6;
+  --card: #EDE6D6;
+  --card-foreground: #1F2A24;
+  --popover: #EDE6D6;
+  --popover-foreground: #1F2A24;
+  --secondary: #16211C;
+  --secondary-foreground: #EDE6D6;
+  --muted: #16211C;
+  --muted-foreground: #A5B8AB;
+  --border: color-mix(in oklab, #EDE6D6 16%, transparent);
+  --input: color-mix(in oklab, #EDE6D6 24%, transparent);
+  --primary: #E0A15A;
+  --primary-foreground: #2A1A08;
+  --primary-soft: color-mix(in oklab, #E0A15A 22%, #1F2D27);
+  --primary-ink: #E0A15A;
+  --accent: #16211C;
+  --accent-foreground: #EDE6D6;
+  --ring: #E0A15A;
+  --shade: #000;
+  --sidebar: #16211C;
+}
+
+/* Cards on a dark page carry their own dark text; anything inside them reads from --card-foreground. */
+html[data-pal="warmdark"] .bg-card, html[data-pal="forest"] .bg-card { color: var(--card-foreground); }
+html[data-pal="warmdark"] .bg-card .text-muted-foreground, html[data-pal="forest"] .bg-card .text-muted-foreground { color: color-mix(in oklab, var(--card-foreground) 62%, transparent); }
+
+/* Gym blocks (kept names): soft cards now, not black and cobalt slabs. */
+.gym-block { position: relative; overflow: hidden; border-radius: 1.75rem; padding: 1.1rem 1.25rem; background: var(--card); color: var(--card-foreground); }
+.gym-block-ink, .gym-block-paper, .gym-block-cobalt, .gym-block-saffron { background: var(--card); color: var(--card-foreground); }
+.gym-big { font-family: "Fraunces", Georgia, serif; font-style: italic; font-weight: 500; line-height: 1; letter-spacing: -0.01em; }
+.gym-block .eyebrow { color: inherit; opacity: 0.6; }
+.arch { border-radius: 999px 999px 1.75rem 1.75rem; overflow: hidden; }
+.photo-round { border-radius: 999px; object-fit: cover; }

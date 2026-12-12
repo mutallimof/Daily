@@ -14,8 +14,6 @@ import { weightUpdates, type WeightUpdate } from "@/features/gym/progress";
 import { draftFromPlan, setRowsFromDraft, type DraftExercise } from "@/features/gym/workout";
 import { cn } from "@/lib/utils";
 import { ProgressRing } from "@/components/ProgressRing";
-import { ExerciseArt } from "@/features/gym/ExerciseArt";
-import { tintFor } from "@/features/cook/RecipeCard";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/workout/$id")({
   head: () => ({ meta: [{ title: "Workout — Lifeplan" }] }),
@@ -161,7 +159,7 @@ function WorkoutPage() {
       </Link>
 
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-[1.75rem] leading-tight">{session.name}</h1>
+        <h1 className="gym-big text-5xl">{session.name}</h1>
         <ProgressRing value={totalCount ? (doneCount / totalCount) * 100 : 0} label={`${doneCount} of ${totalCount} sets done`}>
           <span aria-live="polite" className="text-sm">
             {doneCount}/{totalCount}
@@ -172,8 +170,16 @@ function WorkoutPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         {state.draft.map((ex, ei) => (
           <section key={ex.itemId} className="animate-rise space-y-3 tile p-4" style={{ animationDelay: `${Math.min(ei, 8) * 60}ms` }} aria-label={ex.name}>
-            <div className={cn("-mx-4 -mt-4 mb-1 h-28 overflow-hidden rounded-t-[inherit] px-10 pt-2", tintFor(ex.name))}>
-              <ExerciseArt name={ex.name} className="h-full w-full" />
+            <div
+              className={cn("gym-block -mx-4 -mt-4 mb-1 flex h-24 items-end justify-between !rounded-b-none !rounded-t-3xl", ["gym-block-ink", "gym-block-cobalt", "gym-block-saffron"][ei % 3])}
+              aria-hidden="true"
+            >
+              <span className="eyebrow opacity-80">
+                {String(ei + 1).padStart(2, "0")} / {String(state.draft.length).padStart(2, "0")}
+              </span>
+              <span className="gym-big text-5xl">
+                {ex.sets.length}×{ex.plannedReps}
+              </span>
             </div>
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">

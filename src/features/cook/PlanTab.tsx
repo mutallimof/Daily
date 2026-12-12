@@ -13,7 +13,8 @@ import { dayTotals } from "./cooked";
 import { cook, cookedQuery, mealPlan, mealPlanQuery, nutritionQuery, recipesQuery, shopping, shoppingQuery, useInvalidateCook, type MealInput } from "./data";
 import { sameIngredient } from "./names";
 import { recipeNutrition, toNutritionRows } from "./nutrition";
-import { RecipeArt } from "./RecipeArt";
+import { RecipePhoto } from "./RecipePhoto";
+import { photoOf } from "./photo";
 import { ProgressRing } from "@/components/ProgressRing";
 import { groupByRecipe, scaleIngredients, toDrafts } from "./recipes";
 import {
@@ -286,9 +287,14 @@ export function PlanTab() {
             >
               <div className="flex items-start justify-between gap-3">
                 {meal && (
-                  <div className="-my-1 h-16 w-24 shrink-0 overflow-hidden rounded-2xl bg-card/60 px-1" aria-hidden="true">
-                    <RecipeArt title={meal.title} ingredients={(needs.get(meal.recipe_id ?? "") ?? []).map((n) => n.name)} />
-                  </div>
+                  <RecipePhoto
+                    title={meal.title}
+                    photo={(() => {
+                      const r = book.data.recipes.find((x) => x.id === meal.recipe_id);
+                      return r ? photoOf(r) : null;
+                    })()}
+                    className="-my-1 h-16 w-24 shrink-0 rounded-2xl text-4xl"
+                  />
                 )}
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <p className="eyebrow">{SLOT_LABEL[slot]}</p>
