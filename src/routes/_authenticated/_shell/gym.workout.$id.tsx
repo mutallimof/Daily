@@ -19,12 +19,11 @@ import { exercisesQuery, gym, planQuery, useInvalidateGym } from "@/features/gym
 import { weightUpdates, type WeightUpdate } from "@/features/gym/progress";
 import { draftFromPlan, setRowsFromDraft, type DraftExercise } from "@/features/gym/workout";
 import { cn } from "@/lib/utils";
-import { ProgressRing } from "@/components/ProgressRing";
 import { useSkin } from "@/lib/skins";
 import { WorkoutHero } from "@/features/skins/WorkoutHero";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/workout/$id")({
-  head: () => ({ meta: [{ title: "Workout — Lifeplan" }] }),
+  head: () => ({ meta: [{ title: "Workout — Daily" }] }),
   component: WorkoutPage,
 });
 
@@ -190,38 +189,24 @@ function WorkoutPage() {
         <ArrowLeft className="h-4 w-4" /> {session.name}
       </Link>
 
-      {skin !== "classic" ? (
-        (() => {
-          const cur = state.draft.find((e) => e.sets.some((x) => !x.done));
-          return (
-            <WorkoutHero
-              skin={skin}
-              session={session.name}
-              exercise={cur?.name ?? null}
-              target={
-                cur
-                  ? `${cur.sets.length} × ${cur.plannedReps}${cur.plannedWeight != null ? ` · ${cur.plannedWeight} kg` : ""}`
-                  : "Finish and save"
-              }
-              done={doneCount}
-              total={totalCount}
-              rest={rest}
-            />
-          );
-        })()
-      ) : (
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="gym-big text-5xl">{session.name}</h1>
-          <ProgressRing
-            value={totalCount ? (doneCount / totalCount) * 100 : 0}
-            label={`${doneCount} of ${totalCount} sets done`}
-          >
-            <span aria-live="polite" className="text-sm">
-              {doneCount}/{totalCount}
-            </span>
-          </ProgressRing>
-        </div>
-      )}
+      {(() => {
+        const cur = state.draft.find((e) => e.sets.some((x) => !x.done));
+        return (
+          <WorkoutHero
+            skin={skin}
+            session={session.name}
+            exercise={cur?.name ?? null}
+            target={
+              cur
+                ? `${cur.sets.length} × ${cur.plannedReps}${cur.plannedWeight != null ? ` · ${cur.plannedWeight} kg` : ""}`
+                : "Finish and save"
+            }
+            done={doneCount}
+            total={totalCount}
+            rest={rest}
+          />
+        );
+      })()}
 
       <div className="grid gap-4 lg:grid-cols-2">
         {state.draft.map((ex, ei) => (

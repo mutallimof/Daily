@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { SkinId } from "@/lib/skins";
-import { RingText } from "@/features/home/HomeStudio";
 import { gymArt } from "./art";
 
 type Props = {
@@ -109,28 +108,5 @@ export function WorkoutHero(p: Props) {
     );
   }
 
-  return (
-    <div>
-      <p className="text-xs uppercase tracking-wider text-muted-foreground">
-        {p.session} · {p.done} of {p.total} sets
-      </p>
-      <h1 className="mt-1 text-3xl">{p.exercise ?? "All done"}</h1>
-      <div className="relative mx-auto mt-2 h-64 w-64">
-        <div
-          className={cn(
-            "absolute inset-0 transition-opacity duration-500",
-            p.rest > 0 ? "opacity-100" : "opacity-0",
-          )}
-        >
-          <RingText text="REST · BREATHE · REST · BREATHE · REST · BREATHE · " />
-        </div>
-        <div className="wide absolute inset-0 flex items-center justify-center text-7xl">
-          {p.rest > 0 ? clock(p.rest) : String(p.done).padStart(2, "0")}
-        </div>
-        <div className="absolute inset-x-0 bottom-10 text-center text-xs uppercase tracking-wider text-muted-foreground">
-          {p.rest > 0 ? "Rest" : p.target}
-        </div>
-      </div>
-    </div>
-  );
+  return null;
 }

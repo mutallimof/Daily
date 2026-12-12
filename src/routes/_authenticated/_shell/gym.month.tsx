@@ -18,7 +18,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/month")({
   validateSearch: validateDateSearch,
-  head: () => ({ meta: [{ title: "Month — Lifeplan" }] }),
+  head: () => ({ meta: [{ title: "Month — Daily" }] }),
   component: MonthPage,
 });
 
@@ -57,7 +57,7 @@ function MonthPage() {
   const title = anchor.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   return (
     <div className="space-y-4">
-      {skin !== "classic" && (
+      {
         <MonthHero
           skin={skin}
           title={title}
@@ -69,7 +69,7 @@ function MonthPage() {
             today: toISO(day) === todayISO,
           }))}
         />
-      )}
+      }
       <PeriodNav
         unit="month"
         title={anchor.toLocaleDateString("en-US", { month: "long", year: "numeric" })}

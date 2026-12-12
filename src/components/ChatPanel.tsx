@@ -13,19 +13,34 @@ type Msg = { id: string; role: string; content: string };
 const chatQuery = {
   queryKey: ["chat"],
   queryFn: async (): Promise<Msg[]> => {
-    const { data, error } = await supabase.from("chat_messages").select("id,role,content").order("created_at").limit(200);
+    const { data, error } = await supabase
+      .from("chat_messages")
+      .select("id,role,content")
+      .order("created_at")
+      .limit(200);
     if (error) throw new Error(error.message);
     return data;
   },
 };
 
+/** Fire this on window to open the coach chat from anywhere. */
+export const OPEN_CHAT_EVENT = "daily:open-chat";
+
 export function ChatPanel() {
   const [open, setOpen] = useState(false);
+  // Other screens (the AI tower in the voxel town) open the chat with this event.
+  useEffect(() => {
+    const show = () => setOpen(true);
+    window.addEventListener(OPEN_CHAT_EVENT, show);
+    return () => window.removeEventListener(OPEN_CHAT_EVENT, show);
+  }, []);
   const [text, setText] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const qc = useQueryClient();
   // The workout screen has its own fixed Finish bar; keep the chat button out of its way.
-  const onWorkout = useRouterState({ select: (s) => s.location.pathname.startsWith("/gym/workout") });
+  const onWorkout = useRouterState({
+    select: (s) => s.location.pathname.startsWith("/gym/workout"),
+  });
   const send = useServerFn(sendChat);
   const { data: messages = [] } = useQuery({ ...chatQuery, enabled: open });
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -46,9 +61,19 @@ export function ChatPanel() {
     try {
       await send({ data: { message: msg } });
     } catch {
-      qc.setQueryData<Msg[]>(["chat"], (m = []) => [...m, { id: crypto.randomUUID(), role: "assistant", content: "Something went wrong — please try again." }]);
+      qc.setQueryData<Msg[]>(["chat"], (m = []) => [
+        ...m,
+        {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          content: "Something went wrong — please try again.",
+        },
+      ]);
     }
-    await Promise.all([qc.invalidateQueries({ queryKey: ["chat"] }), qc.invalidateQueries({ queryKey: ["gym"] })]);
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ["chat"] }),
+      qc.invalidateQueries({ queryKey: ["gym"] }),
+    ]);
     setPending(null);
   }
 
@@ -71,7 +96,12 @@ export function ChatPanel() {
             <div className="flex items-center gap-2 font-semibold">
               <span className="h-2.5 w-2.5 rounded-full bg-primary" /> Coach
             </div>
-            <Button variant="ghost" size="icon" aria-label="Close chat" onClick={() => setOpen(false)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Close chat"
+              onClick={() => setOpen(false)}
+            >
               <X className="h-5 w-5" />
             </Button>
           </header>
@@ -84,7 +114,11 @@ export function ChatPanel() {
                 <Bubble role="user" text={pending} />
                 <div className="flex gap-1 px-1 py-2">
                   {[0, 1, 2].map((i) => (
-                    <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground/50" style={{ animationDelay: `${i * 120}ms` }} />
+                    <span
+                      key={i}
+                      className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground/50"
+                      style={{ animationDelay: `${i * 120}ms` }}
+                    />
                   ))}
                 </div>
               </>
@@ -114,7 +148,13 @@ export function ChatPanel() {
                 placeholder="e.g. lateral raise is now 8 kg"
                 className="max-h-32 min-h-11 flex-1 resize-none bg-transparent px-2 py-2 text-base outline-none placeholder:text-muted-foreground"
               />
-              <Button type="submit" size="icon" className="h-11 w-11 shrink-0 rounded-full" disabled={!text.trim() || !!pending} aria-label="Send">
+              <Button
+                type="submit"
+                size="icon"
+                className="h-11 w-11 shrink-0 rounded-full"
+                disabled={!text.trim() || !!pending}
+                aria-label="Send"
+              >
                 <ArrowUp className="h-5 w-5" />
               </Button>
             </div>
@@ -129,7 +169,9 @@ function Bubble({ role, text }: { role: string; text: string }) {
   if (role === "user")
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm text-primary-foreground">{text}</div>
+        <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm text-primary-foreground">
+          {text}
+        </div>
       </div>
     );
   return <div className="max-w-[90%] whitespace-pre-wrap px-1 text-sm leading-relaxed">{text}</div>;

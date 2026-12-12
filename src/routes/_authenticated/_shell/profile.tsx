@@ -20,14 +20,12 @@ import { bodyWeightQuery, gym, profileQuery, useInvalidateGym } from "@/features
 import { toISO } from "@/features/gym/dates";
 import { parseProfileForm } from "@/features/gym/profile";
 import { cn } from "@/lib/utils";
-import { PalettePicker } from "@/components/PalettePicker";
 import { StylePicker } from "@/components/StylePicker";
 import { ProfileHero, displayName } from "@/features/skins/ProfileHero";
 import { useSkin } from "@/lib/skins";
-import { AREAS, type AreaId } from "@/lib/palettes";
 
 export const Route = createFileRoute("/_authenticated/_shell/profile")({
-  head: () => ({ meta: [{ title: "Profile — Lifeplan" }] }),
+  head: () => ({ meta: [{ title: "Profile — Daily" }] }),
   component: ProfilePage,
 });
 
@@ -287,11 +285,7 @@ function ProfilePage() {
   const { user } = Route.useRouteContext();
   return (
     <div className="space-y-6">
-      {skin === "classic" ? (
-        <h1 className="text-[1.75rem] leading-tight">Profile</h1>
-      ) : (
-        <ProfileHero skin={skin} name={displayName(user)} />
-      )}
+      <ProfileHero skin={skin} name={displayName(user)} />
       <section
         className="space-y-3 rounded-3xl bg-card p-4 text-card-foreground"
         aria-label="Style"
@@ -299,20 +293,6 @@ function ProfilePage() {
         <h2 className="text-lg">Style</h2>
         <StylePicker />
       </section>
-      {skin === "classic" && (
-        <section
-          className="space-y-3 rounded-3xl bg-card p-4 text-card-foreground"
-          aria-label="Colours"
-        >
-          <h2 className="text-lg">Colours</h2>
-          {(Object.keys(AREAS) as AreaId[]).map((a) => (
-            <div key={a} className="flex items-center justify-between">
-              <span className="text-sm font-semibold">{AREAS[a].label}</span>
-              <PalettePicker area={a} />
-            </div>
-          ))}
-        </section>
-      )}
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <ProfileForm />
         <BodyWeight />

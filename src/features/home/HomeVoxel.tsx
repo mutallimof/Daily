@@ -1,57 +1,35 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { BookOpen, Dumbbell, ShoppingBag, Utensils, type LucideIcon } from "lucide-react";
+import { Dumbbell, Sparkles, Utensils, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { OPEN_CHAT_EVENT } from "@/components/ChatPanel";
 import type { HomeData } from "./data";
 
-/** Where each building's label sits on the town picture, in percent of its box. */
-const PLACES: {
-  id: string;
+type Place = {
+  id: "gym" | "pantry" | "ai";
   label: string;
   icon: LucideIcon;
   color: string;
   x: number;
   y: number;
-  to: "/gym" | "/pantry" | "/gym/library";
-}[] = [
-  { id: "gym", label: "Gym", icon: Dumbbell, color: "#FF6FB5", x: 49, y: 22, to: "/gym" },
-  {
-    id: "kitchen",
-    label: "Kitchen",
-    icon: Utensils,
-    color: "#FFC94A",
-    x: 75,
-    y: 32,
-    to: "/pantry",
-  },
-  {
-    id: "market",
-    label: "Market",
-    icon: ShoppingBag,
-    color: "#B6F35C",
-    x: 22,
-    y: 50,
-    to: "/pantry",
-  },
-  {
-    id: "library",
-    label: "Library",
-    icon: BookOpen,
-    color: "#5AA9FF",
-    x: 52,
-    y: 60,
-    to: "/gym/library",
-  },
+};
+/** Where each building's label sits on the town picture, in percent of its box. */
+const PLACES: Place[] = [
+  { id: "gym", label: "Gym", icon: Dumbbell, color: "#FF6FB5", x: 50, y: 17 },
+  { id: "pantry", label: "Pantry", icon: Utensils, color: "#FFC94A", x: 73, y: 35 },
+  { id: "ai", label: "AI coach", icon: Sparkles, color: "#9FF3FF", x: 24, y: 64 },
 ];
 
-/** Voxel: Home is a small town. Tap a building to pick it, then enter. Quests come from your real plan and kitchen. */
+const btn =
+  "px-font flex h-12 w-full items-center justify-center rounded-xl bg-primary text-lg text-primary-foreground shadow-[0_4px_0_#6E9E2E] active:translate-y-0.5 active:shadow-[0_1px_0_#6E9E2E]";
+
+/** Voxel: Home is a small town with three buildings: the gym, the pantry (kitchen and cooking) and the AI coach's tower. */
 export function HomeVoxel({ d }: { d: HomeData }) {
-  const [pick, setPick] = useState<string | null>(null);
-  const sub: Record<string, string> = {
+  const [pick, setPick] = useState<Place["id"] | null>(null);
+  const sub: Record<Place["id"], string> = {
     gym: d.next ? `${d.next.name} next` : "Plan a quest",
-    kitchen: `${d.recipeCount} recipes`,
-    market: `${d.itemCount} in the bag`,
-    library: "All moves",
+    pantry: `${d.itemCount} items`,
+    ai: "Ask anything",
   };
   const level = 1 + Math.floor(d.weekDone / 2);
   const xp = Math.min(100, (d.weekDone % 2) * 50 + 12);
@@ -64,13 +42,31 @@ export function HomeVoxel({ d }: { d: HomeData }) {
       done: false,
     },
     {
-      t: d.soon.length ? `Use ${d.soon[0]?.name}` : "Stock the bag",
+      t: d.soon.length ? `Use ${d.soon[0]?.name}` : "Stock the pantry",
       x: 40,
       c: "#FFC94A",
       done: d.soon.length === 0 && d.itemCount > 0,
     },
     { t: "Cook from what you have", x: 60, c: "#B6F35C", done: false },
   ];
+  const detail: Record<Place["id"], string[]> = {
+    gym: [
+      d.next
+        ? `${d.next.name}: ${d.next.items.length} moves, about ${d.minutes} min`
+        : "No session planned yet",
+      `${d.weekDone} sessions this week`,
+    ],
+    pantry: [
+      `${d.itemCount} things in the kitchen`,
+      d.soon.length
+        ? `${d.soon.length} to use soon: ${d.soon
+            .slice(0, 2)
+            .map((s) => s.name)
+            .join(", ")}`
+        : "Nothing going off soon",
+    ],
+    ai: ["Plan sessions, swap exercises, ask what to cook", "Talks to your plan and pantry"],
+  };
   return (
     <div className="relative mx-auto max-w-md">
       <div className="mb-2 flex items-center justify-between">
@@ -90,12 +86,12 @@ export function HomeVoxel({ d }: { d: HomeData }) {
       </div>
       <div className="relative -mx-4 aspect-square overflow-hidden">
         <div
-          className="absolute left-0 top-[12%] h-6 w-24 rounded-full bg-white/10"
+          className="absolute left-0 top-[8%] h-6 w-24 rounded-full bg-white/10"
           style={{ animation: "skin-cloud 38s linear infinite" }}
         />
         <img
           src="/art/vox/town.svg"
-          alt="A small voxel town with a gym, a kitchen, a market and a library"
+          alt="A small voxel town with a gym, a pantry and the AI coach's tower"
           className="absolute inset-0 h-full w-full"
         />
         {PLACES.map((p, i) => (
@@ -103,6 +99,7 @@ export function HomeVoxel({ d }: { d: HomeData }) {
             key={p.id}
             type="button"
             onClick={() => setPick(pick === p.id ? null : p.id)}
+            aria-pressed={pick === p.id}
             className={cn(
               "absolute flex -translate-x-1/2 -translate-y-full animate-pop items-center gap-2 rounded-full border border-white/15 bg-[#120E26]/90 py-1.5 pl-1.5 pr-3.5 text-left backdrop-blur transition",
               pick === p.id && "ring-2 ring-primary",
@@ -126,49 +123,59 @@ export function HomeVoxel({ d }: { d: HomeData }) {
         <div className="flex justify-between px-3 pb-2">
           <span className="px-font text-lg">{place ? place.label : "Daily quests"}</span>
           <span className="px-tag text-muted-foreground">
-            {place ? sub[place.id] : `${quests.filter((q) => q.done).length} of 3 done`}
+            {place
+              ? "Tap the label again to close"
+              : `${quests.filter((q) => q.done).length} of 3 done`}
           </span>
         </div>
-        {quests.map((q) => (
-          <div key={q.t} className="flex items-center gap-3 border-t border-border px-3 py-2.5">
-            <span
-              className="h-6 w-6 rounded-md border-2"
-              style={{ borderColor: q.c, background: q.done ? q.c : "transparent" }}
-            />
-            <span
-              className={cn(
-                "flex-1 truncate text-sm",
-                q.done && "text-muted-foreground line-through",
-              )}
-            >
-              {q.t}
-            </span>
-            <span className="px-tag" style={{ color: q.c }}>
-              +{q.x} XP
-            </span>
-          </div>
-        ))}
+        {place
+          ? detail[place.id].map((t) => (
+              <div key={t} className="border-t border-border px-3 py-2.5 text-sm">
+                {t}
+              </div>
+            ))
+          : quests.map((q) => (
+              <div key={q.t} className="flex items-center gap-3 border-t border-border px-3 py-2.5">
+                <span
+                  className="h-6 w-6 rounded-md border-2"
+                  style={{ borderColor: q.c, background: q.done ? q.c : "transparent" }}
+                />
+                <span
+                  className={cn(
+                    "flex-1 truncate text-sm",
+                    q.done && "text-muted-foreground line-through",
+                  )}
+                >
+                  {q.t}
+                </span>
+                <span className="px-tag" style={{ color: q.c }}>
+                  +{q.x} XP
+                </span>
+              </div>
+            ))}
         <div className="p-2">
-          {place ? (
-            <Link
-              to={place.to}
-              className="px-font flex h-12 items-center justify-center rounded-xl bg-primary text-lg text-primary-foreground shadow-[0_4px_0_#6E9E2E] active:translate-y-0.5 active:shadow-[0_1px_0_#6E9E2E]"
+          {place?.id === "ai" ? (
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event(OPEN_CHAT_EVENT))}
+              className={btn}
             >
-              Enter the {place.label.toLowerCase()} ▸
+              Ask the coach ▸
+            </button>
+          ) : place?.id === "pantry" ? (
+            <Link to="/pantry" className={btn}>
+              Enter the pantry ▸
+            </Link>
+          ) : place?.id === "gym" ? (
+            <Link to="/gym" className={btn}>
+              Enter the gym ▸
             </Link>
           ) : d.next ? (
-            <Link
-              to="/gym/workout/$id"
-              params={{ id: d.next.id }}
-              className="px-font flex h-12 items-center justify-center rounded-xl bg-primary text-lg text-primary-foreground shadow-[0_4px_0_#6E9E2E] active:translate-y-0.5 active:shadow-[0_1px_0_#6E9E2E]"
-            >
+            <Link to="/gym/workout/$id" params={{ id: d.next.id }} className={btn}>
               Start {d.next.name} ▸
             </Link>
           ) : (
-            <Link
-              to="/gym"
-              className="px-font flex h-12 items-center justify-center rounded-xl bg-primary text-lg text-primary-foreground shadow-[0_4px_0_#6E9E2E] active:translate-y-0.5 active:shadow-[0_1px_0_#6E9E2E]"
-            >
+            <Link to="/gym" className={btn}>
               Open the gym ▸
             </Link>
           )}

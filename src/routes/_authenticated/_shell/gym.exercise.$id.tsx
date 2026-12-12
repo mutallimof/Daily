@@ -8,15 +8,26 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { BodyMap } from "@/features/gym/BodyMap";
 import { ExerciseGuide } from "@/features/gym/ExerciseGuide";
-import { exercisesQuery, gym, planQuery, useInvalidateGym, type Exercise } from "@/features/gym/data";
-import { ProgressChart, ReadyBadge, isReady, useExerciseSessions } from "@/features/gym/progress-ui";
+import {
+  exercisesQuery,
+  gym,
+  planQuery,
+  useInvalidateGym,
+  type Exercise,
+} from "@/features/gym/data";
+import {
+  ProgressChart,
+  ReadyBadge,
+  isReady,
+  useExerciseSessions,
+} from "@/features/gym/progress-ui";
 import { Loading, QueryError } from "@/components/states";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/exercise/$id")({
   validateSearch: (s: Record<string, unknown>): { item?: string | undefined } => ({
     item: typeof s["item"] === "string" ? s["item"] : undefined,
   }),
-  head: () => ({ meta: [{ title: "Exercise — Lifeplan" }] }),
+  head: () => ({ meta: [{ title: "Exercise — Daily" }] }),
   component: ExercisePage,
 });
 
@@ -85,7 +96,13 @@ function AddToSession({ exercise, onClose }: { exercise: Exercise; onClose: () =
       <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
         <label className="space-y-1">
           Sets
-          <Input type="number" min={1} inputMode="numeric" value={sets} onChange={(e) => setSets(e.target.value)} />
+          <Input
+            type="number"
+            min={1}
+            inputMode="numeric"
+            value={sets}
+            onChange={(e) => setSets(e.target.value)}
+          />
         </label>
         <label className="space-y-1">
           Reps
@@ -133,9 +150,10 @@ function ExercisePage() {
   const variations = useMemo(() => {
     if (!exercise || !all) return [];
     const rest = all.filter((e) => e.family === exercise.family && e.id !== exercise.id);
-    return VARIATION_ORDER.map((eq) => ({ eq, list: rest.filter((e) => e.equipment === eq) })).filter(
-      (g) => g.list.length,
-    );
+    return VARIATION_ORDER.map((eq) => ({
+      eq,
+      list: rest.filter((e) => e.equipment === eq),
+    })).filter((g) => g.list.length);
   }, [all, exercise]);
 
   if (isLoading) return <Loading rows={2} className="h-64" />;

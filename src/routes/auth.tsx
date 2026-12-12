@@ -10,10 +10,10 @@ import { resetRedirectUrl } from "@/features/auth/reset";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in — Lifeplan" },
-      { name: "description", content: "Sign in to Lifeplan to see your plan." },
-      { property: "og:title", content: "Sign in — Lifeplan" },
-      { property: "og:description", content: "Sign in to Lifeplan to see your plan." },
+      { title: "Sign in — Daily" },
+      { name: "description", content: "Sign in to Daily to see your plan." },
+      { property: "og:title", content: "Sign in — Daily" },
+      { property: "og:description", content: "Sign in to Daily to see your plan." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -73,7 +73,10 @@ function AuthPage() {
 
   return (
     <main className="mx-auto grid min-h-dvh w-full max-w-5xl items-center gap-10 px-5 py-10 lg:grid-cols-2">
-      <aside aria-hidden="true" className="relative hidden h-[34rem] overflow-hidden rounded-[2rem] bg-[oklch(0.22_0.006_90)] p-10 text-[oklch(0.95_0.01_90)] lg:block">
+      <aside
+        aria-hidden="true"
+        className="relative hidden h-[34rem] overflow-hidden rounded-[2rem] bg-[oklch(0.22_0.006_90)] p-10 text-[oklch(0.95_0.01_90)] lg:block"
+      >
         <p className="font-heading text-5xl leading-[1.02]">
           Plan the week.
           <br />

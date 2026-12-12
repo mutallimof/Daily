@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { logsQuery, profileQuery } from "@/features/gym/data";
 import type { SkinId } from "@/lib/skins";
-import { ZIGZAG } from "@/components/Logo";
 
 /** First name from the sign-in: the name the account gave, else the part of the email before the @. */
 export function displayName(
@@ -96,40 +95,5 @@ export function ProfileHero({ skin, name }: { skin: Exclude<SkinId, "classic">; 
     );
   }
 
-  return (
-    <div>
-      <div className="flex items-start gap-2">
-        <h1 className="truncate text-6xl">{name}</h1>
-        <svg viewBox="0 0 32 32" className="mt-1 h-6 w-6 shrink-0" aria-hidden="true">
-          <circle cx="16" cy="16" r="14.6" fill="none" stroke="currentColor" strokeWidth="2.2" />
-          {ZIGZAG.map((d) => (
-            <polyline
-              key={d}
-              points={d}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          ))}
-        </svg>
-      </div>
-      <div className="mt-4">
-        {[
-          ["Height", p?.height_cm ? `${p.height_cm} cm` : "—"],
-          ["Weight", p?.weight_kg ? `${p.weight_kg} kg` : "—"],
-          ["Goal", p?.goal ?? "—"],
-          ["Sessions", `${per} a week`],
-          ["Last 30 days", `${month} workouts`],
-        ].map(([a, b]) => (
-          <div key={a} className="flex justify-between border-t border-border py-3">
-            <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{a}</span>
-            <span>{b}</span>
-          </div>
-        ))}
-        <div className="border-t border-border" />
-      </div>
-    </div>
-  );
+  return null;
 }

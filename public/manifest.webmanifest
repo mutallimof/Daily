@@ -1,6 +1,6 @@
 {
-  "name": "Lifeplan",
-  "short_name": "Lifeplan",
+  "name": "Daily",
+  "short_name": "Daily",
   "description": "Training, kitchen and meals in one plan.",
   "start_url": "/gym",
   "scope": "/",

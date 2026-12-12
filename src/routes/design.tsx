@@ -9,6 +9,13 @@ export const Route = createFileRoute("/design")({
   beforeLoad: () => {
     if (!import.meta.env.DEV) throw notFound();
   },
-  head: () => ({ meta: [{ title: "Design sheets — Lifeplan" }, { name: "robots", content: "noindex" }] }),
-  component: () => (Sheets ? <Suspense fallback={null}><Sheets /></Suspense> : null),
+  head: () => ({
+    meta: [{ title: "Design sheets — Daily" }, { name: "robots", content: "noindex" }],
+  }),
+  component: () =>
+    Sheets ? (
+      <Suspense fallback={null}>
+        <Sheets />
+      </Suspense>
+    ) : null,
 });

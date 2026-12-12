@@ -25,13 +25,17 @@ const MAX_BAD_CALLS = 3;
 export const sendChat = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { message: string }) => {
-    const message = String(d?.message ?? "").trim().slice(0, 2000);
+    const message = String(d?.message ?? "")
+      .trim()
+      .slice(0, 2000);
     if (!message) throw new Error("Empty message");
     return { message };
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { error: insErr } = await supabase.from("chat_messages").insert({ user_id: userId, role: "user", content: data.message });
+    const { error: insErr } = await supabase
+      .from("chat_messages")
+      .insert({ user_id: userId, role: "user", content: data.message });
     if (insErr) throw new Error(insErr.message);
 
     const { data: history } = await supabase
@@ -41,7 +45,7 @@ export const sendChat = createServerFn({ method: "POST" })
       .limit(16);
 
     const today = new Date();
-    const instructions = `You are the Lifeplan gym assistant. You can read and change the user's training plan with tools.
+    const instructions = `You are the Daily gym assistant. You can read and change the user's training plan with tools.
 Today is ${today.toISOString().slice(0, 10)} (${today.toLocaleDateString("en-US", { weekday: "long" })}). Weeks start Monday. Units: kg and cm.
 Rules:
 - Always call get_plan first to get ids. Use only exercises from the library (search_exercises).
@@ -53,9 +57,13 @@ Rules:
 
     const messages: ChatMessage[] = [
       { role: "system", content: instructions },
-      ...(history ?? []).reverse().map((m): ChatMessage =>
-        m.role === "assistant" ? { role: "assistant", content: m.content } : { role: "user", content: m.content },
-      ),
+      ...(history ?? [])
+        .reverse()
+        .map((m): ChatMessage =>
+          m.role === "assistant"
+            ? { role: "assistant", content: m.content }
+            : { role: "user", content: m.content },
+        ),
     ];
 
     let reply = "";
@@ -77,11 +85,14 @@ Rules:
           if (args === null) {
             // Malformed tool call: tell the model so it can retry, but don't loop forever.
             badCalls++;
-            result = { error: "Arguments were not a valid JSON object. Call the tool again with valid JSON." };
+            result = {
+              error: "Arguments were not a valid JSON object. Call the tool again with valid JSON.",
+            };
           } else {
             try {
               result = await runTool(supabase, userId, c.function.name, args);
-              if (c.function.name !== "get_plan" && c.function.name !== "search_exercises") changed = true;
+              if (c.function.name !== "get_plan" && c.function.name !== "search_exercises")
+                changed = true;
             } catch (e) {
               result = { error: e instanceof Error ? e.message : String(e) };
             }
@@ -100,7 +111,9 @@ Rules:
     }
     if (!reply) reply = changed ? "Done." : "Sorry, I couldn't finish that.";
 
-    const { error: outErr } = await supabase.from("chat_messages").insert({ user_id: userId, role: "assistant", content: reply });
+    const { error: outErr } = await supabase
+      .from("chat_messages")
+      .insert({ user_id: userId, role: "assistant", content: reply });
     if (outErr) console.error(outErr);
     return { reply, changed };
   });
@@ -134,17 +147,23 @@ Library: ${exercises.map((e) => `${e.slug} (${e.equipment}, ${e.primary_muscles.
     const parsed = {
       sessions: (Array.isArray(raw.sessions) ? raw.sessions : [])
         .map((s: { name?: unknown; exercises?: unknown }) => ({
-          name: typeof s?.name === "string" && s.name.trim() ? s.name.trim().slice(0, 60) : "Session",
-          exercises: (Array.isArray(s?.exercises) ? s.exercises : [])
-            .map((e: { slug?: unknown; sets?: unknown; reps?: unknown }) => ({
+          name:
+            typeof s?.name === "string" && s.name.trim() ? s.name.trim().slice(0, 60) : "Session",
+          exercises: (Array.isArray(s?.exercises) ? s.exercises : []).map(
+            (e: { slug?: unknown; sets?: unknown; reps?: unknown }) => ({
               slug: String(e?.slug ?? ""),
               sets: Number.isInteger(e?.sets) ? Math.max(1, Math.min(10, e.sets as number)) : 3,
-              reps: typeof e?.reps === "string" || typeof e?.reps === "number" ? String(e.reps) : "8-12",
-            })),
+              reps:
+                typeof e?.reps === "string" || typeof e?.reps === "number"
+                  ? String(e.reps)
+                  : "8-12",
+            }),
+          ),
         }))
         .slice(0, n),
     };
-    if (!parsed.sessions.length) throw new AiError("The AI didn't return any sessions — please try again.");
+    if (!parsed.sessions.length)
+      throw new AiError("The AI didn't return any sessions — please try again.");
     const bySlug = new Map(exercises.map((e) => [e.slug, e.id]));
 
     const bySlugIds = bySlug;
@@ -154,11 +173,22 @@ Library: ${exercises.map((e) => `${e.slug} (${e.equipment}, ${e.primary_muscles.
 
     await supabase.from("sessions").delete().eq("user_id", userId);
     for (const [i, s] of parsed.sessions.entries()) {
-      const { data: row, error } = await supabase.from("sessions").insert({ user_id: userId, name: s.name, position: i }).select("id").single();
+      const { data: row, error } = await supabase
+        .from("sessions")
+        .insert({ user_id: userId, name: s.name, position: i })
+        .select("id")
+        .single();
       if (error || !row) throw new Error(error?.message ?? "insert failed");
       const items = s.exercises
         .filter((e) => bySlug.has(e.slug))
-        .map((e, j) => ({ user_id: userId, session_id: row.id, exercise_id: bySlug.get(e.slug)!, sets: e.sets, reps: e.reps, position: j }));
+        .map((e, j) => ({
+          user_id: userId,
+          session_id: row.id,
+          exercise_id: bySlug.get(e.slug)!,
+          sets: e.sets,
+          reps: e.reps,
+          position: j,
+        }));
       const { error: e2 } = await supabase.from("session_exercises").insert(items);
       if (e2) throw new Error(e2.message);
     }

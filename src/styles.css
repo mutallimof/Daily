@@ -646,150 +646,14 @@
   to { transform: scale(1); }
 }
 
-/* ---------- Palettes: the "Warm bowls" look. One accent per screen, soft cards, arch photos, floating pill dock.
-   html[data-pal] is set by the shell from the area you are in (Home, Gym, Pantry and Cook) and your pick for it (src/lib/palettes.ts).
-   Light palettes keep white cards. Dark palettes keep light cards on a dark page, so photos and text stay easy on the eyes. */
-html[data-pal][data-theme] {
-  --font-heading: "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --heading-weight: 700;
-  --heading-tracking: -0.02em;
-  --radius: 1.5rem;
-  --tick: var(--tick-light);
-}
-html[data-pal] :is(h1, h2, .font-heading) {
-  font-style: normal;
-  font-weight: 700;
-}
+/* ---------- Gym blocks and shapes shared by both styles. ---------- */
 
-html[data-pal="oat"][data-theme] {
-  color-scheme: light;
-  --background: #F4EFE6;
-  --foreground: #2B2A26;
-  --card: #FFFFFF;
-  --card-foreground: #2B2A26;
-  --popover: #FFFFFF;
-  --popover-foreground: #2B2A26;
-  --secondary: #E6DDCD;
-  --secondary-foreground: #2B2A26;
-  --muted: #E6DDCD;
-  --muted-foreground: #7A7468;
-  --border: color-mix(in oklab, #2B2A26 16%, transparent);
-  --input: color-mix(in oklab, #2B2A26 24%, transparent);
-  --primary: #D9805F;
-  --primary-foreground: #fff;
-  --primary-soft: color-mix(in oklab, #D9805F 22%, #F4EFE6);
-  --primary-ink: #D9805F;
-  --accent: #E6DDCD;
-  --accent-foreground: #2B2A26;
-  --ring: #D9805F;
-  --shade: #2B2A26;
-  --sidebar: #E6DDCD;
-}
 
-html[data-pal="blush"][data-theme] {
-  color-scheme: light;
-  --background: #F3E3DD;
-  --foreground: #3A2A2E;
-  --card: #FFF8F4;
-  --card-foreground: #3A2A2E;
-  --popover: #FFF8F4;
-  --popover-foreground: #3A2A2E;
-  --secondary: #E8D2CA;
-  --secondary-foreground: #3A2A2E;
-  --muted: #E8D2CA;
-  --muted-foreground: #86706F;
-  --border: color-mix(in oklab, #3A2A2E 16%, transparent);
-  --input: color-mix(in oklab, #3A2A2E 24%, transparent);
-  --primary: #C9654F;
-  --primary-foreground: #fff;
-  --primary-soft: color-mix(in oklab, #C9654F 22%, #F3E3DD);
-  --primary-ink: #C9654F;
-  --accent: #E8D2CA;
-  --accent-foreground: #3A2A2E;
-  --ring: #C9654F;
-  --shade: #3A2A2E;
-  --sidebar: #E8D2CA;
-}
 
-html[data-pal="mist"][data-theme] {
-  color-scheme: light;
-  --background: #E2EBF0;
-  --foreground: #1F2F3A;
-  --card: #FFFFFF;
-  --card-foreground: #1F2F3A;
-  --popover: #FFFFFF;
-  --popover-foreground: #1F2F3A;
-  --secondary: #CFDCE4;
-  --secondary-foreground: #1F2F3A;
-  --muted: #CFDCE4;
-  --muted-foreground: #60788A;
-  --border: color-mix(in oklab, #1F2F3A 16%, transparent);
-  --input: color-mix(in oklab, #1F2F3A 24%, transparent);
-  --primary: #E0835F;
-  --primary-foreground: #fff;
-  --primary-soft: color-mix(in oklab, #E0835F 22%, #E2EBF0);
-  --primary-ink: #E0835F;
-  --accent: #CFDCE4;
-  --accent-foreground: #1F2F3A;
-  --ring: #E0835F;
-  --shade: #1F2F3A;
-  --sidebar: #CFDCE4;
-}
 
-html[data-pal="warmdark"][data-theme] {
-  color-scheme: dark;
-  --background: #232120;
-  --foreground: #EFE7DA;
-  --card: #EFE7DA;
-  --card-foreground: #24211D;
-  --popover: #EFE7DA;
-  --popover-foreground: #24211D;
-  --secondary: #171615;
-  --secondary-foreground: #EFE7DA;
-  --muted: #171615;
-  --muted-foreground: #A9A296;
-  --border: color-mix(in oklab, #EFE7DA 16%, transparent);
-  --input: color-mix(in oklab, #EFE7DA 24%, transparent);
-  --primary: #E58E6E;
-  --primary-foreground: #2A1710;
-  --primary-soft: color-mix(in oklab, #E58E6E 22%, #232120);
-  --primary-ink: #E58E6E;
-  --accent: #171615;
-  --accent-foreground: #EFE7DA;
-  --ring: #E58E6E;
-  --shade: #000;
-  --sidebar: #171615;
-}
 
-html[data-pal="forest"][data-theme] {
-  color-scheme: dark;
-  --background: #1F2D27;
-  --foreground: #EDE6D6;
-  --card: #EDE6D6;
-  --card-foreground: #1F2A24;
-  --popover: #EDE6D6;
-  --popover-foreground: #1F2A24;
-  --secondary: #16211C;
-  --secondary-foreground: #EDE6D6;
-  --muted: #16211C;
-  --muted-foreground: #A5B8AB;
-  --border: color-mix(in oklab, #EDE6D6 16%, transparent);
-  --input: color-mix(in oklab, #EDE6D6 24%, transparent);
-  --primary: #E0A15A;
-  --primary-foreground: #2A1A08;
-  --primary-soft: color-mix(in oklab, #E0A15A 22%, #1F2D27);
-  --primary-ink: #E0A15A;
-  --accent: #16211C;
-  --accent-foreground: #EDE6D6;
-  --ring: #E0A15A;
-  --shade: #000;
-  --sidebar: #16211C;
-}
 
 /* Cards on a dark page carry their own dark text; anything inside them reads from --card-foreground. */
-html[data-pal="warmdark"] .bg-card, html[data-pal="forest"] .bg-card { color: var(--card-foreground); }
-html[data-pal="warmdark"] .bg-card .text-muted-foreground, html[data-pal="forest"] .bg-card .text-muted-foreground { color: color-mix(in oklab, var(--card-foreground) 62%, transparent); }
 
 /* Gym blocks (kept names): soft cards now, not black and cobalt slabs. */
 .gym-block { position: relative; overflow: hidden; border-radius: 1.75rem; padding: 1.1rem 1.25rem; background: var(--card); color: var(--card-foreground); }
@@ -893,47 +757,6 @@ html[data-skin="voxel"] .bg-card {
   border: 1.5px solid #3a2e6b;
 }
 
-html[data-skin="studio"][data-skin][data-skin][data-theme] {
-  color-scheme: light;
-  --font-heading: "Archivo", "Arial Black", ui-sans-serif, sans-serif;
-  --font-body: "Questrial", ui-sans-serif, system-ui, sans-serif;
-  --heading-weight: 900;
-  --heading-tracking: -0.01em;
-  --radius: 1.25rem;
-  --background: #f2f2f2;
-  --foreground: #1d1f22;
-  --card: #ffffff;
-  --card-foreground: #1d1f22;
-  --popover: #ffffff;
-  --popover-foreground: #1d1f22;
-  --secondary: #e4e4e4;
-  --secondary-foreground: #1d1f22;
-  --muted: #e4e4e4;
-  --muted-foreground: #8b8e94;
-  --border: #d3d3d3;
-  --input: #c4c4c4;
-  --primary: #1d1f22;
-  --primary-foreground: #d7ff3a;
-  --primary-soft: #e8ff9a;
-  --primary-ink: #1d1f22;
-  --accent: #d7ff3a;
-  --accent-foreground: #1d1f22;
-  --ring: #1d1f22;
-  --raised: #ffffff;
-  --shade: #1d1f22;
-  --sidebar: #f2f2f2;
-  --soft-butter: #e4e4e4;
-  --soft-sage: #e8ff9a;
-  --soft-blush: #f4d9cf;
-  --soft-sky: #ffffff;
-}
-html[data-skin="studio"] :is(h1, h2, .font-heading) {
-  font-stretch: 125%;
-  font-variation-settings: "wdth" 125;
-  text-transform: uppercase;
-  font-style: normal;
-  line-height: 0.92;
-}
 
 /* The dock per style. */
 html[data-skin="widgets"] .dock {
@@ -944,17 +767,6 @@ html[data-skin="voxel"] .dock {
   border-radius: 1.25rem;
   background: #17112f;
   border: 1.5px solid #3a2e6b;
-}
-html[data-skin="studio"] .dock {
-  background: #1d1f22;
-  border: 0;
-  color: #f2f2f2;
-}
-html[data-skin="studio"] .dock a {
-  color: #8b8e94;
-}
-html[data-skin="studio"] .dock a[aria-current="page"] {
-  color: #f2f2f2;
 }
 
 /* Shared motion for the style homes. */
@@ -971,7 +783,6 @@ html[data-skin="studio"] .dock a[aria-current="page"] {
 .ledbg { background-color: #050505; background-image: radial-gradient(circle, #1d1d1d 1.1px, transparent 1.3px); background-size: 7px 7px; }
 .px-font { font-family: "Pixelify Sans", ui-monospace, monospace; font-weight: 700; }
 .px-tag { font-family: "Silkscreen", ui-monospace, monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
-.wide { font-family: "Archivo", "Arial Black", sans-serif; font-weight: 900; font-stretch: 125%; font-variation-settings: "wdth" 125; text-transform: uppercase; }
 @media (prefers-reduced-motion: reduce) {
   .skin-spin, .skin-bob, .skin-blink { animation: none; }
 }
@@ -980,10 +791,6 @@ html[data-skin="studio"] .dock a[aria-current="page"] {
 /* Workout set cards per style. */
 html[data-skin="widgets"] .gym-block { background: var(--primary); color: #0e0e0e; }
 html[data-skin="voxel"] .gym-block { background: #2e1f5e; color: #ede9ff; font-family: "Pixelify Sans", monospace; }
-html[data-skin="studio"] .gym-block { background: #1d1f22; color: #d7ff3a; }
-html[data-skin="studio"] .gym-big, html[data-skin="widgets"] .gym-big { font-family: var(--font-heading); text-transform: uppercase; font-style: normal; }
-html[data-skin="studio"] .gym-big { font-stretch: 125%; font-variation-settings: "wdth" 125; font-weight: 900; }
 html[data-skin="voxel"] .gym-big { font-family: "Pixelify Sans", monospace; font-style: normal; }
 html[data-skin="widgets"] .month-grid button > span:first-child { font-family: "Doto", monospace; font-weight: 900; font-size: 0.95rem; }
 html[data-skin="voxel"] .month-grid button > span:first-child { font-family: "Pixelify Sans", monospace; }
-html[data-skin="studio"] .month-grid button > span:first-child { font-family: "Archivo", sans-serif; font-weight: 800; font-stretch: 125%; }

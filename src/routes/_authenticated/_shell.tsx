@@ -7,7 +7,6 @@ import { planQuery, profileQuery, type Session } from "@/features/gym/data";
 import { clearPlanCache, readPlanCache, writePlanCache } from "@/lib/plan-cache";
 import { ChatPanel } from "@/components/ChatPanel";
 import { Logo } from "@/components/Logo";
-import { applyPalette, areaOf, usePicks } from "@/lib/palettes";
 import { applySkin, useSkin } from "@/lib/skins";
 
 export const Route = createFileRoute("/_authenticated/_shell")({
@@ -28,15 +27,7 @@ function Shell() {
   const qc = useQueryClient();
   const { user } = Route.useRouteContext();
   const skin = useSkin();
-  const picks = usePicks();
-  const palette = picks[areaOf(pathname)];
-  useEffect(() => {
-    applyPalette(palette);
-    applySkin(skin);
-    return () => {
-      document.documentElement.removeAttribute("data-pal");
-    };
-  }, [palette, skin]);
+  useEffect(() => applySkin(skin), [skin]);
 
   // Offline copy of the plan: restore the last one right away, keep it up to date after every load.
   useEffect(() => {
@@ -50,7 +41,11 @@ function Shell() {
     }
     return qc.getQueryCache().subscribe((e) => {
       const q = e.query;
-      if (e.type === "updated" && q.queryKey.join("/") === planQuery.queryKey.join("/") && q.state.status === "success") {
+      if (
+        e.type === "updated" &&
+        q.queryKey.join("/") === planQuery.queryKey.join("/") &&
+        q.state.status === "success"
+      ) {
         try {
           writePlanCache(localStorage, user.id, q.state.data);
         } catch {
@@ -90,7 +85,10 @@ function Shell() {
             </Link>
           ))}
         </nav>
-        <button onClick={signOut} className="mt-auto flex h-12 items-center gap-3 rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <button
+          onClick={signOut}
+          className="mt-auto flex h-12 items-center gap-3 rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <LogOut className="h-5 w-5" /> Sign out
         </button>
       </aside>
@@ -104,7 +102,10 @@ function Shell() {
       </main>
 
       {/* The dock: floats over the page, one thumb reaches all four. */}
-      <nav aria-label="Main" className="dock fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid h-16 max-w-md grid-cols-4 rounded-full border-0 bg-secondary/95 px-1.5 shadow-pop backdrop-blur md:hidden">
+      <nav
+        aria-label="Main"
+        className="dock fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid h-16 max-w-md grid-cols-4 rounded-full border-0 bg-secondary/95 px-1.5 shadow-pop backdrop-blur md:hidden"
+      >
         {NAV.map(({ to, label, icon: Icon }) => (
           <Link
             key={to}

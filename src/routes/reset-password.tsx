@@ -7,7 +7,7 @@ import { Logo } from "@/components/Logo";
 import { passwordProblem } from "@/features/auth/reset";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "New password — Lifeplan" }] }),
+  head: () => ({ meta: [{ title: "New password — Daily" }] }),
   component: ResetPasswordPage,
 });
 

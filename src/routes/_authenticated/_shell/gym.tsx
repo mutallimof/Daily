@@ -1,8 +1,12 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { PalettePicker } from "@/components/PalettePicker";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym")({
-  head: () => ({ meta: [{ title: "Gym — Lifeplan" }, { name: "description", content: "Your gym plan, week and month." }] }),
+  head: () => ({
+    meta: [
+      { title: "Gym — Daily" },
+      { name: "description", content: "Your gym plan, week and month." },
+    ],
+  }),
   component: GymLayout,
 });
 
@@ -24,7 +28,6 @@ function GymLayout() {
             </Link>
           ))}
         </div>
-        <PalettePicker area="gym" />
       </div>
       <Outlet />
     </div>

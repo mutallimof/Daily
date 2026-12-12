@@ -3,11 +3,11 @@ import { Link } from "@tanstack/react-router";
 import { Flame, Play, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { greeting, type HomeData } from "./data";
+import { itemArt } from "@/features/skins/art";
 
 const OR = "#F05A28",
   LAV = "#E3B5FF",
-  PINK = "#FFB8D7",
-  LIME = "#B9C46A";
+  PINK = "#FFB8D7";
 const w =
   "relative overflow-hidden rounded-[28px] animate-rise transition-transform duration-300 ease-out-soft hover:-translate-y-0.5 active:scale-[0.98]";
 
@@ -97,7 +97,7 @@ export function HomeWidgets({ d }: { d: HomeData }) {
           style={{ background: PINK, color: "#3a1426", animationDelay: "240ms" }}
         >
           <img
-            src="/art/clay/avocado.svg"
+            src={soon ? itemArt(soon.name, "widgets", soon.category) : "/art/food/clay/avocado.svg"}
             alt=""
             className="absolute -right-1 top-3 h-24 w-24 object-contain"
           />

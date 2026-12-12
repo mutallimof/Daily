@@ -8,7 +8,7 @@ describe("PWA files", () => {
   const manifest = JSON.parse(readFileSync(pub("manifest.webmanifest"), "utf8"));
 
   it("has what Chrome needs to offer install", () => {
-    expect(manifest.name).toBe("Lifeplan");
+    expect(manifest.name).toBe("Daily");
     expect(manifest.display).toBe("standalone");
     expect(manifest.start_url).toBe("/gym");
     const sizes = manifest.icons.map((i: { sizes: string }) => i.sizes);

@@ -1,11 +1,10 @@
 import { cn } from "@/lib/utils";
-import { FoodArt } from "@/components/Illustration";
 import { useSkin } from "@/lib/skins";
 import { foodArt } from "@/features/skins/art";
 import { tintFor } from "./tint";
 import type { Photo } from "./photo";
 
-/** The picture of a recipe: an illustration of the dish in the current style (clay, voxel or a plate), on a soft colour. */
+/** The picture of a recipe: the dish drawn in the current style (clay or voxel), on a soft colour. */
 export function RecipePhoto({
   title,
   className,
@@ -25,15 +24,7 @@ export function RecipePhoto({
       )}
       aria-hidden="true"
     >
-      {skin === "classic" ? (
-        <FoodArt title={title} />
-      ) : (
-        <img
-          src={foodArt(title, skin)}
-          alt=""
-          className="h-full max-h-full w-full object-contain"
-        />
-      )}
+      <img src={foodArt(title, skin)} alt="" className="h-full max-h-full w-full object-contain" />
     </div>
   );
 }

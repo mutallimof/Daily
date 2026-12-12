@@ -28,7 +28,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/week")({
   validateSearch: validateDateSearch,
-  head: () => ({ meta: [{ title: "Week — Lifeplan" }] }),
+  head: () => ({ meta: [{ title: "Week — Daily" }] }),
   component: WeekPage,
 });
 

@@ -24,7 +24,13 @@ import { Logo, LogoMark } from "@/components/Logo";
 import { Empty, Loading, QueryError } from "@/components/states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { THEMES } from "@/lib/appearance";
@@ -47,7 +53,23 @@ const COLORS: readonly { name: string; use: string; on?: string }[] = [
   { name: "warning-soft", use: "expires soon", on: "warning-ink" },
 ];
 
-const ICONS = [Dumbbell, ShoppingBasket, User, ChefHat, Receipt, Salad, Sparkles, BookText, CalendarDays, Settings, Search, Plus, Trash2, MessageCircle, Play];
+const ICONS = [
+  Dumbbell,
+  ShoppingBasket,
+  User,
+  ChefHat,
+  Receipt,
+  Salad,
+  Sparkles,
+  BookText,
+  CalendarDays,
+  Settings,
+  Search,
+  Plus,
+  Trash2,
+  MessageCircle,
+  Play,
+];
 
 function Sheet({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -91,11 +113,19 @@ export default function DesignSheets() {
                 <figcaption>Icon</figcaption>
               </figure>
               <figure className="space-y-1 text-center text-xs text-muted-foreground">
-                <img src="/icons/icon-maskable-512.png" alt="Maskable icon in a circle" className="h-20 w-20 rounded-full" />
+                <img
+                  src="/icons/icon-maskable-512.png"
+                  alt="Maskable icon in a circle"
+                  className="h-20 w-20 rounded-full"
+                />
                 <figcaption>Maskable</figcaption>
               </figure>
               <figure className="space-y-1 text-center text-xs text-muted-foreground">
-                <img src="/icons/apple-touch-icon.png" alt="iOS icon" className="h-20 w-20 rounded-[22%]" />
+                <img
+                  src="/icons/apple-touch-icon.png"
+                  alt="iOS icon"
+                  className="h-20 w-20 rounded-[22%]"
+                />
                 <figcaption>iOS</figcaption>
               </figure>
               <figure className="space-y-1 text-center text-xs text-muted-foreground">
@@ -105,7 +135,11 @@ export default function DesignSheets() {
             </div>
             <div className="flex gap-3">
               {THEMES.map((t) => (
-                <span key={t.id} data-theme={t.id} className="flex flex-col items-center gap-1 text-xs text-muted-foreground">
+                <span
+                  key={t.id}
+                  data-theme={t.id}
+                  className="flex flex-col items-center gap-1 text-xs text-muted-foreground"
+                >
                   <LogoMark className="h-12 w-12" />
                   {t.label}
                 </span>
@@ -119,7 +153,13 @@ export default function DesignSheets() {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {COLORS.map((c) => (
             <div key={c.name} className="tile overflow-hidden">
-              <div className="flex h-16 items-end p-2 text-sm font-semibold" style={{ background: `var(--${c.name})`, color: c.on ? `var(--${c.on})` : undefined }}>
+              <div
+                className="flex h-16 items-end p-2 text-sm font-semibold"
+                style={{
+                  background: `var(--${c.name})`,
+                  color: c.on ? `var(--${c.on})` : undefined,
+                }}
+              >
                 Aa
               </div>
               <div className="border-t px-2.5 py-2">
@@ -133,13 +173,15 @@ export default function DesignSheets() {
 
       <Sheet id="type" title="Typography">
         <div className="tile space-y-4 p-5">
-          <p className="font-heading text-5xl font-extrabold leading-none">Lifeplan</p>
+          <p className="font-heading text-5xl font-extrabold leading-none">Daily</p>
           <h1 className="text-[1.75rem] leading-tight">Page title, 28</h1>
           <h2 className="text-xl font-semibold">Section title, 20</h2>
           <h3 className="font-semibold">Card title, 16</h3>
           <p className="text-3xl font-semibold tabular-nums tracking-tight">1,840 kcal</p>
           <p>Body, 16. Salmon with rice and peas, two portions, ready in 25 minutes.</p>
-          <p className="text-sm text-muted-foreground">Secondary, 14. 620 kcal · 42 g protein per serving</p>
+          <p className="text-sm text-muted-foreground">
+            Secondary, 14. 620 kcal · 42 g protein per serving
+          </p>
           <p className="text-xs font-medium">Caption, 12</p>
           <p className="eyebrow">Eyebrow, 11</p>
         </div>
@@ -204,17 +246,33 @@ export default function DesignSheets() {
             <Switch checked={on} onCheckedChange={setOn} aria-label="AI cooking chat" />
           </label>
           <div className="flex items-center gap-1">
-            <button type="button" aria-label="Less" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-input bg-card">
+            <button
+              type="button"
+              aria-label="Less"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-input bg-card"
+            >
               <Minus className="h-4 w-4" />
             </button>
             <span className="min-w-16 text-center text-sm font-semibold tabular-nums">500 g</span>
-            <button type="button" aria-label="More" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-input bg-card">
+            <button
+              type="button"
+              aria-label="More"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-input bg-card"
+            >
               <Plus className="h-4 w-4" />
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
             {["Beginner", "Intermediate", "Advanced"].map((l, i) => (
-              <span key={l} className={cn("flex h-11 items-center rounded-full border px-4 text-sm font-medium", i === 1 ? "border-primary-ink bg-accent text-accent-foreground" : "border-input bg-card text-muted-foreground")}>
+              <span
+                key={l}
+                className={cn(
+                  "flex h-11 items-center rounded-full border px-4 text-sm font-medium",
+                  i === 1
+                    ? "border-primary-ink bg-accent text-accent-foreground"
+                    : "border-input bg-card text-muted-foreground",
+                )}
+              >
                 {l}
               </span>
             ))}
@@ -230,7 +288,9 @@ export default function DesignSheets() {
               <span className="shrink-0 text-xs text-muted-foreground">2 servings</span>
             </div>
             <p className="text-sm text-muted-foreground">620 kcal · 42 g protein per serving</p>
-            <span className="inline-block rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning-ink">Uses food that expires soon</span>
+            <span className="inline-block rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning-ink">
+              Uses food that expires soon
+            </span>
             <div className="flex gap-2 pt-1">
               <Button>Cook this</Button>
               <Button variant="outline">Edit</Button>
@@ -250,7 +310,9 @@ export default function DesignSheets() {
             <div className="tile p-4">
               <p className="text-sm text-muted-foreground">Today</p>
               <p className="text-3xl font-semibold tabular-nums tracking-tight">1,840 kcal</p>
-              <p className="text-sm text-muted-foreground">112 g protein · 190 g carbs · 61 g fat</p>
+              <p className="text-sm text-muted-foreground">
+                112 g protein · 190 g carbs · 61 g fat
+              </p>
             </div>
           </div>
         </div>
@@ -260,14 +322,27 @@ export default function DesignSheets() {
         <div className="space-y-3">
           <div role="tablist" aria-label="Example" className="seg">
             {["Can cook", "Recipes", "Shopping"].map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={tab === t} className="seg-item" onClick={() => setTab(t)}>
+              <button
+                key={t}
+                type="button"
+                role="tab"
+                aria-selected={tab === t}
+                className="seg-item"
+                onClick={() => setTab(t)}
+              >
                 {t}
               </button>
             ))}
           </div>
           <div className="mx-auto flex w-fit items-center gap-1 rounded-full border bg-card p-1.5 shadow-pop">
             {[Dumbbell, ChefHat, ShoppingBasket, User].map((Icon, i) => (
-              <span key={i} className={cn("flex h-12 items-center gap-2 rounded-full px-4 text-sm font-semibold", i === 2 ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
+              <span
+                key={i}
+                className={cn(
+                  "flex h-12 items-center gap-2 rounded-full px-4 text-sm font-semibold",
+                  i === 2 ? "bg-primary text-primary-foreground" : "text-muted-foreground",
+                )}
+              >
                 <Icon className="h-5 w-5" strokeWidth={i === 2 ? 2.4 : 2} />
                 {i === 2 && "Pantry"}
               </span>
@@ -293,7 +368,14 @@ export default function DesignSheets() {
                     setDone(next);
                   }}
                 />
-                <span className={cn("flex-1 text-sm", done.has(name) && "text-muted-foreground line-through")}>{name}</span>
+                <span
+                  className={cn(
+                    "flex-1 text-sm",
+                    done.has(name) && "text-muted-foreground line-through",
+                  )}
+                >
+                  {name}
+                </span>
                 <Button variant="ghost" size="icon" aria-label={`Remove ${name}`}>
                   <Trash2 />
                 </Button>
@@ -307,7 +389,10 @@ export default function DesignSheets() {
               { label: "Nutrition table", icon: Salad },
             ].map(({ label, icon: Icon }) => (
               <li key={label}>
-                <button type="button" className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-sm font-medium">
+                <button
+                  type="button"
+                  className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-sm font-medium"
+                >
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground">
                     <Icon className="h-4.5 w-4.5" />
                   </span>
@@ -337,7 +422,18 @@ export default function DesignSheets() {
           ))}
         </div>
         <div className="tile flex flex-wrap gap-3 p-5">
-          {["apple", "avocado", "bread", "carrot", "cheese", "egg", "fish", "milk", "tomato", "pasta"].map((n) => (
+          {[
+            "apple",
+            "avocado",
+            "bread",
+            "carrot",
+            "cheese",
+            "egg",
+            "fish",
+            "milk",
+            "tomato",
+            "pasta",
+          ].map((n) => (
             <img key={n} src={`/icons/food/${n}.svg`} alt={n} className="h-8 w-8" />
           ))}
         </div>

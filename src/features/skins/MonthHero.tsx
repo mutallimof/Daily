@@ -69,7 +69,7 @@ export function MonthHero({ skin, title, days }: Props) {
   const inMonth = days.filter((d) => d.inMonth);
   const planned = inMonth.reduce((n, d) => n + d.count, 0);
   const active = inMonth.filter((d) => d.count).length;
-  const [month = "", year = ""] = title.split(" ");
+  const [month = ""] = title.split(" ");
   if (skin === "voxel")
     return (
       <div>
@@ -112,16 +112,5 @@ export function MonthHero({ skin, title, days }: Props) {
         </div>
       </div>
     );
-  return (
-    <div>
-      <div className="wide text-[3.2rem] leading-[0.9] text-transparent [-webkit-text-stroke:1.4px_var(--foreground)]">
-        {month}
-      </div>
-      <div className="mt-2 flex justify-between border-y border-border py-2 text-xs uppercase tracking-wider">
-        <span>{year}</span>
-        <span>{planned} sessions</span>
-        <span>{active} active days</span>
-      </div>
-    </div>
-  );
+  return null;
 }

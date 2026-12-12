@@ -38,10 +38,16 @@ import { Empty, Loading, QueryError } from "@/components/states";
 import { ExerciseBrowser } from "@/features/gym/ExerciseBrowser";
 import { ReadyBadge, isReady, useExerciseSessions } from "@/features/gym/progress-ui";
 import { estimateMinutes } from "@/features/gym/workout";
-import { gym, planQuery, useInvalidateGym, type Exercise, type SessionExercise } from "@/features/gym/data";
+import {
+  gym,
+  planQuery,
+  useInvalidateGym,
+  type Exercise,
+  type SessionExercise,
+} from "@/features/gym/data";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/session/$id")({
-  head: () => ({ meta: [{ title: "Session — Lifeplan" }] }),
+  head: () => ({ meta: [{ title: "Session — Daily" }] }),
   component: SessionPage,
 });
 
@@ -56,7 +62,15 @@ function ItemRow({
   onSwap: () => void;
   onChanged: () => void;
 }) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
     id: item.id,
   });
   async function save(patch: Parameters<typeof gym.updateItem>[1]) {
@@ -71,7 +85,9 @@ function ItemRow({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={"space-y-3 bg-card p-4 " + (isDragging ? "relative z-10 rounded-2xl shadow-lg" : "")}
+      className={
+        "space-y-3 bg-card p-4 " + (isDragging ? "relative z-10 rounded-2xl shadow-lg" : "")
+      }
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-1">
@@ -129,7 +145,11 @@ function ItemRow({
         </label>
         <label className="space-y-1">
           Reps
-          <Input className="h-11" defaultValue={item.reps} onBlur={(e) => e.target.value && save({ reps: e.target.value })} />
+          <Input
+            className="h-11"
+            defaultValue={item.reps}
+            onBlur={(e) => e.target.value && save({ reps: e.target.value })}
+          />
         </label>
         <label className="space-y-1">
           Weight (kg)
@@ -138,7 +158,9 @@ function ItemRow({
             type="number"
             step="0.5"
             defaultValue={item.weight_kg ?? ""}
-            onBlur={(e) => save({ weight_kg: e.target.value === "" ? null : Number(e.target.value) })}
+            onBlur={(e) =>
+              save({ weight_kg: e.target.value === "" ? null : Number(e.target.value) })
+            }
           />
         </label>
       </div>
@@ -152,7 +174,9 @@ function SessionPage() {
   const invalidate = useInvalidateGym();
   const { data: sessions = [], isLoading, isError, refetch } = useQuery(planQuery);
   const session = sessions.find((s) => s.id === id);
-  const [picker, setPicker] = useState<{ mode: "add" } | { mode: "swap"; item: SessionExercise } | null>(null);
+  const [picker, setPicker] = useState<
+    { mode: "add" } | { mode: "swap"; item: SessionExercise } | null
+  >(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [order, setOrder] = useState<SessionExercise[] | null>(null);
@@ -231,7 +255,10 @@ function SessionPage() {
 
   return (
     <div className="space-y-4">
-      <Link to="/gym" className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground">
+      <Link
+        to="/gym"
+        className="inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground"
+      >
         <ArrowLeft className="h-4 w-4" /> Plan
       </Link>
       <div className="flex items-center gap-2">
@@ -248,7 +275,13 @@ function SessionPage() {
             }
           }}
         />
-        <Button variant="outline" size="icon" className="shrink-0" aria-label="Duplicate session" onClick={duplicate}>
+        <Button
+          variant="outline"
+          size="icon"
+          className="shrink-0"
+          aria-label="Duplicate session"
+          onClick={duplicate}
+        >
           <Copy className="h-4 w-4" />
         </Button>
         <Button

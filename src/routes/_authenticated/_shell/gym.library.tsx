@@ -3,7 +3,7 @@ import { ExerciseBrowser } from "@/features/gym/ExerciseBrowser";
 import { useSkin } from "@/lib/skins";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/library")({
-  head: () => ({ meta: [{ title: "Exercise library — Lifeplan" }] }),
+  head: () => ({ meta: [{ title: "Exercise library — Daily" }] }),
   component: LibraryPage,
 });
 

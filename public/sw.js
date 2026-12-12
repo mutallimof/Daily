@@ -1,4 +1,4 @@
-/* Lifeplan service worker: an offline shell, not an offline database.
+/* Daily service worker: an offline shell, not an offline database.
  * - Built assets (/assets/*) and icons: cache first (file names are hashed).
  * - Pages under /gym and /: network first, last good copy when offline, /offline.html as the last resort.
  * - Everything else (Supabase, server functions, non-GET) is never touched.
