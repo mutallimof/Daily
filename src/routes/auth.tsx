@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { Captcha, captchaOn, type CaptchaHandle } from "@/components/Captcha";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,9 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useRef<CaptchaHandle>(null);
+  const withCaptcha = captchaToken ? { captchaToken } : {};
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -45,21 +49,27 @@ function AuthPage() {
     if (mode === "reset") {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: resetRedirectUrl(window.location.origin),
+        ...withCaptcha,
       });
       if (error) toast.error(error.message);
       else setSent(true);
     } else if (mode === "in") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: withCaptcha,
+      });
       if (error) toast.error(error.message);
     } else {
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: window.location.origin, ...withCaptcha },
       });
       if (error) toast.error(error.message);
       else if (!data.session) setSent(true);
     }
+    captcha.current?.reset();
     setBusy(false);
   }
 
@@ -137,7 +147,8 @@ function AuthPage() {
                 Forgot password?
               </button>
             )}
-            <Button size="lg" className="w-full" disabled={busy}>
+            <Captcha ref={captcha} onToken={setCaptchaToken} />
+            <Button size="lg" className="w-full" disabled={busy || (captchaOn() && !captchaToken)}>
               {mode === "in" ? "Sign in" : mode === "up" ? "Sign up" : "Send reset link"}
             </Button>
           </form>

@@ -145,7 +145,7 @@ export type Layout = z.infer<typeof layoutSchema>;
 
 const describe = (issue: z.ZodIssue) => {
   const where = issue.path
-    .map((p) => (typeof p === "number" ? `[${p + 1}]` : `.${p}`))
+    .map((p) => (typeof p === "number" ? `[${p + 1}]` : `.${String(p)}`))
     .join("")
     .replace(/^\./, "");
   return where ? `${where}: ${issue.message}` : issue.message;

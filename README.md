@@ -37,20 +37,22 @@
 ![The 100 avatars](docs/screenshots/avatars.webp)
 
 ## AI features
-All AI runs on the server through one provider layer that speaks the OpenAI-style API, so any compatible provider works (Gemini by default; we run it through RouteLLM). If one provider is out of quota, the next one in the chain is tried.
+All language-model calls run on the server through one provider layer that speaks the OpenAI-style API. Requests go through RouteLLM and a fallback chain over free tiers (Gemini, Groq, Mistral): when one provider is out of quota, the next one is tried, so the app never needs a paid key.
 
 | Feature | What the AI does |
 | --- | --- |
 | Gym coach chat | Reads and **changes your training plan with tools** (about 14: swap or add exercises, change sets and weights, schedule sessions, update your profile) |
 | Plan generator | Builds your first training plan from your goal, experience and sessions per week |
-| Receipt check | Matches receipt lines to real products and categories (answers are cached per line) |
+| Receipt reading (OCR) | A neural text recogniser (tesseract.js, LSTM) reads receipt photos **on your device**; the photo never leaves it |
+| Receipt check | A language model matches receipt lines to real products and categories (answers are cached per line) |
 | Cooking chat | Suggests recipes from what is in your pantry, and saves the ones you like |
+| Model routing | RouteLLM plus a provider fallback chain with quota cool-downs; easy jobs go to a small, cheaper model |
 
-Not AI, on purpose: calories and protein (nutrition table), receipt OCR (tesseract.js in the browser; the photo never leaves your device), barcode lookups (Open Food Facts), recipe pictures (drawn, matched from the title).
+Not AI, on purpose: calories and protein (USDA nutrition table), barcode lookups (Open Food Facts), recipe pictures (drawn, matched from the title).
 
 ## Why it is built this way
 - **Private by design.** Every table has row-level security; the browser only ever holds the public Supabase key. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-- **AI stays cheap and safe.** AI is off until you turn it on, only the minimum text is sent, answers are validated, and every account has a **daily AI limit** checked in the database, so a few busy users cannot use up the key.
+- **AI stays cheap and safe.** AI is off until you turn it on, only the minimum text is sent, answers are validated, and every account has a **daily AI limit** checked in the database, so a few busy users cannot use up the shared free quota.
 - **A demo that cannot break.** "Try the demo" makes a throwaway account with sample data for each visitor; it is cleaned up after three days.
 - **Free tiers survive.** A provider chain with quota cool-downs, a small model for easy jobs, a cache for repeated receipt lines.
 - **Tested.** About 1,050 automated tests, including the SQL migrations run on an in-memory Postgres, checked on every push.
@@ -61,8 +63,9 @@ Not AI, on purpose: calories and protein (nutrition table), receipt OCR (tessera
 | --- | --- |
 | App | TanStack Start (React 19), file-based routing, server functions, Vite |
 | UI | Tailwind CSS v4, Radix, lucide icons; three.js and a small voxel renderer for the avatar sprites |
-| Data | Supabase (Auth, Postgres, row-level security), TanStack Query |
-| AI | Any OpenAI-compatible provider through one server-side layer |
+| Data | Supabase (Auth, Postgres, row-level security), TanStack Query, Zod |
+| Security | Cloudflare Turnstile bot check, per-account AI limits, security headers |
+| AI | RouteLLM over free tiers of Gemini, Groq and Mistral (any OpenAI-compatible provider works); tesseract.js OCR in the browser |
 | In the browser | tesseract.js (OCR), ZXing / BarcodeDetector (barcodes), Web Audio, Wake Lock, Notifications |
 | Tests | Vitest, Testing Library, PGlite (Postgres in memory), GitHub Actions |
 | Hosting | Vercel (works on Cloudflare Pages too) |

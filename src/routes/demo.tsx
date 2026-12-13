@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "@/components/Logo";
 import { startDemo } from "@/features/demo/seed";
+import { Captcha, captchaOn } from "@/components/Captcha";
 
 export const Route = createFileRoute("/demo")({
   ssr: false,
@@ -27,9 +28,14 @@ function DemoPage() {
   const [step, setStep] = useState("Getting things ready…");
   const [error, setError] = useState<string | null>(null);
   const started = useRef(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   useEffect(() => {
     if (started.current) return;
+    if (captchaOn() && !captchaToken) {
+      setStep("Checking you're not a bot…");
+      return;
+    }
     started.current = true;
     void (async () => {
       const { data } = await supabase.auth.getSession();
@@ -38,14 +44,14 @@ function DemoPage() {
         return;
       }
       try {
-        await startDemo(setStep);
+        await startDemo(setStep, captchaToken ?? undefined);
         qc.clear();
         void navigate({ to: "/home", replace: true });
       } catch (e) {
         setError(e instanceof Error ? e.message : "Could not start the demo");
       }
     })();
-  }, [navigate, qc]);
+  }, [navigate, qc, captchaToken]);
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-[#0E0E0E] px-6 text-center text-white">
@@ -68,6 +74,7 @@ function DemoPage() {
           <p className="text-[#B0B0B5]" role="status" aria-live="polite">
             {step}
           </p>
+          {!started.current && <Captcha onToken={setCaptchaToken} className="w-72" />}
         </>
       )}
     </main>

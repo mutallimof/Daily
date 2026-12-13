@@ -28,9 +28,14 @@ export async function isDemoUser(): Promise<boolean> {
 }
 
 /** Starts a demo: an anonymous account (needs "Anonymous sign-ins" on in Supabase) filled with sample data. */
-export async function startDemo(onStep: (text: string) => void = () => {}): Promise<void> {
+export async function startDemo(
+  onStep: (text: string) => void = () => {},
+  captchaToken?: string,
+): Promise<void> {
   onStep("Opening a fresh demo kitchen…");
-  const { data, error } = await supabase.auth.signInAnonymously();
+  const { data, error } = await supabase.auth.signInAnonymously(
+    captchaToken ? { options: { captchaToken } } : undefined,
+  );
   if (error || !data.user) {
     throw new Error(
       error?.message?.toLowerCase().includes("anonymous")

@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Runs migration 0020 in an in-memory Postgres (PGlite): the daily AI cap counts per person and kind, demo
+// Runs migrations 0020 and 0021 in an in-memory Postgres (PGlite): the daily AI cap counts per person and kind, demo
 // (anonymous) visitors get a small cap, people cannot change their own counts, and old demo users are cleaned up
 // with their data.
 import { readFileSync } from "node:fs";
@@ -10,10 +10,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const ALICE = "11111111-1111-1111-1111-111111111111";
 const GUEST = "22222222-2222-2222-2222-222222222222";
 const OLD_GUEST = "33333333-3333-3333-3333-333333333333";
-const migration = readFileSync(
-  join(process.cwd(), "migrations", "0020_ai_limits_and_demo.sql"),
-  "utf8",
-);
+const migration = ["0020_ai_limits_and_demo.sql", "0021_lower_ai_limits.sql"]
+  .map((f) => readFileSync(join(process.cwd(), "migrations", f), "utf8"))
+  .join("\n");
 let db: PGlite;
 
 async function as(user: string | null, anonymous = false) {
@@ -53,13 +52,13 @@ afterAll(() => db.close());
 describe("migration 0020", () => {
   it("caps AI calls per day and kind", async () => {
     await as(ALICE);
-    for (let i = 0; i < 5; i++) expect(await use("plan")).toBe(true);
+    for (let i = 0; i < 3; i++) expect(await use("plan")).toBe(true);
     expect(await use("plan")).toBe(false);
     expect(await use("gym_chat")).toBe(true);
   });
   it("gives demo visitors a small cap", async () => {
     await as(GUEST, true);
-    for (let i = 0; i < 5; i++) expect(await use("cook_chat")).toBe(true);
+    for (let i = 0; i < 3; i++) expect(await use("cook_chat")).toBe(true);
     expect(await use("cook_chat")).toBe(false);
   });
   it("lets people read but not change their counts", async () => {
