@@ -2,7 +2,14 @@
 export const SHEETS = ["receipt", "cook", "items", "settings"] as const;
 export type Sheet = (typeof SHEETS)[number];
 
-export const SETTINGS_SECTIONS = ["appearance", "dictionary", "categories", "nutrition", "ai", "layout"] as const;
+export const SETTINGS_SECTIONS = [
+  "appearance",
+  "dictionary",
+  "categories",
+  "nutrition",
+  "ai",
+  "layout",
+] as const;
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 export type PantrySearch = {
@@ -15,16 +22,31 @@ export type PantrySearch = {
   open?: string | undefined;
   /** Id of the item to highlight inside it. */
   item?: string | undefined;
+  /** Tab of the Cook sheet to open. */
+  view?: CookView | undefined;
 };
 
-const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined => list.find((x) => x === v);
-const text = (v: unknown): string | undefined => (typeof v === "string" && v.trim() ? v.slice(0, 80) : undefined);
+export const COOK_VIEWS = ["plan", "recipes", "chat", "shopping", "nutrition"] as const;
+export type CookView = (typeof COOK_VIEWS)[number];
+
+const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined =>
+  list.find((x) => x === v);
+const text = (v: unknown): string | undefined =>
+  typeof v === "string" && v.trim() ? v.slice(0, 80) : undefined;
 
 /** Reads the address query; anything unknown is dropped. */
 export function parsePantrySearch(raw: Record<string, unknown>): PantrySearch {
   const sheet = oneOf(SHEETS, raw["sheet"]);
   const section = sheet === "settings" ? oneOf(SETTINGS_SECTIONS, raw["section"]) : undefined;
-  return { sheet, section, q: text(raw["q"]), open: text(raw["open"]), item: text(raw["item"]) };
+  const view = sheet === "cook" ? oneOf(COOK_VIEWS, raw["view"]) : undefined;
+  return {
+    sheet,
+    section,
+    q: text(raw["q"]),
+    open: text(raw["open"]),
+    item: text(raw["item"]),
+    ...(view ? { view } : {}),
+  };
 }
 
 /** Where the old tab addresses go now. */

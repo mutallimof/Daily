@@ -3,6 +3,7 @@ import { Clock, Flame } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LineStatus } from "./can-cook";
 import { RecipeDetail } from "./RecipeDetail";
+import { CookMode } from "./CookMode";
 import { RecipePhoto } from "./RecipePhoto";
 import type { Photo } from "./photo";
 import { formatKcal, formatProtein, type RecipeNutrition } from "./nutrition";
@@ -54,12 +55,14 @@ export function RecipeCard(props: RecipeCardProps) {
     className,
   } = props;
   const [open, setOpen] = useState(false);
+  const [cooking, setCooking] = useState(false);
   const full = stock && stock.total > 0 && stock.have === stock.total;
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
+        data-pet-perch
         aria-label={`Open ${title}`}
         className={cn(
           "group press lift animate-rise relative flex w-full cursor-pointer flex-col overflow-hidden rounded-3xl bg-card text-left text-card-foreground shadow-pop ring-1 ring-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -119,7 +122,24 @@ export function RecipeCard(props: RecipeCardProps) {
           </div>
         </div>
       </button>
-      {open && <RecipeDetail {...props} onClose={() => setOpen(false)} />}
+      {open && (
+        <RecipeDetail
+          {...props}
+          onClose={() => setOpen(false)}
+          onCookMode={() => {
+            setOpen(false);
+            setCooking(true);
+          }}
+        />
+      )}
+      {cooking && (
+        <CookMode
+          title={title}
+          steps={props.steps ?? []}
+          lines={lines}
+          onClose={() => setCooking(false)}
+        />
+      )}
     </>
   );
 }

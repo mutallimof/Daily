@@ -9,8 +9,18 @@ import type { PantryItem } from "@/features/pantry/model";
 import type { Need } from "./can-cook";
 import { changesFor, planLines, withAmount, type PlanLine } from "./cook-plan";
 import { cook, useInvalidateCook } from "./data";
-import { approxLabel, formatAmounts, recipeNutrition, scaleAmounts, type NutritionRow } from "./nutrition";
+import {
+  approxLabel,
+  formatAmounts,
+  recipeNutrition,
+  scaleAmounts,
+  type NutritionRow,
+} from "./nutrition";
 import { scaleIngredients } from "./recipes";
+import { useSkin } from "@/lib/skins";
+import { foodArt } from "@/features/skins/art";
+import { petTreat } from "@/features/pet/store";
+import { feedback } from "@/lib/feedback";
 
 type Props = {
   recipe: { id: string; title: string; servings: number };
@@ -25,6 +35,7 @@ type Props = {
 /** The "Cook this" confirmation: every ingredient with the amount that will leave the pantry, all editable. */
 export function CookScreen({ recipe, needs, items, nutrition, onCooked, onCancel }: Props) {
   const invalidate = useInvalidateCook();
+  const skin = useSkin();
   const [servings, setServings] = useState(String(recipe.servings));
   const count = Number(servings);
   const validServings = Number.isFinite(count) && count > 0;
@@ -38,7 +49,12 @@ export function CookScreen({ recipe, needs, items, nutrition, onCooked, onCancel
 
   // The nutrition of what is cooked: the recipe scaled to the chosen servings, per serving times servings.
   const facts = useMemo(
-    () => recipeNutrition(scaleIngredients(needs, factor), nutrition, validServings ? count : recipe.servings),
+    () =>
+      recipeNutrition(
+        scaleIngredients(needs, factor),
+        nutrition,
+        validServings ? count : recipe.servings,
+      ),
     [needs, factor, nutrition, validServings, count, recipe.servings],
   );
   const changes = useMemo(() => changesFor(lines, items), [lines, items]);
@@ -50,7 +66,8 @@ export function CookScreen({ recipe, needs, items, nutrition, onCooked, onCancel
     if (Number.isFinite(n) && n > 0) setLines(planLines(needs, items, n / recipe.servings));
   }
 
-  const update = (id: string, patch: (l: PlanLine) => PlanLine) => setLines((all) => all.map((l) => (l.id === id ? patch(l) : l)));
+  const update = (id: string, patch: (l: PlanLine) => PlanLine) =>
+    setLines((all) => all.map((l) => (l.id === id ? patch(l) : l)));
 
   async function confirm() {
     if (!validServings || !validPortions) return;
@@ -66,6 +83,8 @@ export function CookScreen({ recipe, needs, items, nutrition, onCooked, onCancel
         changes,
       });
       await invalidate();
+      petTreat(foodArt(recipe.title, skin), recipe.title);
+      feedback("cheer");
       onCooked(id, recipe.title);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not update the pantry");
@@ -117,16 +136,28 @@ export function CookScreen({ recipe, needs, items, nutrition, onCooked, onCancel
               <span className="font-medium">{l.name}</span>
               <label className="flex items-center gap-2 text-sm text-muted-foreground">
                 Skip
-                <Switch checked={l.skip} onCheckedChange={(skip) => update(l.id, (x) => ({ ...x, skip }))} aria-label={`Skip ${l.name}`} />
+                <Switch
+                  checked={l.skip}
+                  onCheckedChange={(skip) => update(l.id, (x) => ({ ...x, skip }))}
+                  aria-label={`Skip ${l.name}`}
+                />
               </label>
             </div>
             {l.available <= 0 ? (
-              <p className="text-sm text-muted-foreground">{l.loose ? "In your pantry, in another unit. Nothing is taken out." : "Not in your pantry"}</p>
+              <p className="text-sm text-muted-foreground">
+                {l.loose
+                  ? "In your pantry, in another unit. Nothing is taken out."
+                  : "Not in your pantry"}
+              </p>
             ) : (
               <>
                 <div className="flex items-center gap-2">
                   <div aria-label={`Amount of ${l.name}`} className="min-w-0 flex-1">
-                    <QuantityField value={l.amount} unit={l.unit} onChange={(n) => update(l.id, (x) => withAmount(x, n))} />
+                    <QuantityField
+                      value={l.amount}
+                      unit={l.unit}
+                      onChange={(n) => update(l.id, (x) => withAmount(x, n))}
+                    />
                   </div>
                   <span className="w-12 shrink-0 text-sm text-muted-foreground">{l.unit}</span>
                 </div>
@@ -139,7 +170,12 @@ export function CookScreen({ recipe, needs, items, nutrition, onCooked, onCancel
         ))}
       </ul>
 
-      <Button size="lg" className="w-full" disabled={busy || !validServings || !validPortions} onClick={confirm}>
+      <Button
+        size="lg"
+        className="w-full"
+        disabled={busy || !validServings || !validPortions}
+        onClick={confirm}
+      >
         Cook
       </Button>
       <Button variant="ghost" className="h-11 w-full" disabled={busy} onClick={onCancel}>

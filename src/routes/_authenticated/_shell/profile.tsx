@@ -24,6 +24,8 @@ import { StylePicker } from "@/components/StylePicker";
 import { ProfileHero, displayName } from "@/features/skins/ProfileHero";
 import { useSkin } from "@/lib/skins";
 import { AvatarPicker } from "@/features/pet/AvatarPicker";
+import { WeeklyRecap } from "@/features/recap/WeeklyRecap";
+import { FeedbackSettings } from "@/components/FeedbackSettings";
 
 export const Route = createFileRoute("/_authenticated/_shell/profile")({
   head: () => ({ meta: [{ title: "Profile — Daily" }] }),
@@ -71,7 +73,7 @@ function ProfileForm() {
   }
 
   return (
-    <section className="space-y-4 tile p-4 sm:p-5" aria-label="Profile">
+    <section data-pet-perch className="space-y-4 tile p-4 sm:p-5" aria-label="Profile">
       <div className="grid grid-cols-3 gap-3 text-xs text-muted-foreground">
         <label className="space-y-1">
           Height (cm)
@@ -287,6 +289,7 @@ function ProfilePage() {
   return (
     <div className="space-y-6">
       <ProfileHero skin={skin} name={displayName(user)} />
+      <WeeklyRecap name={displayName(user)} />
       <AvatarPicker skin={skin} />
       <section
         className="space-y-3 rounded-3xl bg-card p-4 text-card-foreground"
@@ -296,6 +299,7 @@ function ProfilePage() {
         <p className="-mt-2 text-xs text-muted-foreground">Each style has its own avatars.</p>
         <StylePicker />
       </section>
+      <FeedbackSettings />
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         <ProfileForm />
         <BodyWeight />

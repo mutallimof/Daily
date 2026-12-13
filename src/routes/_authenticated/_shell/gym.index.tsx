@@ -6,6 +6,7 @@ import { gym, logsQuery, planQuery, useInvalidateGym } from "@/features/gym/data
 import { suggestNext } from "@/features/gym/workout";
 import { useSkin } from "@/lib/skins";
 import { GymPlanVoxel, GymPlanWidgets } from "@/features/skins/GymPlanSkins";
+import { RecordsBoard, YearHeatmap } from "@/features/gym/GymStats";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/")({
   head: () => ({ meta: [{ title: "Plan — Daily" }] }),
@@ -33,6 +34,15 @@ function PlanPage() {
   if (isError && !sessions.length) return <QueryError onRetry={() => refetch()} />;
   if (isLoading) return <Loading rows={3} className="h-24" />;
   const nextId = next?.session.id ?? null;
-  if (skin === "voxel") return <GymPlanVoxel sessions={sessions} nextId={nextId} onAdd={add} />;
-  return <GymPlanWidgets sessions={sessions} nextId={nextId} onAdd={add} />;
+  return (
+    <div className="space-y-4">
+      {skin === "voxel" ? (
+        <GymPlanVoxel sessions={sessions} nextId={nextId} onAdd={add} />
+      ) : (
+        <GymPlanWidgets sessions={sessions} nextId={nextId} onAdd={add} />
+      )}
+      <YearHeatmap skin={skin} />
+      <RecordsBoard skin={skin} />
+    </div>
+  );
 }

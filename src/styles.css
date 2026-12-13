@@ -794,3 +794,16 @@ html[data-skin="voxel"] .gym-block { background: #2e1f5e; color: #ede9ff; font-f
 html[data-skin="voxel"] .gym-big { font-family: "Pixelify Sans", monospace; font-style: normal; }
 html[data-skin="widgets"] .month-grid button > span:first-child { font-family: "Doto", monospace; font-weight: 900; font-size: 0.95rem; }
 html[data-skin="voxel"] .month-grid button > span:first-child { font-family: "Pixelify Sans", monospace; }
+
+/* The walking pet: a treat drops from above into its mouth. */
+@keyframes pet-treat {
+  0% { transform: translate(-50%, -220px) scale(1.4) rotate(-20deg); opacity: 0; }
+  20% { opacity: 1; }
+  85% { transform: translate(-50%, 10px) scale(0.7) rotate(10deg); opacity: 1; }
+  100% { transform: translate(-50%, 24px) scale(0.2); opacity: 0; }
+}
+
+/* A trophy for a record from the last week: a small bounce and shine. */
+@keyframes pr-trophy { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-4px) rotate(-12deg); } 60% { transform: translateY(0) rotate(8deg); } }
+.pr-trophy { display: inline-block; animation: pr-trophy 1.6s ease-in-out infinite; filter: drop-shadow(0 0 6px rgb(245 184 46 / 0.6)); }
+@media (prefers-reduced-motion: reduce) { .pr-trophy { animation: none; } }

@@ -9,6 +9,7 @@ import { itemsQuery, locationsQuery } from "./data";
 import { useSkin } from "@/lib/skins";
 import { KitchenSkin } from "@/features/skins/KitchenSkins";
 import { ItemDialog } from "./ItemDialog";
+import { WasteCard } from "./WasteCard";
 import { ItemsPage } from "./ItemsPage";
 import { PantrySheet } from "./PantrySheet";
 import { ReceiptPage } from "./ReceiptPage";
@@ -67,6 +68,7 @@ export function PantryHome({ search }: { search: PantrySearch }) {
         query={search.q ?? ""}
         highlight={search.item ?? null}
       />
+      <WasteCard skin={skin} />
 
       {search.sheet === "receipt" && (
         <PantrySheet title="Add receipt" onClose={() => void closeSheet()}>
@@ -75,7 +77,7 @@ export function PantryHome({ search }: { search: PantrySearch }) {
       )}
       {search.sheet === "cook" && (
         <PantrySheet title="Cook" onClose={() => void closeSheet()}>
-          <CookPage />
+          <CookPage initialView={search.view} />
         </PantrySheet>
       )}
       {search.sheet === "items" && (

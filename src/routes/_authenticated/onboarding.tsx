@@ -10,6 +10,9 @@ import { gym } from "@/features/gym/data";
 import { generatePlan } from "@/features/gym/ai.functions";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
+import { StylePicker } from "@/components/StylePicker";
+import { AvatarPicker } from "@/features/pet/AvatarPicker";
+import { useSkin } from "@/lib/skins";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   // Already set up? Skip straight to the app. New users (no profile or onboarded = false) stay here.
@@ -70,6 +73,7 @@ function Onboarding() {
   const [custom, setCustom] = useState("");
   const [level, setLevel] = useState<string>(LEVELS[1] ?? "");
   const [busy, setBusy] = useState<null | "ai" | "example">(null);
+  const skin = useSkin();
 
   const sessions = perWeek === 0 ? Number(custom) || 6 : perWeek;
 
@@ -106,6 +110,16 @@ function Onboarding() {
     <main className="mx-auto max-w-lg space-y-8 px-5 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-[calc(2.5rem+env(safe-area-inset-top))]">
       <Logo />
       <h1 className="text-4xl leading-none">Let's set up your plan</h1>
+
+      <section className="space-y-3" aria-label="Your look">
+        <p className="text-sm font-medium">Pick a style</p>
+        <StylePicker />
+        <p className="pt-2 text-sm font-medium">Pick your avatar</p>
+        <p className="-mt-2 text-xs text-muted-foreground">
+          It walks around the app with you. Some unlock as you train and cook.
+        </p>
+        <AvatarPicker skin={skin} compact />
+      </section>
 
       <div className="grid grid-cols-2 gap-3">
         <label className="space-y-1.5 text-sm font-medium">

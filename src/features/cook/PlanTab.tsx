@@ -1,16 +1,33 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { CalendarPlus, ChefHat, Check, Plus, Trash2, Wand2 } from "lucide-react";
+import { CalendarPlus, ChefHat, Check, Plus, ShoppingCart, Trash2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Empty, Loading, QueryError } from "@/components/states";
 import { itemsQuery } from "@/features/pantry/data";
 import { cn } from "@/lib/utils";
 import type { Need } from "./can-cook";
 import { CookScreen } from "./CookScreen";
 import { dayTotals } from "./cooked";
-import { cook, cookedQuery, mealPlan, mealPlanQuery, nutritionQuery, recipesQuery, shopping, shoppingQuery, useInvalidateCook, type MealInput } from "./data";
+import {
+  cook,
+  cookedQuery,
+  mealPlan,
+  mealPlanQuery,
+  nutritionQuery,
+  recipesQuery,
+  shopping,
+  shoppingQuery,
+  useInvalidateCook,
+  type MealInput,
+} from "./data";
 import { sameIngredient } from "./names";
 import { recipeNutrition, toNutritionRows } from "./nutrition";
 import { RecipePhoto } from "./RecipePhoto";
@@ -18,6 +35,7 @@ import { photoOf } from "./photo";
 import { ProgressRing } from "@/components/ProgressRing";
 import { groupByRecipe, scaleIngredients, toDrafts } from "./recipes";
 import {
+  plannedToBuy,
   DEFAULT_GOAL_KCAL,
   SLOTS,
   SLOT_LABEL,
@@ -36,7 +54,11 @@ import {
 
 const LOCALE = "en-GB";
 const GOAL_KEY = "lifeplan.kcalGoal";
-const TINT: Record<Slot, string> = { breakfast: "bg-soft-butter", lunch: "bg-soft-sage", dinner: "bg-soft-blush" };
+const TINT: Record<Slot, string> = {
+  breakfast: "bg-soft-butter",
+  lunch: "bg-soft-sage",
+  dinner: "bg-soft-blush",
+};
 const kcalText = (n: number) => `${Math.round(n).toLocaleString(LOCALE)} kcal`;
 
 function readGoal(): number {
@@ -49,18 +71,42 @@ function readGoal(): number {
 }
 
 /** A small number stepper (people, days). */
-function Stepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (n: number) => void }) {
+function Stepper({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (n: number) => void;
+}) {
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-sm font-medium">{label}</span>
       <div className="flex items-center gap-1 rounded-full bg-secondary p-1">
-        <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} disabled={value <= min} onClick={() => onChange(value - 1)} className="press h-9 w-9 rounded-full text-lg font-semibold disabled:opacity-35">
+        <button
+          type="button"
+          aria-label={`Fewer ${label.toLowerCase()}`}
+          disabled={value <= min}
+          onClick={() => onChange(value - 1)}
+          className="press h-9 w-9 rounded-full text-lg font-semibold disabled:opacity-35"
+        >
           −
         </button>
         <span className="w-8 text-center font-semibold tabular-nums" aria-live="polite">
           {value}
         </span>
-        <button type="button" aria-label={`More ${label.toLowerCase()}`} disabled={value >= max} onClick={() => onChange(value + 1)} className="press h-9 w-9 rounded-full text-lg font-semibold disabled:opacity-35">
+        <button
+          type="button"
+          aria-label={`More ${label.toLowerCase()}`}
+          disabled={value >= max}
+          onClick={() => onChange(value + 1)}
+          className="press h-9 w-9 rounded-full text-lg font-semibold disabled:opacity-35"
+        >
           +
         </button>
       </div>
@@ -93,12 +139,38 @@ export function PlanTab() {
   const [busy, setBusy] = useState(false);
 
   const rows = useMemo(() => toNutritionRows(nutrition.data ?? []), [nutrition.data]);
-  const needs = useMemo(() => new Map<string, Need[]>([...groupByRecipe(book.data?.ingredients ?? [])].map(([id, l]) => [id, toDrafts(l)])), [book.data]);
-  const recipes = useMemo<PlanRecipe[]>(() => (book.data?.recipes ?? []).map((r) => ({ id: r.id, title: r.title, servings: r.servings, needs: needs.get(r.id) ?? [] })), [book.data, needs]);
+  const needs = useMemo(
+    () =>
+      new Map<string, Need[]>(
+        [...groupByRecipe(book.data?.ingredients ?? [])].map(([id, l]) => [id, toDrafts(l)]),
+      ),
+    [book.data],
+  );
+  const recipes = useMemo<PlanRecipe[]>(
+    () =>
+      (book.data?.recipes ?? []).map((r) => ({
+        id: r.id,
+        title: r.title,
+        servings: r.servings,
+        needs: needs.get(r.id) ?? [],
+      })),
+    [book.data, needs],
+  );
   const energy = useMemo(() => pantryEnergy(items.data ?? [], rows), [items.data, rows]);
 
-  if (book.isLoading || items.isLoading || nutrition.isLoading || logs.isLoading || plan.isLoading) return <Loading rows={3} />;
-  if (book.isError || items.isError || nutrition.isError || logs.isError || plan.isError || !book.data || !items.data || !logs.data || !plan.data) {
+  if (book.isLoading || items.isLoading || nutrition.isLoading || logs.isLoading || plan.isLoading)
+    return <Loading rows={3} />;
+  if (
+    book.isError ||
+    items.isError ||
+    nutrition.isError ||
+    logs.isError ||
+    plan.isError ||
+    !book.data ||
+    !items.data ||
+    !logs.data ||
+    !plan.data
+  ) {
     return (
       <QueryError
         onRetry={() => {
@@ -122,8 +194,23 @@ export function PlanTab() {
 
   function makeDraft() {
     const taken = new Set(planned.map((m) => takenKey(m.day, m.slot)));
-    const result = planWeek({ recipes, items: items.data ?? [], nutrition: rows, start: today, days, people, slots, today, taken });
-    if (!result.meals.length) toast.message(recipes.length ? "Nothing new to plan: those days are already full." : "Add a few recipes first, then I can plan with them.");
+    const result = planWeek({
+      recipes,
+      items: items.data ?? [],
+      nutrition: rows,
+      start: today,
+      days,
+      people,
+      slots,
+      today,
+      taken,
+    });
+    if (!result.meals.length)
+      toast.message(
+        recipes.length
+          ? "Nothing new to plan: those days are already full."
+          : "Add a few recipes first, then I can plan with them.",
+      );
     setDraft(result.meals.length ? result : null);
   }
 
@@ -131,7 +218,17 @@ export function PlanTab() {
     if (!draft) return;
     setBusy(true);
     try {
-      await mealPlan.save(draft.meals.map((m) => ({ day: m.day, slot: m.slot, recipe_id: m.recipeId, title: m.title, people: m.people, kcal: m.kcal, protein_g: m.protein_g })));
+      await mealPlan.save(
+        draft.meals.map((m) => ({
+          day: m.day,
+          slot: m.slot,
+          recipe_id: m.recipeId,
+          title: m.title,
+          people: m.people,
+          kcal: m.kcal,
+          protein_g: m.protein_g,
+        })),
+      );
       await invalidate();
       toast.success(`Planned ${draft.meals.length} ${draft.meals.length === 1 ? "meal" : "meals"}`);
       setDraft(null);
@@ -139,6 +236,34 @@ export function PlanTab() {
       reply(e, "Could not save the plan");
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** One tap: what the meals of the next 7 days still need, minus what is already on the list. */
+  async function shopWeek() {
+    const from = dayKeyOf(today);
+    const to = dayKeyOf(addDays(today, 6));
+    const need = plannedToBuy(planned, recipes, items.data ?? [], from, to);
+    const onList = (list.data ?? []).filter((e) => !e.done);
+    const fresh = need.filter((t) => !onList.some((e) => sameIngredient(e.name, t.name)));
+    if (!planned.some((m) => m.day >= from && m.day <= to)) {
+      toast.message("Nothing planned for the next 7 days yet.");
+      return;
+    }
+    if (!fresh.length) {
+      toast.success(
+        need.length ? "Everything is already on your list." : "Your pantry covers the whole week.",
+      );
+      return;
+    }
+    try {
+      await shopping.add(fresh);
+      await invalidate();
+      toast.success(
+        `Added ${fresh.length} ${fresh.length === 1 ? "item" : "items"} for this week's meals`,
+      );
+    } catch (e) {
+      reply(e, "Could not add to the list");
     }
   }
 
@@ -163,7 +288,11 @@ export function PlanTab() {
     if (!picker) return;
     const recipe = recipes.find((r) => r.id === recipeId);
     if (!recipe) return;
-    const facts = recipeNutrition(scaleIngredients(recipe.needs, people / recipe.servings), rows, people);
+    const facts = recipeNutrition(
+      scaleIngredients(recipe.needs, people / recipe.servings),
+      rows,
+      people,
+    );
     const known = facts.missing.length < recipe.needs.length;
     const meal: MealInput = {
       day: picker.day,
@@ -226,13 +355,27 @@ export function PlanTab() {
   const day = plannedDay(sel, selected);
   const eaten = dayTotals(logs.data, selDate);
   const pct = Math.min(100, Math.round((day.kcal / goal) * 100));
-  const eatenOn = (recipeId: string | null) => !!recipeId && logs.data.some((l) => !l.undone_at && l.recipe_id === recipeId && dayKeyOf(new Date(l.cooked_at)) === selected);
+  const eatenOn = (recipeId: string | null) =>
+    !!recipeId &&
+    logs.data.some(
+      (l) =>
+        !l.undone_at && l.recipe_id === recipeId && dayKeyOf(new Date(l.cooked_at)) === selected,
+    );
 
   return (
     <div className="space-y-5">
-      <div className="space-y-1">
-        <p className="eyebrow">Week plan</p>
-        <h2 className="font-heading text-3xl leading-none">This week</h2>
+      <div className="flex items-end justify-between gap-3">
+        <div className="space-y-1">
+          <p className="eyebrow">Week plan</p>
+          <h2 className="font-heading text-3xl leading-none">This week</h2>
+        </div>
+        <Button
+          variant="outline"
+          className="h-10 shrink-0 rounded-full"
+          onClick={() => void shopWeek()}
+        >
+          <ShoppingCart className="mr-1.5 h-4 w-4" aria-hidden="true" /> Shop the week
+        </Button>
       </div>
 
       <div role="tablist" aria-label="Day" className="grid grid-cols-7 gap-1.5">
@@ -250,18 +393,32 @@ export function PlanTab() {
               onClick={() => setSelected(key)}
               className={cn(
                 "press flex min-h-[4.25rem] flex-col items-center justify-center gap-0.5 rounded-2xl border text-center transition-colors duration-200",
-                on ? "border-foreground bg-foreground text-background" : "bg-card hover:bg-secondary",
+                on
+                  ? "border-foreground bg-foreground text-background"
+                  : "bg-card hover:bg-secondary",
               )}
             >
-              <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70">{d.toLocaleDateString(LOCALE, { weekday: "short" })}</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider opacity-70">
+                {d.toLocaleDateString(LOCALE, { weekday: "short" })}
+              </span>
               <span className="text-xl font-semibold leading-none tabular-nums">{d.getDate()}</span>
-              <span className={cn("h-1.5 w-1.5 rounded-full", p.meals ? (on ? "bg-background" : "bg-primary") : "bg-transparent")} aria-hidden="true" />
+              <span
+                className={cn(
+                  "h-1.5 w-1.5 rounded-full",
+                  p.meals ? (on ? "bg-background" : "bg-primary") : "bg-transparent",
+                )}
+                aria-hidden="true"
+              />
             </button>
           );
         })}
       </div>
 
-      <section className="tile flex items-center gap-4 p-4" aria-label="Energy of the day">
+      <section
+        data-pet-perch
+        className="tile flex items-center gap-4 p-4"
+        aria-label="Energy of the day"
+      >
         <ProgressRing value={pct} label="Planned energy of the day">
           {pct}%
         </ProgressRing>
@@ -270,8 +427,13 @@ export function PlanTab() {
             {Math.round(day.kcal).toLocaleString(LOCALE)}
             <span className="ml-1 text-base font-medium text-muted-foreground">kcal</span>
           </p>
-          <p className="text-xs text-muted-foreground">of about {kcalText(goal)} · {Math.round(day.protein_g)} g protein</p>
-          <p className="text-xs text-muted-foreground">{eaten.meals > 0 ? `Eaten so far: ${kcalText(eaten.kcal)}.` : "Nothing logged yet."} Per person, approximate.</p>
+          <p className="text-xs text-muted-foreground">
+            of about {kcalText(goal)} · {Math.round(day.protein_g)} g protein
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {eaten.meals > 0 ? `Eaten so far: ${kcalText(eaten.kcal)}.` : "Nothing logged yet."} Per
+            person, approximate.
+          </p>
         </div>
       </section>
 
@@ -282,7 +444,10 @@ export function PlanTab() {
           return (
             <li
               key={`${selected}-${slot}`}
-              className={cn("lift animate-rise w-[86%] shrink-0 snap-center rounded-3xl p-4", meal ? TINT[slot] : "border border-dashed border-input")}
+              className={cn(
+                "lift animate-rise w-[86%] shrink-0 snap-center rounded-3xl p-4",
+                meal ? TINT[slot] : "border border-dashed border-input",
+              )}
               style={{ animationDelay: `${slotIndex * 70}ms` }}
             >
               <div className="flex items-start justify-between gap-3">
@@ -302,7 +467,10 @@ export function PlanTab() {
                     <>
                       <p className="text-base font-medium leading-snug">{meal.title}</p>
                       <p className="text-xs text-foreground/70">
-                        {meal.kcal != null ? `${kcalText(meal.kcal)} · ${Math.round(meal.protein_g ?? 0)} g protein` : "No nutrition data"} · {meal.people} {meal.people === 1 ? "person" : "people"}
+                        {meal.kcal != null
+                          ? `${kcalText(meal.kcal)} · ${Math.round(meal.protein_g ?? 0)} g protein`
+                          : "No nutrition data"}{" "}
+                        · {meal.people} {meal.people === 1 ? "person" : "people"}
                       </p>
                     </>
                   ) : (
@@ -310,11 +478,21 @@ export function PlanTab() {
                   )}
                 </div>
                 {meal ? (
-                  <button type="button" aria-label={`Remove ${meal.title}`} onClick={() => void removeMeal(meal.id)} className="press -mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground/60 hover:bg-background/50">
+                  <button
+                    type="button"
+                    aria-label={`Remove ${meal.title}`}
+                    onClick={() => void removeMeal(meal.id)}
+                    className="press -mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-foreground/60 hover:bg-background/50"
+                  >
                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                   </button>
                 ) : (
-                  <Button variant="outline" size="sm" className="h-9 shrink-0 rounded-full" onClick={() => setPicker({ day: selected, slot })}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-9 shrink-0 rounded-full"
+                    onClick={() => setPicker({ day: selected, slot })}
+                  >
                     <Plus className="mr-1 h-4 w-4" aria-hidden="true" /> Add
                   </Button>
                 )}
@@ -326,11 +504,20 @@ export function PlanTab() {
                       <Check className="h-4 w-4" aria-hidden="true" /> Eaten
                     </span>
                   ) : (
-                    <Button size="sm" className="h-9 rounded-full" onClick={() => setCooking(meal.recipe_id)}>
+                    <Button
+                      size="sm"
+                      className="h-9 rounded-full"
+                      onClick={() => setCooking(meal.recipe_id)}
+                    >
                       <ChefHat className="mr-1 h-4 w-4" aria-hidden="true" /> Cook and log
                     </Button>
                   )}
-                  <Button variant="ghost" size="sm" className="h-9 rounded-full" onClick={() => setPicker({ day: selected, slot })}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-9 rounded-full"
+                    onClick={() => setPicker({ day: selected, slot })}
+                  >
                     Change
                   </Button>
                 </div>
@@ -355,41 +542,85 @@ export function PlanTab() {
                 key={s}
                 type="button"
                 aria-pressed={on}
-                onClick={() => setSlots((cur) => (on ? (cur.length > 1 ? cur.filter((x) => x !== s) : cur) : SLOTS.filter((x) => cur.includes(x) || x === s)))}
-                className={cn("press h-10 rounded-full border px-4 text-sm font-medium transition-colors duration-200", on ? "border-foreground bg-foreground text-background" : "bg-card hover:bg-secondary")}
+                onClick={() =>
+                  setSlots((cur) =>
+                    on
+                      ? cur.length > 1
+                        ? cur.filter((x) => x !== s)
+                        : cur
+                      : SLOTS.filter((x) => cur.includes(x) || x === s),
+                  )
+                }
+                className={cn(
+                  "press h-10 rounded-full border px-4 text-sm font-medium transition-colors duration-200",
+                  on
+                    ? "border-foreground bg-foreground text-background"
+                    : "bg-card hover:bg-secondary",
+                )}
               >
                 {SLOT_LABEL[s]}
               </button>
             );
           })}
         </div>
-        <Button size="lg" className="w-full rounded-full" onClick={makeDraft} disabled={!recipes.length}>
-          <Wand2 className="mr-2 h-5 w-5" aria-hidden="true" /> Plan my {days === 1 ? "day" : `${days} days`}
+        <Button
+          size="lg"
+          className="w-full rounded-full"
+          onClick={makeDraft}
+          disabled={!recipes.length}
+        >
+          <Wand2 className="mr-2 h-5 w-5" aria-hidden="true" /> Plan my{" "}
+          {days === 1 ? "day" : `${days} days`}
         </Button>
-        {!recipes.length && <p className="text-sm text-muted-foreground">You have no recipes yet. Add some in the Recipes tab and the planner will use them.</p>}
+        {!recipes.length && (
+          <p className="text-sm text-muted-foreground">
+            You have no recipes yet. Add some in the Recipes tab and the planner will use them.
+          </p>
+        )}
 
         {draft && (
           <div className="space-y-3 rounded-2xl bg-secondary p-3" aria-label="Plan preview">
             <p className="text-sm">
-              <b>{draft.meals.length} {draft.meals.length === 1 ? "meal" : "meals"}</b>, {Math.round(draft.coverage * 100)}% of the ingredients are in your pantry
-              {draft.toBuy.length > 0 ? `, ${draft.toBuy.length} ${draft.toBuy.length === 1 ? "item" : "items"} to buy.` : "."}
+              <b>
+                {draft.meals.length} {draft.meals.length === 1 ? "meal" : "meals"}
+              </b>
+              , {Math.round(draft.coverage * 100)}% of the ingredients are in your pantry
+              {draft.toBuy.length > 0
+                ? `, ${draft.toBuy.length} ${draft.toBuy.length === 1 ? "item" : "items"} to buy.`
+                : "."}
             </p>
             <ul className="space-y-1 text-sm">
               {draft.meals.map((m) => (
                 <li key={takenKey(m.day, m.slot)} className="flex justify-between gap-3">
                   <span className="min-w-0 truncate">
-                    <span className="text-muted-foreground">{new Date(`${m.day}T12:00:00`).toLocaleDateString(LOCALE, { weekday: "short" })} · {SLOT_LABEL[m.slot]}</span> {m.title}
+                    <span className="text-muted-foreground">
+                      {new Date(`${m.day}T12:00:00`).toLocaleDateString(LOCALE, {
+                        weekday: "short",
+                      })}{" "}
+                      · {SLOT_LABEL[m.slot]}
+                    </span>{" "}
+                    {m.title}
                   </span>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">{m.kcal != null ? kcalText(m.kcal) : ""}</span>
+                  <span className="shrink-0 tabular-nums text-muted-foreground">
+                    {m.kcal != null ? kcalText(m.kcal) : ""}
+                  </span>
                 </li>
               ))}
             </ul>
             <div className="flex flex-wrap gap-2">
-              <Button className="h-11 rounded-full" disabled={busy} onClick={() => void saveDraft()}>
+              <Button
+                className="h-11 rounded-full"
+                disabled={busy}
+                onClick={() => void saveDraft()}
+              >
                 <CalendarPlus className="mr-1 h-4 w-4" aria-hidden="true" /> Save plan
               </Button>
               {draft.toBuy.length > 0 && (
-                <Button variant="outline" className="h-11 rounded-full" onClick={() => void addToList()}>
+                <Button
+                  variant="outline"
+                  className="h-11 rounded-full"
+                  onClick={() => void addToList()}
+                >
                   Add to shopping list
                 </Button>
               )}
@@ -408,11 +639,21 @@ export function PlanTab() {
           <span className="ml-1 text-sm font-medium text-muted-foreground">kcal</span>
         </p>
         <div className="h-2 overflow-hidden rounded-full bg-secondary">
-          <div className="h-full rounded-full bg-soft-sage transition-[width] duration-500 ease-out-soft" style={{ width: `${need > 0 ? Math.min(100, Math.round((energy.kcal / need) * 100)) : 0}%` }} />
+          <div
+            className="h-full rounded-full bg-soft-sage transition-[width] duration-500 ease-out-soft"
+            style={{
+              width: `${need > 0 ? Math.min(100, Math.round((energy.kcal / need) * 100)) : 0}%`,
+            }}
+          />
         </div>
         <p className="text-sm text-muted-foreground">
-          That is about {foodDays(energy.kcal, people, goal)} days of food for {people} {people === 1 ? "person" : "people"}. {days} {days === 1 ? "day" : "days"} need roughly {kcalText(need)}.
-          {energy.unknown > 0 ? ` ${energy.unknown} ${energy.unknown === 1 ? "item has" : "items have"} no nutrition data and ${energy.unknown === 1 ? "is" : "are"} left out.` : ""} Rough numbers, not medical advice.
+          That is about {foodDays(energy.kcal, people, goal)} days of food for {people}{" "}
+          {people === 1 ? "person" : "people"}. {days} {days === 1 ? "day" : "days"} need roughly{" "}
+          {kcalText(need)}.
+          {energy.unknown > 0
+            ? ` ${energy.unknown} ${energy.unknown === 1 ? "item has" : "items have"} no nutrition data and ${energy.unknown === 1 ? "is" : "are"} left out.`
+            : ""}{" "}
+          Rough numbers, not medical advice.
         </p>
       </section>
 
@@ -426,9 +667,15 @@ export function PlanTab() {
             <ul className="space-y-2">
               {recipes.map((r) => (
                 <li key={r.id}>
-                  <button type="button" onClick={() => void choose(r.id)} className="press lift flex w-full items-center justify-between gap-3 rounded-2xl border bg-card p-3 text-left">
+                  <button
+                    type="button"
+                    onClick={() => void choose(r.id)}
+                    className="press lift flex w-full items-center justify-between gap-3 rounded-2xl border bg-card p-3 text-left"
+                  >
                     <span className="min-w-0 truncate font-medium">{r.title}</span>
-                    <span className="shrink-0 text-xs text-muted-foreground">{r.servings} servings</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {r.servings} servings
+                    </span>
                   </button>
                 </li>
               ))}

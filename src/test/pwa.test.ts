@@ -10,7 +10,7 @@ describe("PWA files", () => {
   it("has what Chrome needs to offer install", () => {
     expect(manifest.name).toBe("Daily");
     expect(manifest.display).toBe("standalone");
-    expect(manifest.start_url).toBe("/gym");
+    expect(manifest.start_url).toBe("/home");
     const sizes = manifest.icons.map((i: { sizes: string }) => i.sizes);
     expect(sizes).toContain("192x192");
     expect(sizes).toContain("512x512");
@@ -23,6 +23,15 @@ describe("PWA files", () => {
       expect(readFileSync(pub(icon.src)).subarray(1, 4).toString()).toBe("PNG");
     }
     expect(existsSync(pub("icons/apple-touch-icon.png"))).toBe(true);
+  });
+
+  it("has home-screen shortcuts to real pages, each with an existing icon", () => {
+    const shortcuts = manifest.shortcuts as { url: string; icons: { src: string }[] }[];
+    expect(shortcuts.length).toBeGreaterThanOrEqual(3);
+    for (const s of shortcuts) {
+      expect(s.url).toMatch(/^\/(gym|pantry|home)/);
+      for (const i of s.icons) expect(existsSync(pub(i.src))).toBe(true);
+    }
   });
 
   it("ships the offline page and a service worker that never handles non-GET or cross-origin requests", () => {

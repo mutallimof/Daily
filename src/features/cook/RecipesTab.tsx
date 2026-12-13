@@ -135,7 +135,6 @@ export function RecipesTab() {
         onCancel={close}
         onCooked={(id, title) => {
           close();
-          window.dispatchEvent(new CustomEvent("daily:pet", { detail: { mood: "cheer" } }));
           toast.success(`Cooked ${title}`, {
             duration: 15_000,
             action: { label: "Undo", onClick: () => void undo(id) },

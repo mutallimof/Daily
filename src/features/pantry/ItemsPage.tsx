@@ -5,7 +5,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Empty, Loading, QueryError } from "@/components/states";
-import { itemsQuery, locationsQuery, pantry, useCategoryOptions, useInvalidatePantry } from "./data";
+import {
+  itemsQuery,
+  locationsQuery,
+  pantry,
+  useCategoryOptions,
+  useInvalidatePantry,
+} from "./data";
 import { formatAmount } from "./amounts";
 import { ItemDialog } from "./ItemDialog";
 import { OrganizeDialog } from "./OrganizeDialog";
@@ -26,7 +32,7 @@ function ItemRow({ item, today, onEdit }: { item: PantryItem; today: Date; onEdi
       if (next > 0) {
         await pantry.updateItem(item.id, { quantity: roundQty(next) });
       } else {
-        await pantry.removeItem(item.id);
+        await pantry.removeItem(item.id, item);
         toast(`Removed ${item.name}`, {
           action: {
             label: "Undo",
@@ -45,7 +51,12 @@ function ItemRow({ item, today, onEdit }: { item: PantryItem; today: Date; onEdi
 
   return (
     <li className="flex items-center gap-2 px-3 py-2">
-      <button type="button" onClick={onEdit} className="min-h-11 min-w-0 flex-1 text-left" aria-label={`Edit ${item.name}`}>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="min-h-11 min-w-0 flex-1 text-left"
+        aria-label={`Edit ${item.name}`}
+      >
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="truncate font-medium">{item.name}</span>
           <ExpiryBadge expiresOn={item.expires_on} today={today} />
@@ -73,13 +84,23 @@ export function ItemsPage({ initialQuery = "" }: { initialQuery?: string }) {
   const [dialog, setDialog] = useState<Dialog>(null);
   const today = useMemo(() => new Date(), []);
 
-  const moves = useMemo(() => proposeMoves(items.data ?? [], locations.data ?? []), [items.data, locations.data]);
+  const moves = useMemo(
+    () => proposeMoves(items.data ?? [], locations.data ?? []),
+    [items.data, locations.data],
+  );
   const needsCategory = useMemo(
-    () => filterItems(items.data ?? [], locations.data ?? [], filter).filter((i) => i.category === "other"),
+    () =>
+      filterItems(items.data ?? [], locations.data ?? [], filter).filter(
+        (i) => i.category === "other",
+      ),
     [items.data, locations.data, filter],
   );
   const groups = useMemo(
-    () => groupByLocation(filterItems(items.data ?? [], locations.data ?? [], filter), locations.data ?? []),
+    () =>
+      groupByLocation(
+        filterItems(items.data ?? [], locations.data ?? [], filter),
+        locations.data ?? [],
+      ),
     [items.data, locations.data, filter],
   );
 
@@ -113,7 +134,11 @@ export function ItemsPage({ initialQuery = "" }: { initialQuery?: string }) {
             />
           </div>
           {moves.length > 0 && (
-            <Button variant="outline" className="h-11" onClick={() => setDialog({ organize: true })}>
+            <Button
+              variant="outline"
+              className="h-11"
+              onClick={() => setDialog({ organize: true })}
+            >
               Organize
             </Button>
           )}
@@ -196,7 +221,9 @@ export function ItemsPage({ initialQuery = "" }: { initialQuery?: string }) {
         ))
       )}
 
-      {dialog && "organize" in dialog && <OrganizeDialog moves={moves} locations={places} onClose={() => setDialog(null)} />}
+      {dialog && "organize" in dialog && (
+        <OrganizeDialog moves={moves} locations={places} onClose={() => setDialog(null)} />
+      )}
       {dialog && !("organize" in dialog) && (
         <ItemDialog
           key={dialog.item?.id ?? "new"}

@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, Info } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, Check, Info } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,13 +15,27 @@ import { Input } from "@/components/ui/input";
 import { QueryError } from "@/components/states";
 import { BodyMap } from "@/features/gym/BodyMap";
 import { ExerciseGuide } from "@/features/gym/ExerciseGuide";
-import { exercisesQuery, gym, planQuery, useInvalidateGym } from "@/features/gym/data";
+import {
+  exercisesQuery,
+  gym,
+  planQuery,
+  recordsQuery,
+  useInvalidateGym,
+} from "@/features/gym/data";
+import { newRecords, personalRecords } from "@/features/gym/records";
+import {
+  canNotify,
+  scheduleRestEnd,
+  setRestNotify,
+  useRestNotify,
+} from "@/features/gym/rest-notify";
+import { feedback } from "@/lib/feedback";
 import { weightUpdates, type WeightUpdate } from "@/features/gym/progress";
 import { draftFromPlan, setRowsFromDraft, type DraftExercise } from "@/features/gym/workout";
 import { cn } from "@/lib/utils";
 import { useSkin } from "@/lib/skins";
 import { WorkoutHero } from "@/features/skins/WorkoutHero";
-import { petCheer } from "@/features/pet/store";
+import { petCheer, petSay } from "@/features/pet/store";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/workout/$id")({
   head: () => ({ meta: [{ title: "Workout — Daily" }] }),
@@ -62,6 +76,10 @@ function WorkoutPage() {
   const [offer, setOffer] = useState<WeightUpdate[] | null>(null);
   const started = useRef(false);
   const skin = useSkin();
+  const records = useQuery(recordsQuery);
+  const notify = useRestNotify();
+  const cancelRest = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelRest.current?.(), []);
 
   // Resume an unfinished workout for this session, or start from the plan.
   useEffect(() => {
@@ -96,8 +114,14 @@ function WorkoutPage() {
     if (lastDone.current !== null && doneCount > lastDone.current) {
       setRest(90);
       petCheer();
+      feedback("done");
+      cancelRest.current?.();
+      cancelRest.current = scheduleRestEnd(90);
     }
-    if (lastDone.current !== null && doneCount < lastDone.current) setRest(0);
+    if (lastDone.current !== null && doneCount < lastDone.current) {
+      setRest(0);
+      cancelRest.current?.();
+    }
     lastDone.current = doneCount;
   }, [doneCount]);
   useEffect(() => {
@@ -158,7 +182,26 @@ function WorkoutPage() {
           .map((s) => ({ done: s.done, weight_kg: s.weight_kg })),
       }));
       const ups = weightUpdates(session.items, performed);
-      petCheer();
+      cancelRest.current?.();
+      const before = new Map(
+        personalRecords(records.data?.sets ?? [], records.data?.dates ?? new Map()).map((r) => [
+          r.exerciseId,
+          r.weight,
+        ]),
+      );
+      const prs = newRecords(
+        performed.map((e) => ({
+          exerciseId: e.exercise_id,
+          sets: e.sets.map((x) => ({ done: x.done, weight: x.weight_kg })),
+        })),
+        before,
+      );
+      feedback("cheer");
+      if (prs.length) {
+        const names = prs.map((p) => state.draft.find((e) => e.exerciseId === p)?.name ?? "a lift");
+        petSay("flex", `New PR: ${names[0]}${names.length > 1 ? ` +${names.length - 1}` : ""}! 🏆`);
+        toast.success(`🏆 New personal record${prs.length > 1 ? "s" : ""}: ${names.join(", ")}`);
+      } else petCheer();
       toast.success("Workout saved");
       if (ups.length) setOffer(ups);
       else leave();
@@ -283,13 +326,36 @@ function WorkoutPage() {
             <span className="text-lg font-semibold tabular-nums">
               {Math.floor(rest / 60)}:{String(rest % 60).padStart(2, "0")}
             </span>
-            <button
-              type="button"
-              className="rounded-full border border-background/30 px-3 py-1 text-xs font-medium"
-              onClick={() => setRest(0)}
-            >
-              Skip
-            </button>
+            <span className="flex items-center gap-1.5">
+              {canNotify() && (
+                <button
+                  type="button"
+                  aria-pressed={notify}
+                  aria-label={
+                    notify ? "Don't notify me when rest ends" : "Notify me when rest ends"
+                  }
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-background/30"
+                  onClick={() =>
+                    void setRestNotify(!notify).then((on) => {
+                      if (!on && !notify)
+                        toast.error("Notifications are blocked in your browser settings");
+                    })
+                  }
+                >
+                  {notify ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
+                </button>
+              )}
+              <button
+                type="button"
+                className="rounded-full border border-background/30 px-3 py-1 text-xs font-medium"
+                onClick={() => {
+                  setRest(0);
+                  cancelRest.current?.();
+                }}
+              >
+                Skip
+              </button>
+            </span>
           </div>
         )}
         <div className="mx-auto flex max-w-5xl gap-2 md:px-0">

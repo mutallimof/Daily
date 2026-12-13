@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { setSkin, type SkinId } from "@/lib/skins";
 import { FACES, FRAME } from "./avatars";
 import { useAvatar } from "./store";
-import { SWITCH_EVENT } from "./switch";
+import { curtains, SWITCH_EVENT } from "./switch";
 import { Sprite } from "./Sprite";
 
 const COLOR: Record<SkinId, string> = { widgets: "#0E0E0E", voxel: "#211A42" };
@@ -26,7 +26,11 @@ export function StyleCurtain() {
   useEffect(() => {
     const start = (e: Event) => setTo((e as CustomEvent<{ to: SkinId }>).detail.to);
     window.addEventListener(SWITCH_EVENT, start);
-    return () => window.removeEventListener(SWITCH_EVENT, start);
+    curtains.mounted++;
+    return () => {
+      curtains.mounted--;
+      window.removeEventListener(SWITCH_EVENT, start);
+    };
   }, []);
 
   useEffect(() => {

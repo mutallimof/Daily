@@ -19,8 +19,8 @@ const VIEWS = [
 
 type View = (typeof VIEWS)[number]["id"];
 
-export function CookPage() {
-  const [view, setView] = useState<View>("plan");
+export function CookPage({ initialView }: { initialView?: View | undefined } = {}) {
+  const [view, setView] = useState<View>(initialView ?? "plan");
   const skin = useSkin();
   return (
     // The tabs sit at the bottom, where the dock is on other screens, so a thumb reaches them.

@@ -37,6 +37,7 @@ Everything you need to run your own copy: a Supabase project (database and sign-
 | `0016_meal_plan.sql` | `meal_plan` | Cook > Plan (meal calendar) |
 | `0017_recipe_photos.sql` | `recipes` (photo columns) | Cook > recipe and meal photos |
 | `0018_avatars.sql` | `profiles` (avatar columns) | Profile > avatar, kept per account |
+| `0019_pet_and_waste.sql` | `profiles.birthday`, `pantry_log` | Pet party hat, Pantry waste tracker |
 | `0015_ai_cache.sql` | `ai_cache` | Cached AI answers for receipt lines |
 
 Numbers 0013 and 0014 are intentionally missing: they belonged to a removed feature. Until a file is run, the screen that needs it shows "Could not load this". The rest of the app keeps working.

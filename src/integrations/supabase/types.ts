@@ -180,6 +180,7 @@ export type Database = {
         Row: {
           avatar_voxel: string | null
           avatar_widgets: string | null
+          birthday: string | null
           created_at: string
           experience: string | null
           goal: string | null
@@ -192,6 +193,7 @@ export type Database = {
         Insert: {
           avatar_voxel?: string | null
           avatar_widgets?: string | null
+          birthday?: string | null
           created_at?: string
           experience?: string | null
           goal?: string | null
@@ -204,6 +206,7 @@ export type Database = {
         Update: {
           avatar_voxel?: string | null
           avatar_widgets?: string | null
+          birthday?: string | null
           created_at?: string
           experience?: string | null
           goal?: string | null
@@ -538,6 +541,36 @@ export type Database = {
           width?: number
           x?: number
           y?: number
+        }
+        Relationships: []
+      }
+      pantry_log: {
+        Row: {
+          at: string
+          id: string
+          kind: string
+          name: string
+          quantity: number | null
+          unit: string | null
+          user_id: string
+        }
+        Insert: {
+          at?: string
+          id?: string
+          kind: string
+          name: string
+          quantity?: number | null
+          unit?: string | null
+          user_id?: string
+        }
+        Update: {
+          at?: string
+          id?: string
+          kind?: string
+          name?: string
+          quantity?: number | null
+          unit?: string | null
+          user_id?: string
         }
         Relationships: []
       }

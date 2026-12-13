@@ -3,17 +3,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { ScanBarcode } from "lucide-react";
 import { pantry, useCategoryOptions, useInvalidatePantry } from "./data";
+import { BarcodeScanner } from "./BarcodeScanner";
 import { IconPicker } from "./icons/IconPicker";
 import { ItemIcon } from "./icons/ItemIcon";
 import { resolveIcon } from "./icons/registry";
-import {
-  isCategory,
-  isUnit,
-  UNITS,
-  type PantryItem,
-  type PantryLocation,
-} from "./model";
+import { isCategory, isUnit, UNITS, type PantryItem, type PantryLocation } from "./model";
 import { asOptions, Choice, locationOptions, Stepper } from "./ui";
 
 type Props = {
@@ -37,6 +33,7 @@ export function ItemDialog({ item, locations, defaultLocationId = "", onClose }:
   const [note, setNote] = useState(item?.note ?? "");
   const [icon, setIcon] = useState<string | null>(item?.icon ?? null);
   const [picking, setPicking] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const qty = Number(quantity);
@@ -75,7 +72,7 @@ export function ItemDialog({ item, locations, defaultLocationId = "", onClose }:
     if (!item) return;
     setBusy(true);
     try {
-      await pantry.removeItem(item.id);
+      await pantry.removeItem(item.id, item);
       await invalidate();
       onClose();
     } catch (e) {
@@ -85,6 +82,19 @@ export function ItemDialog({ item, locations, defaultLocationId = "", onClose }:
   }
 
   const label = "space-y-1 text-xs text-muted-foreground";
+  if (scanning)
+    return (
+      <BarcodeScanner
+        onClose={() => setScanning(false)}
+        onFound={(p) => {
+          setName(p.name);
+          setQuantity(String(p.quantity));
+          setUnit(p.unit);
+          if (isCategory(p.category)) setCategory(p.category);
+          setScanning(false);
+        }}
+      />
+    );
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
@@ -113,6 +123,18 @@ export function ItemDialog({ item, locations, defaultLocationId = "", onClose }:
                   autoFocus={!item}
                 />
               </label>
+              {!item && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  className="h-11 w-11 shrink-0"
+                  aria-label="Scan a barcode"
+                  onClick={() => setScanning(true)}
+                >
+                  <ScanBarcode className="h-5 w-5" />
+                </Button>
+              )}
             </div>
 
             <div className="grid grid-cols-[1fr_7rem] items-end gap-3">

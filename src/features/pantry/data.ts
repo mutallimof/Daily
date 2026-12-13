@@ -5,6 +5,7 @@ import { findDuplicate, mergePatch } from "./items";
 import { DEFAULT_LOCATIONS } from "./locations";
 import { categoryOptions, type CategoryRow } from "./category-labels";
 import type { PantryItem, PantryLocation } from "./model";
+import { wasteKind, type WasteEvent } from "./waste";
 
 async function uid() {
   const { data } = await supabase.auth.getUser();
@@ -20,7 +21,9 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 /** Creates the default places the first time, never again (so places you delete stay deleted). */
 export async function ensureDefaultLocations(): Promise<void> {
   const user_id = await uid();
-  const settings = check(await supabase.from("pantry_settings").select("*").eq("user_id", user_id).maybeSingle());
+  const settings = check(
+    await supabase.from("pantry_settings").select("*").eq("user_id", user_id).maybeSingle(),
+  );
   if (settings?.locations_seeded) return;
 
   const existing = check(await supabase.from("pantry_locations").select("id").limit(1)) ?? [];
@@ -58,13 +61,15 @@ export const locationsQuery = queryOptions({
 
 export const itemsQuery = queryOptions({
   queryKey: ["pantry", "items"],
-  queryFn: async (): Promise<PantryItem[]> => check(await supabase.from("pantry_items").select("*").order("name")) ?? [],
+  queryFn: async (): Promise<PantryItem[]> =>
+    check(await supabase.from("pantry_items").select("*").order("name")) ?? [],
 });
 
 export const categoriesQuery = queryOptions({
   queryKey: ["pantry", "categories"],
   queryFn: async (): Promise<CategoryRow[]> =>
-    ((check(await supabase.from("pantry_categories").select("key,label").order("label")) ?? []) as CategoryRow[]),
+    (check(await supabase.from("pantry_categories").select("key,label").order("label")) ??
+      []) as CategoryRow[],
 });
 
 /** Category choices for dropdowns: built-in and own categories with their current names. Falls back to the built-in list. */
@@ -73,13 +78,22 @@ export function useCategoryOptions() {
   return categoryOptions(rows.data ?? []);
 }
 
-export type PantrySettings = { aiCheck: boolean; aiLinesSent: number; aiRecipes: boolean; aiRecipeRequests: number; aiChat: boolean; aiChatRequests: number };
+export type PantrySettings = {
+  aiCheck: boolean;
+  aiLinesSent: number;
+  aiRecipes: boolean;
+  aiRecipeRequests: number;
+  aiChat: boolean;
+  aiChatRequests: number;
+};
 
 export const settingsQuery = queryOptions({
   queryKey: ["pantry", "settings"],
   queryFn: async (): Promise<PantrySettings> => {
     const user_id = await uid();
-    const row = check(await supabase.from("pantry_settings").select("*").eq("user_id", user_id).maybeSingle());
+    const row = check(
+      await supabase.from("pantry_settings").select("*").eq("user_id", user_id).maybeSingle(),
+    );
     return {
       aiCheck: row?.ai_check ?? false,
       aiLinesSent: row?.ai_lines_sent ?? 0,
@@ -124,7 +138,10 @@ export const pantry = {
     const unit = item.unit ?? "pieces";
     const locationId = item.location_id ?? null;
     const base = supabase.from("pantry_items").select("*").eq("unit", unit);
-    const sameSpot = check(await (locationId ? base.eq("location_id", locationId) : base.is("location_id", null))) ?? [];
+    const sameSpot =
+      check(
+        await (locationId ? base.eq("location_id", locationId) : base.is("location_id", null)),
+      ) ?? [];
     const same = findDuplicate(sameSpot, { name: item.name, unit, location_id: locationId });
     if (same) {
       check(await supabase.from("pantry_items").update(mergePatch(same, item)).eq("id", same.id));
@@ -137,12 +154,28 @@ export const pantry = {
    * Moves an item to another place, and to a shelf of it if given. If an equal item is already there, the two
    * become one.
    */
-  async moveItem(item: PantryItem, locationId: string | null, shelf: number | null = null): Promise<void> {
+  async moveItem(
+    item: PantryItem,
+    locationId: string | null,
+    shelf: number | null = null,
+  ): Promise<void> {
     const base = supabase.from("pantry_items").select("*").eq("unit", item.unit);
-    const sameSpot = check(await (locationId ? base.eq("location_id", locationId) : base.is("location_id", null))) ?? [];
-    const same = findDuplicate(sameSpot, { name: item.name, unit: item.unit, location_id: locationId }, item.id);
+    const sameSpot =
+      check(
+        await (locationId ? base.eq("location_id", locationId) : base.is("location_id", null)),
+      ) ?? [];
+    const same = findDuplicate(
+      sameSpot,
+      { name: item.name, unit: item.unit, location_id: locationId },
+      item.id,
+    );
     if (!same) {
-      check(await supabase.from("pantry_items").update({ location_id: locationId, shelf }).eq("id", item.id));
+      check(
+        await supabase
+          .from("pantry_items")
+          .update({ location_id: locationId, shelf })
+          .eq("id", item.id),
+      );
       return;
     }
     check(await supabase.from("pantry_items").update(mergePatch(same, item)).eq("id", same.id));
@@ -151,7 +184,55 @@ export const pantry = {
   async updateItem(id: string, patch: TablesUpdate<"pantry_items">): Promise<void> {
     check(await supabase.from("pantry_items").update(patch).eq("id", id));
   },
-  async removeItem(id: string): Promise<void> {
+  /** Removes an item; with the item given, it also goes into the waste log (used, or wasted after its date). */
+  async removeItem(
+    id: string,
+    item?: Pick<PantryItem, "name" | "quantity" | "unit" | "expires_on">,
+  ): Promise<void> {
     check(await supabase.from("pantry_items").delete().eq("id", id));
+    if (item) {
+      // best effort: before migration 0019 the table does not exist
+      await supabase
+        .from("pantry_log")
+        .insert({
+          name: item.name,
+          kind: wasteKind(item.expires_on, new Date()),
+          quantity: item.quantity,
+          unit: item.unit,
+        })
+        .then(
+          () => undefined,
+          () => undefined,
+        );
+    }
   },
 };
+
+/** This month's waste log; empty before migration 0019. */
+export const wasteQuery = queryOptions({
+  queryKey: ["pantry", "waste"],
+  queryFn: async (): Promise<{ events: WasteEvent[]; cooked: number }> => {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+    const [res, cooked] = await Promise.all([
+      supabase
+        .from("pantry_log")
+        .select("kind, name, at")
+        .gte("at", start)
+        .order("at", { ascending: false }),
+      supabase
+        .from("cooked_log")
+        .select("id", { count: "exact", head: true })
+        .gte("cooked_at", start)
+        .is("undone_at", null),
+    ]);
+    const events: WasteEvent[] = res.error
+      ? []
+      : (res.data ?? []).map((r) => ({
+          kind: r.kind === "wasted" ? "wasted" : "used",
+          name: r.name,
+          at: r.at,
+        }));
+    return { events, cooked: cooked.count ?? 0 };
+  },
+});

@@ -13,7 +13,14 @@ export type WorkoutSet = Tables<"workout_sets">;
 export type BodyWeight = Tables<"body_weight_logs">;
 
 export const MUSCLE_GROUPS = ["chest", "back", "shoulders", "arms", "core", "legs"] as const;
-export const EQUIPMENT = ["dumbbell", "barbell", "cable", "machine", "bodyweight", "other"] as const;
+export const EQUIPMENT = [
+  "dumbbell",
+  "barbell",
+  "cable",
+  "machine",
+  "bodyweight",
+  "other",
+] as const;
 
 async function uid() {
   const { data } = await supabase.auth.getUser();
@@ -55,7 +62,14 @@ export const scheduleQuery = (from: string, to: string) =>
   queryOptions({
     queryKey: ["gym", "schedule", from, to],
     queryFn: async () =>
-      check(await supabase.from("scheduled_sessions").select("*").gte("date", from).lte("date", to).order("date")),
+      check(
+        await supabase
+          .from("scheduled_sessions")
+          .select("*")
+          .gte("date", from)
+          .lte("date", to)
+          .order("date"),
+      ),
   });
 
 export const profileQuery = queryOptions({
@@ -70,7 +84,13 @@ export const profileQuery = queryOptions({
 export const logsQuery = queryOptions({
   queryKey: ["gym", "logs"],
   queryFn: async () =>
-    check(await supabase.from("workout_logs").select("*").order("finished_at", { ascending: false }).limit(60)) ?? [],
+    check(
+      await supabase
+        .from("workout_logs")
+        .select("*")
+        .order("finished_at", { ascending: false })
+        .limit(60),
+    ) ?? [],
 });
 
 /** Sets of the given exercises from the latest workouts. Empty id list -> no request. */
@@ -80,14 +100,23 @@ export const historyQuery = (exerciseIds: string[]) =>
     enabled: exerciseIds.length > 0,
     queryFn: async (): Promise<{ logs: WorkoutLog[]; sets: WorkoutSet[] }> => {
       const logs =
-        check(await supabase.from("workout_logs").select("*").order("finished_at", { ascending: false }).limit(60)) ?? [];
+        check(
+          await supabase
+            .from("workout_logs")
+            .select("*")
+            .order("finished_at", { ascending: false })
+            .limit(60),
+        ) ?? [];
       if (!logs.length) return { logs, sets: [] };
       const sets =
         check(
           await supabase
             .from("workout_sets")
             .select("*")
-            .in("log_id", logs.map((l) => l.id))
+            .in(
+              "log_id",
+              logs.map((l) => l.id),
+            )
             .in("exercise_id", exerciseIds),
         ) ?? [];
       return { logs, sets };
@@ -97,7 +126,13 @@ export const historyQuery = (exerciseIds: string[]) =>
 export const bodyWeightQuery = queryOptions({
   queryKey: ["gym", "body-weight"],
   queryFn: async () =>
-    check(await supabase.from("body_weight_logs").select("*").order("date", { ascending: true }).limit(260)) ?? [],
+    check(
+      await supabase
+        .from("body_weight_logs")
+        .select("*")
+        .order("date", { ascending: true })
+        .limit(260),
+    ) ?? [],
 });
 
 export function useInvalidateGym() {
@@ -134,12 +169,16 @@ export const gym = {
   },
   async reorder(items: { id: string }[]) {
     await Promise.all(
-      items.map((it, i) => supabase.from("session_exercises").update({ position: i }).eq("id", it.id)),
+      items.map((it, i) =>
+        supabase.from("session_exercises").update({ position: i }).eq("id", it.id),
+      ),
     );
   },
   async createSession(name: string, position: number) {
     const user_id = await uid();
-    return checkRow(await supabase.from("sessions").insert({ user_id, name, position }).select().single());
+    return checkRow(
+      await supabase.from("sessions").insert({ user_id, name, position }).select().single(),
+    );
   },
   async renameSession(id: string, name: string) {
     check(await supabase.from("sessions").update({ name }).eq("id", id));
@@ -151,7 +190,9 @@ export const gym = {
   },
   async schedule(sessionId: string, date: string) {
     const user_id = await uid();
-    check(await supabase.from("scheduled_sessions").insert({ user_id, session_id: sessionId, date }));
+    check(
+      await supabase.from("scheduled_sessions").insert({ user_id, session_id: sessionId, date }),
+    );
   },
   async moveScheduled(id: string, date: string) {
     check(await supabase.from("scheduled_sessions").update({ date }).eq("id", id));
@@ -160,7 +201,12 @@ export const gym = {
     check(await supabase.from("scheduled_sessions").delete().eq("id", id));
   },
   /** Save a finished workout. If the sets fail to save, the empty log is removed again. */
-  async saveWorkout(input: { sessionId: string; sessionName: string; startedAt: string; sets: SetRow[] }) {
+  async saveWorkout(input: {
+    sessionId: string;
+    sessionName: string;
+    startedAt: string;
+    sets: SetRow[];
+  }) {
     const user_id = await uid();
     const log = checkRow(
       await supabase
@@ -209,7 +255,11 @@ export const gym = {
   },
   async saveBodyWeight(date: string, weight_kg: number) {
     const user_id = await uid();
-    check(await supabase.from("body_weight_logs").upsert({ user_id, date, weight_kg }, { onConflict: "user_id,date" }));
+    check(
+      await supabase
+        .from("body_weight_logs")
+        .upsert({ user_id, date, weight_kg }, { onConflict: "user_id,date" }),
+    );
   },
   async deleteBodyWeight(id: string) {
     check(await supabase.from("body_weight_logs").delete().eq("id", id));
@@ -229,3 +279,74 @@ export function formatWeight(it: Pick<SessionExercise, "weight_kg" | "weight_not
   if (note.endsWith("+")) return `${note} ${w}`.trim();
   return [w, note].filter(Boolean).join(" ");
 }
+
+/** A year of finished workouts (dates only), for the heatmap. */
+export const yearLogsQuery = queryOptions({
+  queryKey: ["gym", "year"],
+  queryFn: async (): Promise<string[]> => {
+    const since = new Date(Date.now() - 371 * 86_400_000).toISOString();
+    const rows =
+      check(
+        await supabase
+          .from("workout_logs")
+          .select("finished_at")
+          .gte("finished_at", since)
+          .order("finished_at"),
+      ) ?? [];
+    return rows.map((r) => r.finished_at);
+  },
+});
+
+/** Every weighted set with its workout date and exercise name, for personal records. */
+export const recordsQuery = queryOptions({
+  queryKey: ["gym", "records"],
+  queryFn: async () => {
+    const logs =
+      check(
+        await supabase
+          .from("workout_logs")
+          .select("id, finished_at")
+          .order("finished_at", { ascending: false })
+          .limit(400),
+      ) ?? [];
+    if (!logs.length)
+      return { sets: [], dates: new Map<string, string>(), names: new Map<string, string>() };
+    const sets =
+      check(
+        await supabase
+          .from("workout_sets")
+          .select("exercise_id, log_id, weight_kg, reps, done")
+          .in(
+            "log_id",
+            logs.map((l) => l.id),
+          )
+          .not("weight_kg", "is", null)
+          .eq("done", true)
+          .limit(5000),
+      ) ?? [];
+    const ids = [...new Set(sets.map((s) => s.exercise_id))];
+    const ex = ids.length
+      ? (check(await supabase.from("exercises").select("id, name").in("id", ids)) ?? [])
+      : [];
+    return {
+      sets,
+      dates: new Map(logs.map((l) => [l.id, l.finished_at.slice(0, 10)])),
+      names: new Map(ex.map((e) => [e.id, e.name])),
+    };
+  },
+});
+
+/** Totals for unlocking avatars: all finished workouts and all meals cooked. */
+export const totalsQuery = queryOptions({
+  queryKey: ["gym", "totals"],
+  queryFn: async () => {
+    const [w, c] = await Promise.all([
+      supabase.from("workout_logs").select("id", { count: "exact", head: true }),
+      supabase
+        .from("cooked_log")
+        .select("id", { count: "exact", head: true })
+        .is("undone_at", null),
+    ]);
+    return { workouts: w.count ?? 0, cooked: c.count ?? 0 };
+  },
+});

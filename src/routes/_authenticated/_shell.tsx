@@ -5,12 +5,13 @@ import { Dumbbell, House, LogOut, ShoppingBasket, User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { planQuery, profileQuery, type Session } from "@/features/gym/data";
 import { clearPlanCache, readPlanCache, writePlanCache } from "@/lib/plan-cache";
-import { ChatPanel } from "@/components/ChatPanel";
+import { ChatPanel, OPEN_CHAT_EVENT } from "@/components/ChatPanel";
+import { itemsQuery } from "@/features/pantry/data";
+import { daysUntil } from "@/features/pantry/items";
 import { Logo } from "@/components/Logo";
 import { applySkin, useSkin } from "@/lib/skins";
 import { Pet } from "@/features/pet/Pet";
 import { StyleCurtain } from "@/features/pet/StyleCurtain";
-import { MyAvatar } from "@/features/pet/MyAvatar";
 
 export const Route = createFileRoute("/_authenticated/_shell")({
   component: Shell,
@@ -31,6 +32,30 @@ function Shell() {
   const { user } = Route.useRouteContext();
   const skin = useSkin();
   useEffect(() => applySkin(skin), [skin]);
+
+  // Home-screen shortcut "Ask the AI coach" opens /home#chat.
+  useEffect(() => {
+    if (window.location.hash !== "#chat") return;
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+    window.setTimeout(() => window.dispatchEvent(new Event(OPEN_CHAT_EVENT)), 300);
+  }, []);
+
+  // The app icon shows how many things go off within a day (where the browser supports badges).
+  const { data: pantryItems } = useQuery(itemsQuery);
+  useEffect(() => {
+    const nav = navigator as Navigator & {
+      setAppBadge?: (n?: number) => Promise<void>;
+      clearAppBadge?: () => Promise<void>;
+    };
+    if (!pantryItems || !nav.setAppBadge) return;
+    const today = new Date();
+    const n = pantryItems.filter((i) => {
+      if (i.quantity <= 0 || !i.expires_on) return false;
+      const d = daysUntil(i.expires_on, today);
+      return d >= 0 && d <= 1;
+    }).length;
+    void (n ? nav.setAppBadge(n) : nav.clearAppBadge?.())?.catch(() => undefined);
+  }, [pantryItems]);
 
   // Offline copy of the plan: restore the last one right away, keep it up to date after every load.
   useEffect(() => {
@@ -75,10 +100,7 @@ function Shell() {
   return (
     <div className="min-h-dvh md:flex">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-sidebar p-4 md:flex">
-        <div className="mb-8 flex items-center justify-between gap-2 px-2 pt-2">
-          <Logo />
-          <MyAvatar className="h-11 w-11 shrink-0" />
-        </div>
+        <Logo className="mb-8 px-2 pt-2" />
         <nav className="flex flex-col gap-1">
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link

@@ -70,9 +70,67 @@ export function useSetAvatar() {
 }
 
 export const usePetOn = () => useKey(PET_KEY) !== "off";
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function subscribeMotion(cb: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+/** True when the avatar walks around (on, and motion allowed): then it is the only copy on screen. */
+export function useWalking(): boolean {
+  const on = usePetOn();
+  const reduced = useSyncExternalStore(subscribeMotion, reducedMotion, () => true);
+  return on && !reduced;
+}
 export const setPetOn = (on: boolean) => write(PET_KEY, on ? "on" : "off");
 
-/** Makes the pet react: cheer for a finished set or workout. */
-export function petCheer() {
-  window.dispatchEvent(new CustomEvent("daily:pet", { detail: { mood: "cheer" } }));
+export type PetEvent = {
+  mood: "cheer" | "flex" | "sniff" | "yawn" | "treat";
+  text?: string;
+  treat?: string;
+};
+
+/** Makes the pet react, optionally with something to say. */
+export function petSay(mood: PetEvent["mood"], text?: string, treat?: string) {
+  const detail: PetEvent = { mood, ...(text ? { text } : {}), ...(treat ? { treat } : {}) };
+  window.dispatchEvent(new CustomEvent<PetEvent>("daily:pet", { detail }));
+}
+
+/** Cheer for a finished set or workout. */
+export const petCheer = () => petSay("cheer");
+
+/** Feeds the pet after cooking: it eats the dish (a picture url) and the treat count goes up. */
+export function petTreat(dishUrl: string, title: string) {
+  addTreat();
+  petSay("treat", `Yum, ${title}!`, dishUrl);
+}
+
+const TREATS_KEY = "daily.treats";
+export const useTreats = () => Number(useKey(TREATS_KEY) ?? "0") || 0;
+export function addTreat() {
+  write(TREATS_KEY, String((Number(read(TREATS_KEY) ?? "0") || 0) + 1));
+}
+
+const BIRTHDAY_KEY = "daily.birthday";
+/** Birthday as "MM-DD": the account's (profiles.birthday) when set, else this device's. */
+export function useBirthday(): string | null {
+  const local = useKey(BIRTHDAY_KEY);
+  const profile = useQuery(profileQuery).data as Record<string, unknown> | null | undefined;
+  const remote = profile?.["birthday"];
+  if (typeof remote === "string" && /^\d{4}-\d{2}-\d{2}$/.test(remote)) return remote.slice(5);
+  return local && /^\d{2}-\d{2}$/.test(local) ? local : null;
+}
+/** Saves a birthday (a full date from the date field); quietly skipped in the account before migration 0019. */
+export function useSetBirthday() {
+  const qc = useQueryClient();
+  return async (date: string) => {
+    write(BIRTHDAY_KEY, date ? date.slice(5) : "");
+    qc.setQueryData(profileQuery.queryKey, (p) => (p ? { ...p, birthday: date || null } : p));
+    try {
+      await gym.saveProfile({ birthday: date || null });
+    } catch {
+      /* column not there yet */
+    }
+  };
 }

@@ -3,7 +3,7 @@
  * - Pages under /gym and /: network first, last good copy when offline, /offline.html as the last resort.
  * - Everything else (Supabase, server functions, non-GET) is never touched.
  * Bump VERSION to drop old caches. */
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL = `lifeplan-shell-${VERSION}`;
 const ASSETS = `lifeplan-assets-${VERSION}`;
 
@@ -20,8 +20,8 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-const isStatic = (p) => p.startsWith("/assets/") || p.startsWith("/icons/") || p === "/favicon.svg" || p === "/manifest.webmanifest";
-const isPage = (p) => p === "/" || p === "/gym" || p.startsWith("/gym/") || p === "/profile";
+const isStatic = (p) => p.startsWith("/assets/") || p.startsWith("/icons/") || p.startsWith("/art/") || p === "/favicon.svg" || p === "/manifest.webmanifest";
+const isPage = (p) => p === "/" || p === "/home" || p === "/gym" || p.startsWith("/gym/") || p === "/profile";
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
@@ -58,4 +58,15 @@ self.addEventListener("fetch", (event) => {
         }),
     );
   }
+});
+
+// Tapping a notification (rest timer) brings the app back.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => "focus" in c);
+      return open ? open.focus() : self.clients.openWindow("/gym");
+    }),
+  );
 });
