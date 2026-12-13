@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { MAX_TRIES, clock, loadQueued, queueMessage, saveQueued, shouldQueue, waitMs } from "./retry-queue";
+import {
+  MAX_TRIES,
+  clock,
+  loadQueued,
+  queueMessage,
+  saveQueued,
+  shouldQueue,
+  waitMs,
+} from "./retry-queue";
 
 afterEach(() => saveQueued(null));
 
@@ -30,14 +38,21 @@ describe("retry queue", () => {
     expect(loadQueued()).toBeNull();
     localStorage.setItem("lifeplan.cookChatQueue", JSON.stringify({ text: "", at: 1, tries: 0 }));
     expect(loadQueued()).toBeNull();
-    localStorage.setItem("lifeplan.cookChatQueue", JSON.stringify({ text: "x", at: "soon", tries: 0 }));
+    localStorage.setItem(
+      "lifeplan.cookChatQueue",
+      JSON.stringify({ text: "x", at: "soon", tries: 0 }),
+    );
     expect(loadQueued()).toBeNull();
   });
 
   it("computes the wait and shows a clock time", () => {
     expect(waitMs({ text: "x", at: 10_000, tries: 0 }, 4_000)).toBe(6_000);
     expect(waitMs({ text: "x", at: 1_000, tries: 0 }, 4_000)).toBe(0);
-    expect(clock(new Date(2026, 0, 5, 9, 5).getTime(), new Date(2026, 0, 5, 3, 0).getTime())).toMatch(/9:05|09:05/);
-    expect(clock(new Date(2026, 0, 6, 9, 5).getTime(), new Date(2026, 0, 5, 3, 0).getTime())).toMatch(/\w{3}.*9:05|\w{3}.*09:05/);
+    expect(
+      clock(new Date(2026, 0, 5, 9, 5).getTime(), new Date(2026, 0, 5, 3, 0).getTime()),
+    ).toMatch(/9:05|09:05/);
+    expect(
+      clock(new Date(2026, 0, 6, 9, 5).getTime(), new Date(2026, 0, 5, 3, 0).getTime()),
+    ).toMatch(/\w{3}.*9:05|\w{3}.*09:05/);
   });
 });

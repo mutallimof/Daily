@@ -7,8 +7,11 @@ vi.mock("@/integrations/supabase/client", () => {
   const from = (table: string) => ({
     insert: (payload: unknown) => {
       calls.push({ table, op: "insert", payload });
-      if (table === "workout_sets") return Promise.resolve({ error: failSets ? { message: "boom" } : null });
-      return { select: () => ({ single: () => Promise.resolve({ data: { id: "log1" }, error: null }) }) };
+      if (table === "workout_sets")
+        return Promise.resolve({ error: failSets ? { message: "boom" } : null });
+      return {
+        select: () => ({ single: () => Promise.resolve({ data: { id: "log1" }, error: null }) }),
+      };
     },
     delete: () => ({
       eq: (_c: string, id: string) => {
@@ -17,7 +20,9 @@ vi.mock("@/integrations/supabase/client", () => {
       },
     }),
   });
-  return { supabase: { from, auth: { getUser: () => Promise.resolve({ data: { user: { id: "u1" } } }) } } };
+  return {
+    supabase: { from, auth: { getUser: () => Promise.resolve({ data: { user: { id: "u1" } } }) } },
+  };
 });
 
 import { gym } from "./data";
@@ -42,7 +47,12 @@ beforeEach(() => {
 
 describe("gym.saveWorkout", () => {
   it("saves the log, then its sets tagged with the log and user", async () => {
-    const log = await gym.saveWorkout({ sessionId: "s1", sessionName: "Upper A", startedAt: "2026-01-01T10:00:00Z", sets });
+    const log = await gym.saveWorkout({
+      sessionId: "s1",
+      sessionName: "Upper A",
+      startedAt: "2026-01-01T10:00:00Z",
+      sets,
+    });
     expect(log.id).toBe("log1");
     expect(calls[0]).toMatchObject({
       table: "workout_logs",

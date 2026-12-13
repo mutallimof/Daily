@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { Logo, LogoMark } from "@/components/Logo";
+import { SHARE_META, SITE_URL } from "@/lib/site";
 
 const TITLE = "Daily: your gym and your kitchen in one app";
 const DESCRIPTION =
@@ -17,7 +18,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: TITLE },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: "og:url", content: SITE_URL },
+      ...SHARE_META,
     ],
   }),
   component: Index,
@@ -117,7 +119,7 @@ function WidgetsPhone() {
             className="absolute -right-1 top-2 h-14 w-14"
           />
           <div className="p-2.5">
-            <div className={cn(cap, "text-[8px] opacity-60")}>Use soon</div>
+            <div className={cn(cap, "text-[8px] opacity-80")}>Use soon</div>
             <div className="text-xl font-extrabold">3</div>
           </div>
         </div>
@@ -151,7 +153,7 @@ function VoxelPhone() {
         <div className="h-full w-3/5 bg-[#B6F35C]" />
       </div>
       <div className="relative -mx-3 aspect-square">
-        <img src="/art/vox/town.svg" alt="" className="absolute inset-0 h-full w-full" />
+        <img src="/art/vox/town.webp" alt="" className="absolute inset-0 h-full w-full" />
         {[
           ["Gym", "#FF6FB5", 50, 17],
           ["Pantry", "#FFC94A", 72, 35],
@@ -283,6 +285,12 @@ function Index() {
               >
                 Get started, it is free
               </Link>
+              <Link
+                to="/demo"
+                className="press rounded-full border border-[#F05A28] px-7 py-3.5 font-semibold text-[#F05A28] transition-transform hover:-translate-y-0.5"
+              >
+                Try the demo
+              </Link>
               <a
                 href={GITHUB}
                 className="press rounded-full border border-[#3a3a3e] px-7 py-3.5 font-semibold transition-transform hover:-translate-y-0.5"
@@ -313,7 +321,7 @@ function Index() {
                   style={{ background: f.bg, color: f.ink }}
                 >
                   <div className="relative z-10 max-w-[56%] space-y-2">
-                    <p className={cn(cap, "opacity-60")}>{f.n}</p>
+                    <p className={cn(cap, "opacity-80")}>{f.n}</p>
                     <p className="font-heading text-4xl uppercase leading-[0.9]">{f.title}</p>
                     <p className="text-sm leading-relaxed opacity-80">{f.text}</p>
                   </div>
@@ -381,7 +389,7 @@ function Index() {
       <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-[#8E8E93]">
         <Logo skin="widgets" markClassName="h-6 w-8" className="text-white" />
         <span>MIT license · Built by Fikrat Mutallimov · 2026</span>
-        <span className="w-full text-xs text-[#6E6E73]">
+        <span className="w-full text-xs text-[#9A9AA0]">
           Avatars from 100 Avatars (Polygonal Mind), KayKit (Kay Lousberg) and Vuena, CC0.
           Additional artwork by Mike Judge (Mini Mike&apos;s Metro Minis, CC BY 4.0).
         </span>

@@ -24,7 +24,8 @@ export const BUILTIN_CATEGORIES = [
 
 export type BuiltinCategory = (typeof BUILTIN_CATEGORIES)[number];
 
-export const isBuiltinCategory = (v: unknown): v is BuiltinCategory => BUILTIN_CATEGORIES.includes(v as BuiltinCategory);
+export const isBuiltinCategory = (v: unknown): v is BuiltinCategory =>
+  BUILTIN_CATEGORIES.includes(v as BuiltinCategory);
 
 /** Old names from before the category list changed. `produce` has no single answer, so it maps to "other". */
 const LEGACY: Record<string, string> = {
@@ -92,7 +93,14 @@ export const DEFAULT_ACCEPTS: Record<string, readonly string[]> = {
   "Vegetable drawer": ["vegetables"],
   "Fruit drawer": ["fruit"],
   "Drinks and sauces": ["drinks", "sauces and condiments"],
-  "Dry-goods shelf": ["dry goods", "canned", "spices", "oils and fats", "snacks and sweets", "bakery"],
+  "Dry-goods shelf": [
+    "dry goods",
+    "canned",
+    "spices",
+    "oils and fats",
+    "snacks and sweets",
+    "bakery",
+  ],
   Freezer: ["frozen"],
   "Frozen vegetables and fruit": ["frozen"],
 };
@@ -116,11 +124,26 @@ const RULES: readonly (readonly [category: string, words: RegExp])[] = [
     "drinks",
     /wasser|saft\b|s[aä]fte|cola|limo|bier\b|wein\b|sprudel|\btee\b|kaffee|miwa|getr[aä]nk|schorle|fanta|sprite|energy|water|juice|beer|wine|coffee|\btea\b|mineral/i,
   ],
-  ["canned", /\bdose\b|konserve|passierte|passata|kidney|mais\b|kichererbsen|thunfisch|tomatenmark|canned/i],
-  ["sauces and condiments", /ketchup|senf\b|mayo|sauce|so[sß]e|pesto|essig|dressing|sambal|mustard|vinegar|sojasauce/i],
-  ["spices", /gew[uü]rz|\bsalz\b|pfeffer|paprikapulver|zimt|curry|oregano|muskat|vanille|spice|cinnamon|\bsalt\b/i],
-  ["oils and fats", /\böl\b|ö[l]\b|oel\b|olivenol|rapsol|sonnenblumenol|margarine|schmalz|kokosfett|\boil\b/i],
-  ["poultry", /h[aä]hnchen|haehnchen|huhn|pute\b|puten|truthahn|ente\b|gans\b|brustfilet|chicken|turkey|geflügel|gefluegel/i],
+  [
+    "canned",
+    /\bdose\b|konserve|passierte|passata|kidney|mais\b|kichererbsen|thunfisch|tomatenmark|canned/i,
+  ],
+  [
+    "sauces and condiments",
+    /ketchup|senf\b|mayo|sauce|so[sß]e|pesto|essig|dressing|sambal|mustard|vinegar|sojasauce/i,
+  ],
+  [
+    "spices",
+    /gew[uü]rz|\bsalz\b|pfeffer|paprikapulver|zimt|curry|oregano|muskat|vanille|spice|cinnamon|\bsalt\b/i,
+  ],
+  [
+    "oils and fats",
+    /\böl\b|ö[l]\b|oel\b|olivenol|rapsol|sonnenblumenol|margarine|schmalz|kokosfett|\boil\b/i,
+  ],
+  [
+    "poultry",
+    /h[aä]hnchen|haehnchen|huhn|pute\b|puten|truthahn|ente\b|gans\b|brustfilet|chicken|turkey|geflügel|gefluegel/i,
+  ],
   [
     "fish",
     /lachs|forelle|fisch|garnele|shrimp|hering|kabeljau|seelachs|makrele|salmon|fish|tuna|scholle|dorade/i,
@@ -150,7 +173,8 @@ const RULES: readonly (readonly [category: string, words: RegExp])[] = [
 ];
 
 /** Words that only point at non-food when the tax letter on the receipt is A (19%). Never enough on their own. */
-const WEAK_HOUSEHOLD = /papier|tuch|t[uü]cher|rolle\b|beutel|tabs\b|folie|schwamm|b[uü]rste|tasche/i;
+const WEAK_HOUSEHOLD =
+  /papier|tuch|t[uü]cher|rolle\b|beutel|tabs\b|folie|schwamm|b[uü]rste|tasche/i;
 
 /** A suggested category for a product text, or null. `tax` is the letter printed after the price. */
 export function guessCategory(text: string, tax: string | null = null): string | null {
@@ -167,10 +191,12 @@ type Amount = { unit: Unit; quantity: number };
 export function defaultAmount(name: string, category: string): Amount {
   const n = name.toLowerCase();
   if (/wasser|water|miwa|sprudel/.test(n)) return { unit: "l", quantity: 1 };
-  if (/milch|milk/.test(n) && !/schokolade|kokos|hafer|reis/.test(n)) return { unit: "l", quantity: 1 };
+  if (/milch|milk/.test(n) && !/schokolade|kokos|hafer|reis/.test(n))
+    return { unit: "l", quantity: 1 };
   if (/butter/.test(n) && !/milch|keks/.test(n)) return { unit: "g", quantity: 250 };
   if (category === "eggs") return { unit: "pieces", quantity: 10 };
-  if (category === "meat" || category === "poultry" || category === "fish") return { unit: "g", quantity: 500 };
+  if (category === "meat" || category === "poultry" || category === "fish")
+    return { unit: "g", quantity: 500 };
   if (category === "drinks") return { unit: "l", quantity: 1 };
   if (category === "vegetables" || category === "fruit") return { unit: "pieces", quantity: 1 };
   return { unit: "pieces", quantity: 1 };

@@ -2,7 +2,15 @@ import { describe, expect, it, vi } from "vitest";
 import { parseSuggestions } from "./ai-suggest";
 import { suggestWithCache, type SuggestDeps } from "./suggest-with-cache";
 
-const reply = (...texts: string[]) => JSON.stringify({ items: texts.map((t) => ({ text: t, name: `Name of ${t}`, category: "dairy", place: "fridge" })) });
+const reply = (...texts: string[]) =>
+  JSON.stringify({
+    items: texts.map((t) => ({
+      text: t,
+      name: `Name of ${t}`,
+      category: "dairy",
+      place: "fridge",
+    })),
+  });
 
 function deps(store = new Map<string, unknown>(), answer = (t: string[]) => reply(...t)) {
   const ask = vi.fn(async (t: string[]) => answer(t));
@@ -41,11 +49,16 @@ describe("suggestWithCache", () => {
     ask.mockClear();
     const r = await suggestWithCache(["MILCH"], d);
     expect(ask).not.toHaveBeenCalled();
-    expect(r).toMatchObject({ sent: 0, suggestions: [{ text: "MILCH", name: "Name of MILCH", category: "dairy", kind: "fridge" }] });
+    expect(r).toMatchObject({
+      sent: 0,
+      suggestions: [{ text: "MILCH", name: "Name of MILCH", category: "dairy", kind: "fridge" }],
+    });
   });
 
   it("ignores a damaged cache entry and asks again", async () => {
-    const store = new Map<string, unknown>([["pantry-suggest:v1:MILCH", { text: "MILCH", name: "", category: 5 }]]);
+    const store = new Map<string, unknown>([
+      ["pantry-suggest:v1:MILCH", { text: "MILCH", name: "", category: 5 }],
+    ]);
     const { d, ask } = deps(store);
     const r = await suggestWithCache(["MILCH"], d);
     expect(ask).toHaveBeenCalledWith(["MILCH"]);

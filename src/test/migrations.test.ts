@@ -20,12 +20,24 @@ async function as(user: string | null) {
   if (user) await db.exec("SET ROLE authenticated");
 }
 
-async function addItem(user: string, id: string, name: string, quantity: number, unit = "g", location: string | null = null) {
+async function addItem(
+  user: string,
+  id: string,
+  name: string,
+  quantity: number,
+  unit = "g",
+  location: string | null = null,
+) {
   await as(user);
-  await db.query("insert into pantry_items (id, name, quantity, unit, location_id) values ($1, $2, $3, $4, $5)", [id, name, quantity, unit, location]);
+  await db.query(
+    "insert into pantry_items (id, name, quantity, unit, location_id) values ($1, $2, $3, $4, $5)",
+    [id, name, quantity, unit, location],
+  );
 }
 
-const qty = async (id: string) => (await db.query<{ quantity: string }>("select quantity from pantry_items where id = $1", [id])).rows[0]?.quantity;
+const qty = async (id: string) =>
+  (await db.query<{ quantity: string }>("select quantity from pantry_items where id = $1", [id]))
+    .rows[0]?.quantity;
 
 function cookArgs(changes: unknown[]) {
   return ["Rice and eggs", 2, 800, 30, 1, JSON.stringify(changes)] as const;
@@ -33,7 +45,10 @@ function cookArgs(changes: unknown[]) {
 
 async function cookRecipe(changes: unknown[]) {
   const [title, servings, kcal, protein, missing, json] = cookArgs(changes);
-  const res = await db.query<{ cook_recipe: string }>("select cook_recipe(null, $1, $2, $3, $4, $5, $6::jsonb)", [title, servings, kcal, protein, missing, json]);
+  const res = await db.query<{ cook_recipe: string }>(
+    "select cook_recipe(null, $1, $2, $3, $4, $5, $6::jsonb)",
+    [title, servings, kcal, protein, missing, json],
+  );
   return res.rows[0]?.cook_recipe as string;
 }
 
@@ -77,7 +92,9 @@ describe("0008_recipes.sql", () => {
 describe("row-level security", () => {
   it("keeps recipes private to their owner", async () => {
     await as(ALICE);
-    await db.exec("insert into recipes (id, title) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Alice soup')");
+    await db.exec(
+      "insert into recipes (id, title) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Alice soup')",
+    );
     await as(BOB);
     expect((await db.query("select * from recipes")).rows).toHaveLength(0);
     await as(ALICE);
@@ -87,26 +104,47 @@ describe("row-level security", () => {
   it("does not let you add an ingredient to someone else's recipe", async () => {
     await as(BOB);
     await expect(
-      db.exec("insert into recipe_ingredients (recipe_id, name, quantity, unit) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Sneaky', 1, 'g')"),
+      db.exec(
+        "insert into recipe_ingredients (recipe_id, name, quantity, unit) values ('aaaaaaaa-0000-0000-0000-000000000001', 'Sneaky', 1, 'g')",
+      ),
     ).rejects.toThrow();
   });
 
   it("does not let you write a row for another user", async () => {
     await as(BOB);
-    await expect(db.query("insert into ingredient_nutrition (user_id, name, basis, kcal, protein_g) values ($1, 'X', '100g', 1, 1)", [ALICE])).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into ingredient_nutrition (user_id, name, basis, kcal, protein_g) values ($1, 'X', '100g', 1, 1)",
+        [ALICE],
+      ),
+    ).rejects.toThrow();
   });
 
   it("allows one nutrition row per food and basis", async () => {
     await as(ALICE);
-    await db.exec("insert into ingredient_nutrition (name, basis, kcal, protein_g) values ('Rice', '100g', 360, 7)");
-    await expect(db.exec("insert into ingredient_nutrition (name, basis, kcal, protein_g) values ('rice', '100g', 1, 1)")).rejects.toThrow();
-    await db.exec("insert into ingredient_nutrition (name, basis, kcal, protein_g) values ('Rice', 'piece', 1, 1)");
+    await db.exec(
+      "insert into ingredient_nutrition (name, basis, kcal, protein_g) values ('Rice', '100g', 360, 7)",
+    );
+    await expect(
+      db.exec(
+        "insert into ingredient_nutrition (name, basis, kcal, protein_g) values ('rice', '100g', 1, 1)",
+      ),
+    ).rejects.toThrow();
+    await db.exec(
+      "insert into ingredient_nutrition (name, basis, kcal, protein_g) values ('Rice', 'piece', 1, 1)",
+    );
   });
 
   it("rejects values the app should never send", async () => {
     await as(ALICE);
-    await expect(db.exec("insert into recipes (title, servings) values ('Bad', 0)")).rejects.toThrow();
-    await expect(db.exec("insert into ingredient_nutrition (name, basis, kcal, protein_g) values ('Y', 'cup', 1, 1)")).rejects.toThrow();
+    await expect(
+      db.exec("insert into recipes (title, servings) values ('Bad', 0)"),
+    ).rejects.toThrow();
+    await expect(
+      db.exec(
+        "insert into ingredient_nutrition (name, basis, kcal, protein_g) values ('Y', 'cup', 1, 1)",
+      ),
+    ).rejects.toThrow();
   });
 });
 
@@ -120,8 +158,21 @@ describe("cook_recipe", () => {
     ]);
     expect(await qty("cccccccc-0000-0000-0000-000000000001")).toBe("600");
     expect(await qty("cccccccc-0000-0000-0000-000000000002")).toBeUndefined();
-    const log = (await db.query<{ title: string; servings: string; kcal: string; kcal_missing: number; removed: unknown[] }>("select * from cooked_log where id = $1", [logId])).rows[0];
-    expect(log).toMatchObject({ title: "Rice and eggs", servings: "2", kcal: "800", kcal_missing: 1 });
+    const log = (
+      await db.query<{
+        title: string;
+        servings: string;
+        kcal: string;
+        kcal_missing: number;
+        removed: unknown[];
+      }>("select * from cooked_log where id = $1", [logId])
+    ).rows[0];
+    expect(log).toMatchObject({
+      title: "Rice and eggs",
+      servings: "2",
+      kcal: "800",
+      kcal_missing: 1,
+    });
     expect(log?.removed).toHaveLength(2);
   });
 
@@ -143,14 +194,18 @@ describe("cook_recipe", () => {
 
   it("refuses an item that belongs to someone else", async () => {
     await as(BOB);
-    await expect(cookRecipe([{ id: "cccccccc-0000-0000-0000-000000000003", after: 0 }])).rejects.toThrow(/no longer there/);
+    await expect(
+      cookRecipe([{ id: "cccccccc-0000-0000-0000-000000000003", after: 0 }]),
+    ).rejects.toThrow(/no longer there/);
     await as(ALICE);
     expect(await qty("cccccccc-0000-0000-0000-000000000003")).toBe("500");
   });
 
   it("refuses a negative amount and a missing sign-in", async () => {
     await as(ALICE);
-    await expect(cookRecipe([{ id: "cccccccc-0000-0000-0000-000000000003", after: -1 }])).rejects.toThrow(/Invalid amount/);
+    await expect(
+      cookRecipe([{ id: "cccccccc-0000-0000-0000-000000000003", after: -1 }]),
+    ).rejects.toThrow(/Invalid amount/);
     await db.exec("RESET ROLE");
     await db.query("select set_config('request.jwt.claim.sub', '', false)");
     await db.exec("SET ROLE authenticated");
@@ -169,27 +224,55 @@ describe("undo_cook", () => {
     await db.query("select undo_cook($1)", [logId]);
     expect(await qty("dddddddd-0000-0000-0000-000000000001")).toBe("500");
     expect(await qty("dddddddd-0000-0000-0000-000000000002")).toBe("3");
-    const row = (await db.query<{ name: string; unit: string }>("select name, unit from pantry_items where id = 'dddddddd-0000-0000-0000-000000000002'")).rows[0];
+    const row = (
+      await db.query<{ name: string; unit: string }>(
+        "select name, unit from pantry_items where id = 'dddddddd-0000-0000-0000-000000000002'",
+      )
+    ).rows[0];
     expect(row).toEqual({ name: "Tomatoes", unit: "pieces" });
-    expect((await db.query<{ undone_at: string | null }>("select undone_at from cooked_log where id = $1", [logId])).rows[0]?.undone_at).not.toBeNull();
+    expect(
+      (
+        await db.query<{ undone_at: string | null }>(
+          "select undone_at from cooked_log where id = $1",
+          [logId],
+        )
+      ).rows[0]?.undone_at,
+    ).not.toBeNull();
   });
 
   it("adds to what is there now instead of overwriting it", async () => {
     await addItem(ALICE, "dddddddd-0000-0000-0000-000000000003", "Oats", 500);
     const logId = await cookRecipe([{ id: "dddddddd-0000-0000-0000-000000000003", after: 300 }]);
-    await db.exec("update pantry_items set quantity = quantity + 1000 where id = 'dddddddd-0000-0000-0000-000000000003'"); // restocked
+    await db.exec(
+      "update pantry_items set quantity = quantity + 1000 where id = 'dddddddd-0000-0000-0000-000000000003'",
+    ); // restocked
     await db.query("select undo_cook($1)", [logId]);
     expect(await qty("dddddddd-0000-0000-0000-000000000003")).toBe("1500");
   });
 
   it("brings an item back to no place if its place was deleted meanwhile", async () => {
     await as(ALICE);
-    await db.exec("insert into pantry_locations (id, name) values ('eeeeeeee-0000-0000-0000-000000000001', 'Shelf')");
-    await addItem(ALICE, "dddddddd-0000-0000-0000-000000000004", "Honey", 300, "g", "eeeeeeee-0000-0000-0000-000000000001");
+    await db.exec(
+      "insert into pantry_locations (id, name) values ('eeeeeeee-0000-0000-0000-000000000001', 'Shelf')",
+    );
+    await addItem(
+      ALICE,
+      "dddddddd-0000-0000-0000-000000000004",
+      "Honey",
+      300,
+      "g",
+      "eeeeeeee-0000-0000-0000-000000000001",
+    );
     const logId = await cookRecipe([{ id: "dddddddd-0000-0000-0000-000000000004", after: 0 }]);
     await db.exec("delete from pantry_locations where id = 'eeeeeeee-0000-0000-0000-000000000001'");
     await db.query("select undo_cook($1)", [logId]);
-    expect((await db.query<{ location_id: string | null; quantity: string }>("select location_id, quantity from pantry_items where id = 'dddddddd-0000-0000-0000-000000000004'")).rows[0]).toEqual({
+    expect(
+      (
+        await db.query<{ location_id: string | null; quantity: string }>(
+          "select location_id, quantity from pantry_items where id = 'dddddddd-0000-0000-0000-000000000004'",
+        )
+      ).rows[0],
+    ).toEqual({
       location_id: null,
       quantity: "300",
     });
@@ -207,7 +290,10 @@ describe("undo_cook", () => {
     await addItem(ALICE, "dddddddd-0000-0000-0000-000000000006", "Pepper", 100);
     const logId = await cookRecipe([{ id: "dddddddd-0000-0000-0000-000000000006", after: 90 }]);
     await db.exec("RESET ROLE");
-    await db.query("update cooked_log set cooked_at = now() - interval '11 minutes' where id = $1", [logId]);
+    await db.query(
+      "update cooked_log set cooked_at = now() - interval '11 minutes' where id = $1",
+      [logId],
+    );
     await as(ALICE);
     await expect(db.query("select undo_cook($1)", [logId])).rejects.toThrow(/Too late/);
     expect(await qty("dddddddd-0000-0000-0000-000000000006")).toBe("90");
@@ -232,24 +318,40 @@ describe("0009_kitchen_scene.sql", () => {
     await db.query("insert into kitchen_layouts (layout) values ($1::jsonb)", ['{"version":2}']);
     await as(BOB);
     expect((await db.query("select * from kitchen_layouts")).rows).toHaveLength(0);
-    await expect(db.query("insert into kitchen_layouts (user_id, layout) values ($1, '{}'::jsonb)", [ALICE])).rejects.toThrow();
+    await expect(
+      db.query("insert into kitchen_layouts (user_id, layout) values ($1, '{}'::jsonb)", [ALICE]),
+    ).rejects.toThrow();
     await as(ALICE);
-    await expect(db.query("insert into kitchen_layouts (layout) values ('{}'::jsonb)")).rejects.toThrow(); // one per user
+    await expect(
+      db.query("insert into kitchen_layouts (layout) values ('{}'::jsonb)"),
+    ).rejects.toThrow(); // one per user
   });
 
   it("stores an icon and a shelf on items, and rejects nonsense", async () => {
     await as(ALICE);
-    await db.query("insert into pantry_items (id, name, icon, shelf) values ('ffffffff-0000-0000-0000-000000000001', 'Milk', 'milk', 2)");
-    await expect(db.query("insert into pantry_items (name, shelf) values ('Bad', 99)")).rejects.toThrow();
-    await expect(db.query("insert into pantry_items (name, icon) values ('Bad', '')")).rejects.toThrow();
+    await db.query(
+      "insert into pantry_items (id, name, icon, shelf) values ('ffffffff-0000-0000-0000-000000000001', 'Milk', 'milk', 2)",
+    );
+    await expect(
+      db.query("insert into pantry_items (name, shelf) values ('Bad', 99)"),
+    ).rejects.toThrow();
+    await expect(
+      db.query("insert into pantry_items (name, icon) values ('Bad', '')"),
+    ).rejects.toThrow();
   });
 
   it("brings an undone item back with its icon and shelf", async () => {
     await as(ALICE);
-    await db.query("insert into pantry_items (id, name, quantity, unit, icon, shelf) values ('ffffffff-0000-0000-0000-000000000002', 'Jam', 1, 'pieces', 'jar', 1)");
+    await db.query(
+      "insert into pantry_items (id, name, quantity, unit, icon, shelf) values ('ffffffff-0000-0000-0000-000000000002', 'Jam', 1, 'pieces', 'jar', 1)",
+    );
     const logId = await cookRecipe([{ id: "ffffffff-0000-0000-0000-000000000002", after: 0 }]);
     await db.query("select undo_cook($1)", [logId]);
-    const row = (await db.query<{ icon: string; shelf: number }>("select icon, shelf from pantry_items where id = 'ffffffff-0000-0000-0000-000000000002'")).rows[0];
+    const row = (
+      await db.query<{ icon: string; shelf: number }>(
+        "select icon, shelf from pantry_items where id = 'ffffffff-0000-0000-0000-000000000002'",
+      )
+    ).rows[0];
     expect(row).toEqual({ icon: "jar", shelf: 1 });
   });
 });
@@ -269,7 +371,11 @@ describe("0010_categories_places.sql", () => {
         ('cccccccc-0000-0000-0000-000000000002', '${ALICE}', 'Top drawer', 'drawer');
     `);
     await db.exec(sql("0010_categories_places.sql"));
-    const rows = (await db.query<{ name: string; accepts: string[] }>("select name, accepts from pantry_locations where id::text like 'cccccccc%' order by name")).rows;
+    const rows = (
+      await db.query<{ name: string; accepts: string[] }>(
+        "select name, accepts from pantry_locations where id::text like 'cccccccc%' order by name",
+      )
+    ).rows;
     expect(rows).toEqual([
       { name: "Meat and fish", accepts: ["meat", "poultry", "fish"] },
       { name: "Top drawer", accepts: [] },
@@ -290,11 +396,19 @@ describe("0010_categories_places.sql", () => {
       ["Chocolate", "snacks", "snacks and sweets"],
     ];
     for (const [i, [name, category]] of rows.entries()) {
-      await db.query("insert into pantry_items (id, user_id, name, category) values ($1, $2, $3, $4)", [`eeeeeeee-0000-0000-0000-00000000000${i}`, ALICE, name, category]);
+      await db.query(
+        "insert into pantry_items (id, user_id, name, category) values ($1, $2, $3, $4)",
+        [`eeeeeeee-0000-0000-0000-00000000000${i}`, ALICE, name, category],
+      );
     }
     await db.exec(sql("0010_categories_places.sql"));
-    const got = (await db.query<{ name: string; category: string }>("select name, category from pantry_items where id::text like 'eeeeeeee%'")).rows;
-    for (const [name, , want] of rows) expect(got.find((g) => g.name === name)?.category).toBe(want);
+    const got = (
+      await db.query<{ name: string; category: string }>(
+        "select name, category from pantry_items where id::text like 'eeeeeeee%'",
+      )
+    ).rows;
+    for (const [name, , want] of rows)
+      expect(got.find((g) => g.name === name)?.category).toBe(want);
   });
 
   it("converts dictionary entries the same way", async () => {
@@ -302,7 +416,11 @@ describe("0010_categories_places.sql", () => {
     await db.exec(`insert into product_aliases (user_id, raw_text, product_name, category) values
       ('${ALICE}', 'GURKE', 'Cucumber', 'produce'), ('${ALICE}', 'PUTENBRUST', 'Turkey breast', 'meat')`);
     await db.exec(sql("0010_categories_places.sql"));
-    const got = (await db.query<{ product_name: string; category: string }>("select product_name, category from product_aliases where raw_text in ('GURKE','PUTENBRUST')")).rows;
+    const got = (
+      await db.query<{ product_name: string; category: string }>(
+        "select product_name, category from product_aliases where raw_text in ('GURKE','PUTENBRUST')",
+      )
+    ).rows;
     expect(got.find((g) => g.product_name === "Cucumber")?.category).toBe("vegetables");
     expect(got.find((g) => g.product_name === "Turkey breast")?.category).toBe("poultry");
   });
@@ -312,10 +430,18 @@ describe("0010_categories_places.sql", () => {
     await db.query("insert into pantry_categories (key, label) values ('baby food', 'Baby food')");
     await as(BOB);
     expect((await db.query("select * from pantry_categories")).rows).toHaveLength(0);
-    await expect(db.query("insert into pantry_categories (user_id, key, label) values ($1, 'x', 'X')", [ALICE])).rejects.toThrow();
+    await expect(
+      db.query("insert into pantry_categories (user_id, key, label) values ($1, 'x', 'X')", [
+        ALICE,
+      ]),
+    ).rejects.toThrow();
     await as(ALICE);
-    await expect(db.query("insert into pantry_categories (key, label) values ('Bad Key!', 'x')")).rejects.toThrow();
-    await expect(db.query("insert into pantry_categories (key, label) values ('baby food', 'Again')")).rejects.toThrow();
+    await expect(
+      db.query("insert into pantry_categories (key, label) values ('Bad Key!', 'x')"),
+    ).rejects.toThrow();
+    await expect(
+      db.query("insert into pantry_categories (key, label) values ('baby food', 'Again')"),
+    ).rejects.toThrow();
   });
 });
 
@@ -328,22 +454,38 @@ describe("0011_ai_chat_shopping.sql", () => {
 
   it("adds the chat switch (off) and counter (0) to the settings", async () => {
     await db.exec("RESET ROLE");
-    await db.exec(`insert into pantry_settings (user_id) values ('${ALICE}') on conflict do nothing`);
-    const row = (await db.query<{ ai_chat: boolean; ai_chat_requests: number }>(`select ai_chat, ai_chat_requests from pantry_settings where user_id = '${ALICE}'`)).rows[0];
+    await db.exec(
+      `insert into pantry_settings (user_id) values ('${ALICE}') on conflict do nothing`,
+    );
+    const row = (
+      await db.query<{ ai_chat: boolean; ai_chat_requests: number }>(
+        `select ai_chat, ai_chat_requests from pantry_settings where user_id = '${ALICE}'`,
+      )
+    ).rows[0];
     expect(row).toEqual({ ai_chat: false, ai_chat_requests: 0 });
-    await expect(db.query(`update pantry_settings set ai_chat_requests = -1 where user_id = '${ALICE}'`)).rejects.toThrow();
+    await expect(
+      db.query(`update pantry_settings set ai_chat_requests = -1 where user_id = '${ALICE}'`),
+    ).rejects.toThrow();
   });
 
   it("keeps the shopping list private to its owner and checks the values", async () => {
     await as(ALICE);
-    await db.query("insert into shopping_list (name, quantity, unit) values ('Milk', 1, 'l'), ('Salt', null, null)");
+    await db.query(
+      "insert into shopping_list (name, quantity, unit) values ('Milk', 1, 'l'), ('Salt', null, null)",
+    );
     await as(BOB);
     expect((await db.query("select * from shopping_list")).rows).toHaveLength(0);
-    await expect(db.query("insert into shopping_list (user_id, name) values ($1, 'x')", [ALICE])).rejects.toThrow();
+    await expect(
+      db.query("insert into shopping_list (user_id, name) values ($1, 'x')", [ALICE]),
+    ).rejects.toThrow();
     await as(ALICE);
     expect((await db.query("select * from shopping_list")).rows).toHaveLength(2);
-    await expect(db.query("insert into shopping_list (name, quantity, unit) values ('Bad', 0, 'g')")).rejects.toThrow();
-    await expect(db.query("insert into shopping_list (name, quantity, unit) values ('Bad', 1, 'cups')")).rejects.toThrow();
+    await expect(
+      db.query("insert into shopping_list (name, quantity, unit) values ('Bad', 0, 'g')"),
+    ).rejects.toThrow();
+    await expect(
+      db.query("insert into shopping_list (name, quantity, unit) values ('Bad', 1, 'cups')"),
+    ).rejects.toThrow();
     await expect(db.query("insert into shopping_list (name) values ('')")).rejects.toThrow();
   });
 });
@@ -357,11 +499,20 @@ describe("0012_nutrition_macros.sql", () => {
 
   it("leaves one cook_recipe (the old seven-argument version is gone) and the old call still works", async () => {
     await db.exec("RESET ROLE");
-    const n = (await db.query<{ n: number }>("select count(*)::int as n from pg_proc where proname = 'cook_recipe'")).rows[0]?.n;
+    const n = (
+      await db.query<{ n: number }>(
+        "select count(*)::int as n from pg_proc where proname = 'cook_recipe'",
+      )
+    ).rows[0]?.n;
     expect(n).toBe(1);
     await as(ALICE);
     const id = await cookRecipe([]);
-    const log = (await db.query<{ carbs_g: string | null; fat_g: string | null; portions: string | null }>("select carbs_g, fat_g, portions from cooked_log where id = $1", [id])).rows[0];
+    const log = (
+      await db.query<{ carbs_g: string | null; fat_g: string | null; portions: string | null }>(
+        "select carbs_g, fat_g, portions from cooked_log where id = $1",
+        [id],
+      )
+    ).rows[0];
     expect(log).toEqual({ carbs_g: null, fat_g: null, portions: null });
   });
 
@@ -370,16 +521,37 @@ describe("0012_nutrition_macros.sql", () => {
     const res = await db.query<{ cook_recipe: string }>(
       "select cook_recipe(null, 'Pasta', 4, 600, 22, 0, '[]'::jsonb, p_carbs_g => 90, p_fat_g => 14, p_portions => 1)",
     );
-    const log = (await db.query("select kcal, protein_g, carbs_g, fat_g, portions from cooked_log where id = $1", [res.rows[0]?.cook_recipe])).rows[0];
-    expect(log).toEqual({ kcal: "600", protein_g: "22", carbs_g: "90", fat_g: "14", portions: "1" });
+    const log = (
+      await db.query(
+        "select kcal, protein_g, carbs_g, fat_g, portions from cooked_log where id = $1",
+        [res.rows[0]?.cook_recipe],
+      )
+    ).rows[0];
+    expect(log).toEqual({
+      kcal: "600",
+      protein_g: "22",
+      carbs_g: "90",
+      fat_g: "14",
+      portions: "1",
+    });
   });
 
   it("checks the new values and keeps nutrition rows private", async () => {
     await as(ALICE);
-    await db.query("insert into ingredient_nutrition (name, basis, kcal, protein_g, carbs_g, fat_g) values ('Oats', '100g', 372, 13, 60, 7)");
-    await expect(db.query("insert into ingredient_nutrition (name, basis, kcal, protein_g, carbs_g) values ('Bad', '100g', 1, 1, -1)")).rejects.toThrow();
-    await expect(db.query("select cook_recipe(null, 'x', 1, 1, 1, 0, '[]'::jsonb, p_portions => 0)")).rejects.toThrow();
+    await db.query(
+      "insert into ingredient_nutrition (name, basis, kcal, protein_g, carbs_g, fat_g) values ('Oats', '100g', 372, 13, 60, 7)",
+    );
+    await expect(
+      db.query(
+        "insert into ingredient_nutrition (name, basis, kcal, protein_g, carbs_g) values ('Bad', '100g', 1, 1, -1)",
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.query("select cook_recipe(null, 'x', 1, 1, 1, 0, '[]'::jsonb, p_portions => 0)"),
+    ).rejects.toThrow();
     await as(BOB);
-    expect((await db.query("select * from ingredient_nutrition where name = 'Oats'")).rows).toHaveLength(0);
+    expect(
+      (await db.query("select * from ingredient_nutrition where name = 'Oats'")).rows,
+    ).toHaveLength(0);
   });
 });

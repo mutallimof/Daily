@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { item } from "@/features/pantry/fixtures";
-import { MAX_IDEAS, MAX_PANTRY_LINES, SYSTEM_PROMPT, aiDraft, pantrySummary, parseAiRecipes, userPrompt } from "./ai-recipes";
+import {
+  MAX_IDEAS,
+  MAX_PANTRY_LINES,
+  SYSTEM_PROMPT,
+  aiDraft,
+  pantrySummary,
+  parseAiRecipes,
+  userPrompt,
+} from "./ai-recipes";
 
 const valid = {
   title: "Rice and eggs",
@@ -16,7 +24,14 @@ const valid = {
 describe("pantrySummary", () => {
   it("sends names, quantities and units only", () => {
     const out = pantrySummary([
-      item({ name: "Rice", quantity: 1, unit: "kg", location_id: "secret-place", expires_on: "2026-01-01", note: "private note" }),
+      item({
+        name: "Rice",
+        quantity: 1,
+        unit: "kg",
+        location_id: "secret-place",
+        expires_on: "2026-01-01",
+        note: "private note",
+      }),
     ]);
     expect(out).toEqual([{ name: "Rice", quantity: 1, unit: "kg" }]);
     expect(userPrompt(out)).not.toMatch(/secret|private|2026/);
@@ -36,7 +51,9 @@ describe("pantrySummary", () => {
   });
 
   it("limits the list", () => {
-    const many = Array.from({ length: 200 }, (_, i) => item({ name: `Food ${i}`, quantity: 1, unit: "pieces" }));
+    const many = Array.from({ length: 200 }, (_, i) =>
+      item({ name: `Food ${i}`, quantity: 1, unit: "pieces" }),
+    );
     expect(pantrySummary(many)).toHaveLength(MAX_PANTRY_LINES);
   });
 });
@@ -74,7 +91,9 @@ describe("parseAiRecipes", () => {
   });
 
   it("keeps at most three", () => {
-    expect(parseAiRecipes({ recipes: [valid, valid, valid, valid, valid] })).toHaveLength(MAX_IDEAS);
+    expect(parseAiRecipes({ recipes: [valid, valid, valid, valid, valid] })).toHaveLength(
+      MAX_IDEAS,
+    );
   });
 
   it("ignores numbers the model adds on its own", () => {
@@ -94,9 +113,19 @@ describe("aiDraft", () => {
     const draft = aiDraft(recipe as NonNullable<typeof recipe>, items);
     expect(draft.source).toBe("ai");
     expect(draft.steps).toBe("Cook the rice.\nFry the eggs.");
-    expect(draft.ingredients[1]).toEqual({ name: "Eggs", quantity: 2, unit: "pieces", pantry_item_id: "eggs" });
+    expect(draft.ingredients[1]).toEqual({
+      name: "Eggs",
+      quantity: 2,
+      unit: "pieces",
+      pantry_item_id: "eggs",
+    });
     // "rice" is not the same name as "Basmati Rice": no guess.
-    expect(draft.ingredients[0]).toEqual({ name: "rice", quantity: 200, unit: "g", pantry_item_id: null });
+    expect(draft.ingredients[0]).toEqual({
+      name: "rice",
+      quantity: 200,
+      unit: "g",
+      pantry_item_id: null,
+    });
     expect(draft.ingredients[2]?.pantry_item_id).toBeNull();
   });
 });

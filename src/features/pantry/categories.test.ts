@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN_CATEGORIES, DEFAULT_ACCEPTS, defaultAmount, guessCategory, kindForCategory, legacyCategory } from "./categories";
-import { categoryOptions, keyFromLabel, newCategoryProblem, renameProblem } from "./category-labels";
+import {
+  BUILTIN_CATEGORIES,
+  DEFAULT_ACCEPTS,
+  defaultAmount,
+  guessCategory,
+  kindForCategory,
+  legacyCategory,
+} from "./categories";
+import {
+  categoryOptions,
+  keyFromLabel,
+  newCategoryProblem,
+  renameProblem,
+} from "./category-labels";
 import { DEFAULT_LOCATIONS, pickPlace } from "./locations";
 import { loc } from "./fixtures";
 
@@ -87,9 +99,26 @@ describe("defaultAmount", () => {
 
 describe("places follow categories", () => {
   const fridge = loc({ id: "f", name: "Fridge", kind: "fridge" });
-  const veg = loc({ id: "v", name: "Vegetable drawer", kind: "drawer", parent_id: "f", accepts: ["vegetables"] });
-  const meat = loc({ id: "m", name: "Meat and fish", kind: "shelf", parent_id: "f", accepts: ["meat", "poultry", "fish"] });
-  const shelf = loc({ id: "s", name: "Dry-goods shelf", kind: "shelf", accepts: ["dry goods", "canned"] });
+  const veg = loc({
+    id: "v",
+    name: "Vegetable drawer",
+    kind: "drawer",
+    parent_id: "f",
+    accepts: ["vegetables"],
+  });
+  const meat = loc({
+    id: "m",
+    name: "Meat and fish",
+    kind: "shelf",
+    parent_id: "f",
+    accepts: ["meat", "poultry", "fish"],
+  });
+  const shelf = loc({
+    id: "s",
+    name: "Dry-goods shelf",
+    kind: "shelf",
+    accepts: ["dry goods", "canned"],
+  });
   const all = [shelf, veg, meat, fridge];
 
   it("picks the first place that accepts the category", () => {
@@ -116,7 +145,14 @@ describe("places follow categories", () => {
     expect(byName["Vegetable drawer"]).toEqual(["vegetables"]);
     expect(byName["Fruit drawer"]).toEqual(["fruit"]);
     expect(byName["Drinks and sauces"]).toEqual(["drinks", "sauces and condiments"]);
-    expect(byName["Dry-goods shelf"]).toEqual(["dry goods", "canned", "spices", "oils and fats", "snacks and sweets", "bakery"]);
+    expect(byName["Dry-goods shelf"]).toEqual([
+      "dry goods",
+      "canned",
+      "spices",
+      "oils and fats",
+      "snacks and sweets",
+      "bakery",
+    ]);
     expect(Object.keys(DEFAULT_ACCEPTS)).toContain("Freezer");
   });
 

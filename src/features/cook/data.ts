@@ -29,19 +29,27 @@ export const recipesQuery = queryOptions({
   queryKey: ["cook", "recipes"],
   queryFn: async (): Promise<RecipeBook> => ({
     recipes: check(await supabase.from("recipes").select("*").order("title")) ?? [],
-    ingredients: check(await supabase.from("recipe_ingredients").select("*").order("position")) ?? [],
+    ingredients:
+      check(await supabase.from("recipe_ingredients").select("*").order("position")) ?? [],
   }),
 });
 
 /** Fills the nutrition table from the open dataset the first time, never again (so rows you delete stay deleted). */
 async function ensureNutritionSeed(): Promise<void> {
   const user_id = await uid();
-  const settings = check(await supabase.from("pantry_settings").select("nutrition_seeded").eq("user_id", user_id).maybeSingle());
+  const settings = check(
+    await supabase
+      .from("pantry_settings")
+      .select("nutrition_seeded")
+      .eq("user_id", user_id)
+      .maybeSingle(),
+  );
   if (settings?.nutrition_seeded) return;
   const existing = check(await supabase.from("ingredient_nutrition").select("id").limit(1)) ?? [];
   if (!existing.length) {
     const rows = NUTRITION_SEED.map((r) => ({ ...r, user_id }));
-    for (let i = 0; i < rows.length; i += 100) check(await supabase.from("ingredient_nutrition").insert(rows.slice(i, i + 100)));
+    for (let i = 0; i < rows.length; i += 100)
+      check(await supabase.from("ingredient_nutrition").insert(rows.slice(i, i + 100)));
   }
   check(await supabase.from("pantry_settings").upsert({ user_id, nutrition_seeded: true }));
 }
@@ -59,7 +67,15 @@ export const cookedQuery = queryOptions({
   queryKey: ["cook", "cooked"],
   queryFn: async (): Promise<CookedLog[]> => {
     const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
-    return check(await supabase.from("cooked_log").select("*").gte("cooked_at", since).order("cooked_at", { ascending: false })) ?? [];
+    return (
+      check(
+        await supabase
+          .from("cooked_log")
+          .select("*")
+          .gte("cooked_at", since)
+          .order("cooked_at", { ascending: false }),
+      ) ?? []
+    );
   },
 });
 
@@ -67,24 +83,48 @@ export const cookedQuery = queryOptions({
 export function useInvalidateCook() {
   const qc = useQueryClient();
   return async () => {
-    await Promise.all([qc.invalidateQueries({ queryKey: ["cook"] }), qc.invalidateQueries({ queryKey: ["pantry"] })]);
+    await Promise.all([
+      qc.invalidateQueries({ queryKey: ["cook"] }),
+      qc.invalidateQueries({ queryKey: ["pantry"] }),
+    ]);
   };
 }
 
-export type NutritionInput = { name: string; basis: string; kcal: number; protein_g: number; carbs_g?: number | null; fat_g?: number | null };
+export type NutritionInput = {
+  name: string;
+  basis: string;
+  kcal: number;
+  protein_g: number;
+  carbs_g?: number | null;
+  fat_g?: number | null;
+};
 
 export const cook = {
   /** Creates (no id) or updates a recipe with its ingredients. Returns the recipe id. */
   async saveRecipe(draft: RecipeDraft, id?: string): Promise<string> {
     const user_id = await uid();
-    const fields = { title: draft.title.trim(), servings: draft.servings, steps: draft.steps.trim(), source: draft.source };
+    const fields = {
+      title: draft.title.trim(),
+      servings: draft.servings,
+      steps: draft.steps.trim(),
+      source: draft.source,
+    };
     let recipeId = id;
     let oldIds: string[] = [];
     if (recipeId) {
       check(await supabase.from("recipes").update(fields).eq("id", recipeId));
-      oldIds = (check(await supabase.from("recipe_ingredients").select("id").eq("recipe_id", recipeId)) ?? []).map((r) => r.id);
+      oldIds = (
+        check(await supabase.from("recipe_ingredients").select("id").eq("recipe_id", recipeId)) ??
+        []
+      ).map((r) => r.id);
     } else {
-      const row = check(await supabase.from("recipes").insert({ ...fields, user_id }).select("id").single());
+      const row = check(
+        await supabase
+          .from("recipes")
+          .insert({ ...fields, user_id })
+          .select("id")
+          .single(),
+      );
       if (!row) throw new Error("No data returned");
       recipeId = row.id;
     }
@@ -109,8 +149,21 @@ export const cook = {
 
   /** Adds a nutrition row, or changes the one with the same name and basis. */
   async saveNutrition(input: NutritionInput, id?: string): Promise<void> {
-    const fields = { name: input.name.trim(), basis: input.basis, kcal: input.kcal, protein_g: input.protein_g, carbs_g: input.carbs_g ?? null, fat_g: input.fat_g ?? null };
-    if (id) check(await supabase.from("ingredient_nutrition").update({ ...fields, source: "own" }).eq("id", id));
+    const fields = {
+      name: input.name.trim(),
+      basis: input.basis,
+      kcal: input.kcal,
+      protein_g: input.protein_g,
+      carbs_g: input.carbs_g ?? null,
+      fat_g: input.fat_g ?? null,
+    };
+    if (id)
+      check(
+        await supabase
+          .from("ingredient_nutrition")
+          .update({ ...fields, source: "own" })
+          .eq("id", id),
+      );
     else check(await supabase.from("ingredient_nutrition").insert({ ...fields, source: "own" }));
   },
 
@@ -142,7 +195,8 @@ export const cook = {
         p_servings: args.servings,
         p_kcal: Math.round(args.nutrition.kcal),
         p_protein_g: Math.round(args.nutrition.protein_g * 10) / 10,
-        p_carbs_g: args.nutrition.carbs_g === null ? null : Math.round(args.nutrition.carbs_g * 10) / 10,
+        p_carbs_g:
+          args.nutrition.carbs_g === null ? null : Math.round(args.nutrition.carbs_g * 10) / 10,
         p_fat_g: args.nutrition.fat_g === null ? null : Math.round(args.nutrition.fat_g * 10) / 10,
         p_portions: args.portions,
         p_kcal_missing: args.missing,
@@ -159,7 +213,13 @@ export const cook = {
 
   /** Takes a meal out of the nutrition log without touching the pantry (for meals too old to undo). */
   async removeFromLog(logId: string): Promise<void> {
-    check(await supabase.from("cooked_log").update({ undone_at: new Date().toISOString() }).eq("id", logId).is("undone_at", null));
+    check(
+      await supabase
+        .from("cooked_log")
+        .update({ undone_at: new Date().toISOString() })
+        .eq("id", logId)
+        .is("undone_at", null),
+    );
   },
 };
 
@@ -167,13 +227,23 @@ export type ShoppingItem = Tables<"shopping_list">;
 
 export const shoppingQuery = queryOptions({
   queryKey: ["cook", "shopping"],
-  queryFn: async (): Promise<ShoppingItem[]> => check(await supabase.from("shopping_list").select("*").order("created_at")) ?? [],
+  queryFn: async (): Promise<ShoppingItem[]> =>
+    check(await supabase.from("shopping_list").select("*").order("created_at")) ?? [],
 });
 
 export const shopping = {
-  async add(items: readonly { name: string; quantity?: number | null; unit?: string | null }[]): Promise<void> {
+  async add(
+    items: readonly { name: string; quantity?: number | null; unit?: string | null }[],
+  ): Promise<void> {
     const user_id = await uid();
-    const rows = items.filter((i) => i.name.trim()).map((i) => ({ user_id, name: i.name.trim(), quantity: i.quantity ?? null, unit: i.unit ?? null }));
+    const rows = items
+      .filter((i) => i.name.trim())
+      .map((i) => ({
+        user_id,
+        name: i.name.trim(),
+        quantity: i.quantity ?? null,
+        unit: i.unit ?? null,
+      }));
     if (rows.length) check(await supabase.from("shopping_list").insert(rows));
   },
   async setDone(id: string, done: boolean): Promise<void> {
@@ -198,14 +268,27 @@ export const mealPlanQuery = queryOptions({
   },
 });
 
-export type MealInput = { day: string; slot: Slot; recipe_id: string | null; title: string; people: number; kcal: number | null; protein_g: number | null };
+export type MealInput = {
+  day: string;
+  slot: Slot;
+  recipe_id: string | null;
+  title: string;
+  people: number;
+  kcal: number | null;
+  protein_g: number | null;
+};
 
 export const mealPlan = {
   /** Adds meals, or replaces the meal in the same day and slot. */
   async save(meals: readonly MealInput[]): Promise<void> {
     if (!meals.length) return;
     const user_id = await uid();
-    check(await supabase.from("meal_plan").upsert(meals.map((m) => ({ ...m, user_id })), { onConflict: "user_id,day,slot" }));
+    check(
+      await supabase.from("meal_plan").upsert(
+        meals.map((m) => ({ ...m, user_id })),
+        { onConflict: "user_id,day,slot" },
+      ),
+    );
   },
   async remove(id: string): Promise<void> {
     check(await supabase.from("meal_plan").delete().eq("id", id));

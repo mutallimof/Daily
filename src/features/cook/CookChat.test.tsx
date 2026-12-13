@@ -14,14 +14,19 @@ import { cook, shopping } from "./data";
 import type { NutritionRow } from "./nutrition";
 import { RecipesEmpty } from "./RecipesEmpty";
 
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn, createServerFn: () => ({}) }));
+vi.mock("@tanstack/react-start", () => ({
+  useServerFn: (fn: unknown) => fn,
+  createServerFn: () => ({}),
+}));
 vi.mock("./chat.functions", () => ({ cookChat: vi.fn() }));
-vi.mock("./photo.functions", () => ({ findRecipePhoto: vi.fn(async () => ({ status: "off" })) }));
 vi.mock("./data", () => ({
   cook: { saveRecipe: vi.fn(), setAiChat: vi.fn(), undoCook: vi.fn(), saveNutrition: vi.fn() },
   shopping: { add: vi.fn() },
   shoppingQuery: { queryKey: ["cook", "shopping"], queryFn: async () => [] },
-  recipesQuery: { queryKey: ["cook", "recipes"], queryFn: async () => ({ recipes: [], ingredients: [] }) },
+  recipesQuery: {
+    queryKey: ["cook", "recipes"],
+    queryFn: async () => ({ recipes: [], ingredients: [] }),
+  },
   useInvalidateCook: () => async () => {},
 }));
 let settingsData: PantrySettings;
@@ -32,18 +37,39 @@ vi.mock("@/features/pantry/data", () => ({
 }));
 
 const ask = vi.mocked(cookChat) as unknown as ReturnType<typeof vi.fn>;
-const settings = (over: Partial<PantrySettings> = {}): PantrySettings => ({ aiCheck: false, aiLinesSent: 0, aiRecipes: false, aiRecipeRequests: 0, aiChat: false, aiChatRequests: 0, ...over });
+const settings = (over: Partial<PantrySettings> = {}): PantrySettings => ({
+  aiCheck: false,
+  aiLinesSent: 0,
+  aiRecipes: false,
+  aiRecipeRequests: 0,
+  aiChat: false,
+  aiChatRequests: 0,
+  ...over,
+});
 const rows: NutritionRow[] = [
   { name: "Chicken breast", basis: "100g", kcal: 110, protein_g: 23 },
   { name: "Potatoes", basis: "100g", kcal: 77, protein_g: 2 },
 ];
 const chicken = item({ id: "c", name: "Chicken breast", quantity: 500, unit: "g" });
 
-const wrap = (ui: ReactNode) => <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{ui}</QueryClientProvider>;
+const wrap = (ui: ReactNode) => (
+  <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    {ui}
+  </QueryClientProvider>
+);
 
 function chat(over: Partial<PantrySettings> = {}) {
   const onOpenSettings = vi.fn();
-  render(wrap(<CookChat settings={settings(over)} items={[chicken]} nutrition={rows} onOpenSettings={onOpenSettings} />));
+  render(
+    wrap(
+      <CookChat
+        settings={settings(over)}
+        items={[chicken]}
+        nutrition={rows}
+        onOpenSettings={onOpenSettings}
+      />,
+    ),
+  );
   return { onOpenSettings };
 }
 
@@ -57,7 +83,15 @@ const ndjson = (...events: ChatEvent[]) =>
       },
     }),
   );
-const done = (over: Partial<Extract<ChatEvent, { type: "done" }>> = {}): ChatEvent => ({ type: "done", requests: 1, reply: "", cards: [], cook: null, saved: [], ...over });
+const done = (over: Partial<Extract<ChatEvent, { type: "done" }>> = {}): ChatEvent => ({
+  type: "done",
+  requests: 1,
+  reply: "",
+  cards: [],
+  cook: null,
+  saved: [],
+  ...over,
+});
 
 const idea: AiRecipe = {
   title: "Chicken and potatoes",
@@ -101,7 +135,9 @@ describe("AI cooking chat is opt-in", () => {
     const sw = await screen.findByRole("switch", { name: "AI cooking chat" });
     await waitFor(() => expect(sw).not.toBeDisabled());
     expect(sw).toHaveAttribute("aria-checked", "false");
-    expect(screen.getByText(/your stock \(item names, amounts, units\) and your recipe titles/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/your stock \(item names, amounts, units\) and your recipe titles/),
+    ).toBeInTheDocument();
     expect(screen.getByText(/Never receipts, photos or dates/)).toBeInTheDocument();
     fireEvent.click(sw);
     await waitFor(() => expect(cook.setAiChat).toHaveBeenCalledWith(true));
@@ -117,21 +153,46 @@ describe("AI cooking chat is opt-in", () => {
 describe("the chat", () => {
   it("is still there after leaving the tab and coming back", async () => {
     ask.mockResolvedValue(ndjson(done({ reply: "Try an omelette." })));
-    const first = render(wrap(<CookChat settings={settings({ aiChat: true })} items={[chicken]} nutrition={rows} onOpenSettings={vi.fn()} />));
+    const first = render(
+      wrap(
+        <CookChat
+          settings={settings({ aiChat: true })}
+          items={[chicken]}
+          nutrition={rows}
+          onOpenSettings={vi.fn()}
+        />,
+      ),
+    );
     await send("something quick");
     expect(await screen.findByText("Try an omelette.")).toBeInTheDocument();
     first.unmount(); // another tab is shown
-    render(wrap(<CookChat settings={settings({ aiChat: true })} items={[chicken]} nutrition={rows} onOpenSettings={vi.fn()} />));
+    render(
+      wrap(
+        <CookChat
+          settings={settings({ aiChat: true })}
+          items={[chicken]}
+          nutrition={rows}
+          onOpenSettings={vi.fn()}
+        />,
+      ),
+    );
     expect(screen.getByText("something quick")).toBeInTheDocument();
     expect(screen.getByText("Try an omelette.")).toBeInTheDocument();
   });
 
   it("sends the conversation and shows recipe cards with nutrition from the table only", async () => {
-    ask.mockResolvedValue(ndjson({ type: "text", delta: "Here are " }, done({ reply: "Here are some ideas.", cards: [idea] })));
+    ask.mockResolvedValue(
+      ndjson(
+        { type: "text", delta: "Here are " },
+        done({ reply: "Here are some ideas.", cards: [idea] }),
+      ),
+    );
     chat({ aiChat: true });
     await send("something with chicken");
     expect(await screen.findByText("Chicken and potatoes")).toBeInTheDocument();
-    expect(ask).toHaveBeenCalledWith({ data: { turns: [{ role: "user", content: "something with chicken" }] } });
+    expect(ask).toHaveBeenCalledWith({
+      data: { turns: [{ role: "user", content: "something with chicken" }] },
+    });
     // 400 g chicken (440 kcal, 92 g) + 600 g potatoes (462 kcal, 12 g), two servings; saffron has no row
     expect(screen.getByText("451 kcal")).toBeInTheDocument();
     expect(screen.getByText("52 g protein")).toBeInTheDocument();
@@ -140,26 +201,48 @@ describe("the chat", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open Chicken and potatoes" })); // the whole recipe opens
     expect(screen.getByText(/approx\., 1 ingredient missing/)).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /Saffron/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add selected to shopping list" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Add selected to shopping list" }),
+    ).toBeInTheDocument();
     expect(shopping.add).not.toHaveBeenCalled(); // nothing is added until the button is pressed
   });
 
   it("shows the answer under StrictMode, which runs state updaters twice", async () => {
     ask.mockResolvedValueOnce(ndjson(done({ reply: "Pasta." })));
-    render(wrap(<StrictMode><CookChat settings={settings({ aiChat: true })} items={[chicken]} nutrition={rows} onOpenSettings={vi.fn()} /></StrictMode>));
+    render(
+      wrap(
+        <StrictMode>
+          <CookChat
+            settings={settings({ aiChat: true })}
+            items={[chicken]}
+            nutrition={rows}
+            onOpenSettings={vi.fn()}
+          />
+        </StrictMode>,
+      ),
+    );
     await send("hi");
     expect(await screen.findByText("Pasta.")).toBeInTheDocument();
   });
 
   it("keeps the conversation for the next question but not error messages", async () => {
-    ask.mockResolvedValueOnce(ndjson({ type: "error", error: "I'm a bit busy right now — try again in a moment." }));
+    ask.mockResolvedValueOnce(
+      ndjson({ type: "error", error: "I'm a bit busy right now — try again in a moment." }),
+    );
     chat({ aiChat: true });
     await send("first");
     expect(await screen.findByRole("alert")).toHaveTextContent("busy right now");
     ask.mockResolvedValueOnce(ndjson(done({ reply: "Pasta." })));
     await send("second");
     await screen.findByText("Pasta.");
-    expect(ask).toHaveBeenLastCalledWith({ data: { turns: [{ role: "user", content: "first" }, { role: "user", content: "second" }] } });
+    expect(ask).toHaveBeenLastCalledWith({
+      data: {
+        turns: [
+          { role: "user", content: "first" },
+          { role: "user", content: "second" },
+        ],
+      },
+    });
   });
 
   it("shows a short message when the request itself fails, and keeps working", async () => {
@@ -172,7 +255,9 @@ describe("the chat", () => {
 
   it("shows a typing state, then the words as they arrive", async () => {
     let controller!: ReadableStreamDefaultController<Uint8Array>;
-    ask.mockResolvedValue(new Response(new ReadableStream<Uint8Array>({ start: (c) => void (controller = c) })));
+    ask.mockResolvedValue(
+      new Response(new ReadableStream<Uint8Array>({ start: (c) => void (controller = c) })),
+    );
     chat({ aiChat: true });
     await send("hello");
     expect(await screen.findByRole("status", { name: "Thinking" })).toBeInTheDocument();
@@ -236,22 +321,34 @@ describe("empty recipe list", () => {
   it("imports recipes from a file and says what happened", async () => {
     vi.mocked(cook.saveRecipe).mockResolvedValue("x");
     render(wrap(<RecipesEmpty onAdd={() => {}} onOpenSettings={() => {}} aiChat />));
-    const json = JSON.stringify([{ title: "Soup", ingredients: [{ name: "Carrots", quantity: 500, unit: "g" }], steps: ["Boil."] }]);
+    const json = JSON.stringify([
+      {
+        title: "Soup",
+        ingredients: [{ name: "Carrots", quantity: 500, unit: "g" }],
+        steps: ["Boil."],
+      },
+    ]);
     const file = new File([json], "recipes.json", { type: "application/json" });
     Object.defineProperty(file, "text", { value: async () => json }); // jsdom has no Blob.text
     fireEvent.change(screen.getByLabelText("Recipes file"), { target: { files: [file] } });
     await waitFor(() => expect(cook.saveRecipe).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(cook.saveRecipe).mock.calls[0]?.[0]).toMatchObject({ title: "Soup", source: "manual" });
+    expect(vi.mocked(cook.saveRecipe).mock.calls[0]?.[0]).toMatchObject({
+      title: "Soup",
+      source: "manual",
+    });
   });
 });
 
 describe("a message waits for the AI quota and is sent again by itself", () => {
-  const quotaOut = (inMs: number) => ndjson({ type: "error", error: "No quota left.", retryAt: Date.now() + inMs });
+  const quotaOut = (inMs: number) =>
+    ndjson({ type: "error", error: "No quota left.", retryAt: Date.now() + inMs });
 
   it("queues the message when the server names a time, then sends it again once, without a second user bubble", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      ask.mockResolvedValueOnce(quotaOut(6000)).mockResolvedValueOnce(ndjson(done({ reply: "Here is pasta." })));
+      ask
+        .mockResolvedValueOnce(quotaOut(6000))
+        .mockResolvedValueOnce(ndjson(done({ reply: "Here is pasta." })));
       chat({ aiChat: true });
       await send("something quick");
       expect(await screen.findByText(/ask again by myself at/)).toBeInTheDocument();
@@ -260,7 +357,9 @@ describe("a message waits for the AI quota and is sent again by itself", () => {
       await vi.advanceTimersByTimeAsync(7000);
       expect(await screen.findByText("Here is pasta.")).toBeInTheDocument();
       expect(ask).toHaveBeenCalledTimes(2);
-      expect(ask).toHaveBeenLastCalledWith({ data: { turns: [{ role: "user", content: "something quick" }] } });
+      expect(ask).toHaveBeenLastCalledWith({
+        data: { turns: [{ role: "user", content: "something quick" }] },
+      });
       expect(screen.getAllByText("something quick")).toHaveLength(1);
       expect(screen.queryByText(/ask again by myself at/)).not.toBeInTheDocument();
       expect(localStorage.getItem("lifeplan.cookChatQueue")).toBeNull();
@@ -286,7 +385,9 @@ describe("a message waits for the AI quota and is sent again by itself", () => {
   });
 
   it("a new message from the person cancels the waiting one", async () => {
-    ask.mockResolvedValueOnce(quotaOut(60_000)).mockResolvedValueOnce(ndjson(done({ reply: "Soup." })));
+    ask
+      .mockResolvedValueOnce(quotaOut(60_000))
+      .mockResolvedValueOnce(ndjson(done({ reply: "Soup." })));
     chat({ aiChat: true });
     await send("first");
     expect(await screen.findByText(/ask again by myself at/)).toBeInTheDocument();
@@ -297,16 +398,24 @@ describe("a message waits for the AI quota and is sent again by itself", () => {
   });
 
   it("picks up a message queued before the page was closed, and sends it when it is due", async () => {
-    localStorage.setItem("lifeplan.cookChatQueue", JSON.stringify({ text: "dinner ideas", at: Date.now() - 1000, tries: 1 }));
+    localStorage.setItem(
+      "lifeplan.cookChatQueue",
+      JSON.stringify({ text: "dinner ideas", at: Date.now() - 1000, tries: 1 }),
+    );
     ask.mockResolvedValueOnce(ndjson(done({ reply: "Stew." })));
     chat({ aiChat: true });
     expect(await screen.findByText("Stew.")).toBeInTheDocument();
-    expect(ask).toHaveBeenCalledWith({ data: { turns: [{ role: "user", content: "dinner ideas" }] } });
+    expect(ask).toHaveBeenCalledWith({
+      data: { turns: [{ role: "user", content: "dinner ideas" }] },
+    });
     expect(localStorage.getItem("lifeplan.cookChatQueue")).toBeNull();
   });
 
   it("gives up after a few automatic tries and leaves the plain error", async () => {
-    localStorage.setItem("lifeplan.cookChatQueue", JSON.stringify({ text: "again", at: Date.now() - 1000, tries: 4 }));
+    localStorage.setItem(
+      "lifeplan.cookChatQueue",
+      JSON.stringify({ text: "again", at: Date.now() - 1000, tries: 4 }),
+    );
     ask.mockResolvedValueOnce(quotaOut(60_000));
     chat({ aiChat: true });
     expect(await screen.findByText("No quota left.")).toBeInTheDocument();

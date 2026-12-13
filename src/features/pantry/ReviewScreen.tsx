@@ -7,10 +7,24 @@ import { categoryOptions, type CategoryOption } from "./category-labels";
 import { placesAccepting } from "./locations";
 import { isCategory, isUnit, UNITS, type PantryLocation } from "./model";
 import type { IgnoredLine } from "./receipt";
-import { applySuggestion, canSave, confirmLine, editLine, isLowConfidence, lineProblem, toggleSkip, unresolvedCount, type ReviewLine } from "./review";
+import {
+  applySuggestion,
+  canSave,
+  confirmLine,
+  editLine,
+  isLowConfidence,
+  lineProblem,
+  toggleSkip,
+  unresolvedCount,
+  type ReviewLine,
+} from "./review";
 import { asOptions, Choice, locationOptions, QuantityField } from "./ui";
 
-const STATUS: Record<ReviewLine["status"], string> = { matched: "Known", uncertain: "Check", unknown: "Unknown" };
+const STATUS: Record<ReviewLine["status"], string> = {
+  matched: "Known",
+  uncertain: "Check",
+  unknown: "Unknown",
+};
 
 const REASON: Record<IgnoredLine["reason"], string> = {
   deposit: "Deposit",
@@ -23,7 +37,11 @@ const REASON: Record<IgnoredLine["reason"], string> = {
 };
 
 /** Place choices for a category: the places that accept it, the current place, and "Any place" for none. */
-function placeChoices(locations: readonly PantryLocation[], category: string, current: string | null) {
+function placeChoices(
+  locations: readonly PantryLocation[],
+  category: string,
+  current: string | null,
+) {
   const accepting = placesAccepting(locations, category);
   const pool = accepting.length ? accepting : locations;
   const ids = new Set(pool.map((p) => p.id));
@@ -46,11 +64,24 @@ function Row({
   const problem = line.skip ? null : lineProblem(line);
   const label = "space-y-1 text-xs text-muted-foreground";
   return (
-    <li className={cn("space-y-3 rounded-2xl border p-3", needs ? "border-warning-ink/40 bg-warning-soft/50" : "bg-card shadow-card", line.skip && "opacity-50")}>
+    <li
+      className={cn(
+        "space-y-3 rounded-2xl border p-3",
+        needs ? "border-warning-ink/40 bg-warning-soft/50" : "bg-card shadow-card",
+        line.skip && "opacity-50",
+      )}
+    >
       <div className="flex items-center gap-2">
-        <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">{line.rawText}</span>
+        <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
+          {line.rawText}
+        </span>
         {line.confidence !== null && (
-          <span className={cn("text-xs tabular-nums", isLowConfidence(line) ? "font-semibold text-warning-ink" : "text-muted-foreground")}>
+          <span
+            className={cn(
+              "text-xs tabular-nums",
+              isLowConfidence(line) ? "font-semibold text-warning-ink" : "text-muted-foreground",
+            )}
+          >
             {Math.round(line.confidence)}%
           </span>
         )}
@@ -62,7 +93,11 @@ function Row({
         >
           {line.status === "matched" && isLowConfidence(line) ? "Unsure" : STATUS[line.status]}
         </span>
-        {line.price !== null && <span className="text-xs tabular-nums text-muted-foreground">{line.price.toFixed(2)}</span>}
+        {line.price !== null && (
+          <span className="text-xs tabular-nums text-muted-foreground">
+            {line.price.toFixed(2)}
+          </span>
+        )}
         {line.autoSkip || (line.category === "household" && line.skip) ? null : (
           <Button variant="ghost" className="h-11 px-3" onClick={() => onChange(toggleSkip(line))}>
             {line.skip ? "Undo" : "Skip"}
@@ -75,7 +110,11 @@ function Row({
           <span className="text-muted-foreground">Not food</span>
           <span className="flex items-center gap-2">
             Track anyway
-            <Switch checked={!line.skip} onCheckedChange={() => onChange(toggleSkip(line))} aria-label="Track anyway" />
+            <Switch
+              checked={!line.skip}
+              onCheckedChange={() => onChange(toggleSkip(line))}
+              aria-label="Track anyway"
+            />
           </span>
         </label>
       )}
@@ -112,7 +151,9 @@ function Row({
                 label="Category"
                 value={line.category}
                 options={categories}
-                onChange={(c) => isCategory(c) && onChange(editLine(line, { category: c }, locations))}
+                onChange={(c) =>
+                  isCategory(c) && onChange(editLine(line, { category: c }, locations))
+                }
               />
             </label>
             <label className={cn(label, "col-span-2 lg:col-span-1")}>
@@ -135,14 +176,22 @@ function Row({
                   {line.suggestion.kind ? ` · ${line.suggestion.kind}` : ""}
                 </span>
               </span>
-              <Button variant="outline" className="h-11" onClick={() => onChange(applySuggestion(line, locations))}>
+              <Button
+                variant="outline"
+                className="h-11"
+                onClick={() => onChange(applySuggestion(line, locations))}
+              >
                 Use
               </Button>
             </div>
           )}
           {problem && <p className="text-xs text-destructive">{problem}</p>}
           {needs && (
-            <Button variant="outline" className="h-11 w-full bg-background" onClick={() => onChange(confirmLine(line))}>
+            <Button
+              variant="outline"
+              className="h-11 w-full bg-background"
+              onClick={() => onChange(confirmLine(line))}
+            >
               <Check className="mr-1 h-4 w-4" /> Looks right
             </Button>
           )}
@@ -188,7 +237,11 @@ export function ReviewScreen({
       <div className="flex items-end gap-3">
         <label className="min-w-0 flex-1 space-y-1 text-xs text-muted-foreground">
           Store
-          <Input className="h-11 text-base sm:text-sm" value={store} onChange={(e) => onStore(e.target.value)} />
+          <Input
+            className="h-11 text-base sm:text-sm"
+            value={store}
+            onChange={(e) => onStore(e.target.value)}
+          />
         </label>
         <Button variant="outline" className="h-11" onClick={onBack} disabled={saving}>
           Back
@@ -203,7 +256,13 @@ export function ReviewScreen({
 
       <ul className="space-y-3">
         {lines.map((l) => (
-          <Row key={l.id} line={l} locations={locations} categories={categories} onChange={(next) => onChange(lines.map((x) => (x.id === l.id ? next : x)))} />
+          <Row
+            key={l.id}
+            line={l}
+            locations={locations}
+            categories={categories}
+            onChange={(next) => onChange(lines.map((x) => (x.id === l.id ? next : x)))}
+          />
         ))}
       </ul>
 
@@ -214,10 +273,17 @@ export function ReviewScreen({
           </summary>
           <ul className="divide-y pb-1">
             {ignored.map((g) => (
-              <li key={`${g.lineNo}-${g.text}`} className="flex min-h-11 items-center gap-2 py-1 text-sm">
+              <li
+                key={`${g.lineNo}-${g.text}`}
+                className="flex min-h-11 items-center gap-2 py-1 text-sm"
+              >
                 <span className="min-w-0 flex-1 truncate">{g.text}</span>
                 <span className="text-xs text-muted-foreground">{REASON[g.reason]}</span>
-                {g.total_price !== null && <span className="text-xs tabular-nums text-muted-foreground">{g.total_price.toFixed(2)}</span>}
+                {g.total_price !== null && (
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {g.total_price.toFixed(2)}
+                  </span>
+                )}
                 {g.restore && onRestore && (
                   <Button variant="outline" className="h-11" onClick={() => onRestore(g)}>
                     Restore

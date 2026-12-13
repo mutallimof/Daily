@@ -6,9 +6,19 @@ const at = "2026-01-01T00:00:00Z";
 const day = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 const ago = (hours) => new Date(Date.now() - hours * 3_600_000).toISOString();
 
-export const user = { id: USER, aud: "authenticated", role: "authenticated", email: "demo@example.com", app_metadata: {}, user_metadata: {}, created_at: at };
+export const user = {
+  id: USER,
+  aud: "authenticated",
+  role: "authenticated",
+  email: "demo@example.com",
+  app_metadata: {},
+  user_metadata: {},
+  created_at: at,
+};
 
-const layout = JSON.parse(readFileSync(new URL("../../src/features/kitchen/default-layout.json", import.meta.url), "utf8"));
+const layout = JSON.parse(
+  readFileSync(new URL("../../src/features/kitchen/default-layout.json", import.meta.url), "utf8"),
+);
 
 const PLACES = [
   ["Fridge", "fridge", null],
@@ -28,7 +38,16 @@ const PLACES = [
   ["Under the sink", "cupboard", null],
   ["Kitchen drawers", "drawer", null],
 ];
-const pantry_locations = PLACES.map(([name, kind, parent], position) => ({ id: name, user_id: USER, name, kind, parent_id: parent, position, accepts: [], created_at: at }));
+const pantry_locations = PLACES.map(([name, kind, parent], position) => ({
+  id: name,
+  user_id: USER,
+  name,
+  kind,
+  parent_id: parent,
+  position,
+  accepts: [],
+  created_at: at,
+}));
 
 const ITEMS = [
   ["Meat and fish", "Salmon", 300, "g", "fish", { expires_on: day(1) }],
@@ -78,14 +97,67 @@ const pantry_items = ITEMS.map(([location_id, name, quantity, unit, category, ex
 }));
 
 const RECIPES = [
-  ["Salmon, rice and peas", 2, [["Salmon", 300, "g"], ["Basmati rice", 150, "g"], ["Peas", 150, "g"], ["Lemon", 1, "pieces"]]],
-  ["Tomato spaghetti", 2, [["Spaghetti", 200, "g"], ["Tomatoes", 4, "pieces"], ["Basil", 1, "pack"], ["Parmesan", 40, "g"]]],
-  ["Chicken with carrots", 3, [["Chicken breast", 450, "g"], ["Carrots", 300, "g"], ["Basmati rice", 200, "g"]]],
-  ["Oat pancakes", 2, [["Oats", 120, "g"], ["Eggs", 2, "pieces"], ["Milk", 200, "ml"], ["Banana", 1, "pieces"], ["Honey", 1, "pieces"]]],
+  [
+    "Salmon, rice and peas",
+    2,
+    [
+      ["Salmon", 300, "g"],
+      ["Basmati rice", 150, "g"],
+      ["Peas", 150, "g"],
+      ["Lemon", 1, "pieces"],
+    ],
+  ],
+  [
+    "Tomato spaghetti",
+    2,
+    [
+      ["Spaghetti", 200, "g"],
+      ["Tomatoes", 4, "pieces"],
+      ["Basil", 1, "pack"],
+      ["Parmesan", 40, "g"],
+    ],
+  ],
+  [
+    "Chicken with carrots",
+    3,
+    [
+      ["Chicken breast", 450, "g"],
+      ["Carrots", 300, "g"],
+      ["Basmati rice", 200, "g"],
+    ],
+  ],
+  [
+    "Oat pancakes",
+    2,
+    [
+      ["Oats", 120, "g"],
+      ["Eggs", 2, "pieces"],
+      ["Milk", 200, "ml"],
+      ["Banana", 1, "pieces"],
+      ["Honey", 1, "pieces"],
+    ],
+  ],
 ];
-const recipes = RECIPES.map(([title, servings], i) => ({ id: `recipe-${i}`, user_id: USER, title, servings, steps: "Cook everything.", source: "manual", created_at: at }));
+const recipes = RECIPES.map(([title, servings], i) => ({
+  id: `recipe-${i}`,
+  user_id: USER,
+  title,
+  servings,
+  steps: "Cook everything.",
+  source: "manual",
+  created_at: at,
+}));
 const recipe_ingredients = RECIPES.flatMap(([, , list], r) =>
-  list.map(([name, quantity, unit], position) => ({ id: `ing-${r}-${position}`, user_id: USER, recipe_id: `recipe-${r}`, name, quantity, unit, position, pantry_item_id: null })),
+  list.map(([name, quantity, unit], position) => ({
+    id: `ing-${r}-${position}`,
+    user_id: USER,
+    recipe_id: `recipe-${r}`,
+    name,
+    quantity,
+    unit,
+    position,
+    pantry_item_id: null,
+  })),
 );
 
 const FOODS = [
@@ -102,7 +174,17 @@ const FOODS = [
   ["Milk", "100ml", 47, 3.4, 4.9, 1.5],
   ["Honey", "100g", 304, 0.3, 82, 0],
 ];
-const ingredient_nutrition = FOODS.map(([name, basis, kcal, protein_g, carbs_g, fat_g], i) => ({ id: `food-${i}`, user_id: USER, name, basis, kcal, protein_g, carbs_g, fat_g, source: "USDA FoodData Central" }));
+const ingredient_nutrition = FOODS.map(([name, basis, kcal, protein_g, carbs_g, fat_g], i) => ({
+  id: `food-${i}`,
+  user_id: USER,
+  name,
+  basis,
+  kcal,
+  protein_g,
+  carbs_g,
+  fat_g,
+  source: "USDA FoodData Central",
+}));
 
 const MEALS = [
   ["Oat pancakes", 3, 1, 520, 21, 74, 14],
@@ -138,7 +220,15 @@ const shopping_list = [
   ["Greek yogurt", 2, "pieces", false],
   ["Oat milk", null, null, true],
   ["Garlic", null, null, true],
-].map(([name, quantity, unit, done], i) => ({ id: `buy-${i}`, user_id: USER, name, quantity, unit, done, created_at: ago(40 - i) }));
+].map(([name, quantity, unit, done], i) => ({
+  id: `buy-${i}`,
+  user_id: USER,
+  name,
+  quantity,
+  unit,
+  done,
+  created_at: ago(40 - i),
+}));
 
 const EXERCISES = [
   ["Bench press", "chest", "barbell"],
@@ -192,7 +282,18 @@ const sessions = PLAN.map(([name, list], position) => ({
 }));
 
 export const tables = {
-  profiles: [{ id: USER, onboarded: true, height_cm: 180, weight_kg: 76, goal: "Wider shoulders", sessions_per_week: 4, experience: "Intermediate", created_at: at }],
+  profiles: [
+    {
+      id: USER,
+      onboarded: true,
+      height_cm: 180,
+      weight_kg: 76,
+      goal: "Wider shoulders",
+      sessions_per_week: 4,
+      experience: "Intermediate",
+      created_at: at,
+    },
+  ],
   pantry_settings: [
     {
       user_id: USER,
@@ -225,9 +326,25 @@ export const tables = {
   sessions,
   session_exercises: sessions.flatMap((s) => s.items),
   scheduled_sessions: [],
-  workout_logs: [{ id: "log-0", user_id: USER, session_id: "session-0", session_name: "Push", started_at: ago(50), finished_at: ago(49), created_at: ago(49) }],
+  workout_logs: [
+    {
+      id: "log-0",
+      user_id: USER,
+      session_id: "session-0",
+      session_name: "Push",
+      started_at: ago(50),
+      finished_at: ago(49),
+      created_at: ago(49),
+    },
+  ],
   workout_sets: [],
-  body_weight_logs: [0, 1, 2, 3, 4].map((i) => ({ id: `bw-${i}`, user_id: USER, date: day(-28 + i * 7), weight_kg: 77.4 - i * 0.3, created_at: at })),
+  body_weight_logs: [0, 1, 2, 3, 4].map((i) => ({
+    id: `bw-${i}`,
+    user_id: USER,
+    date: day(-28 + i * 7),
+    weight_kg: 77.4 - i * 0.3,
+    created_at: at,
+  })),
   chat_messages: [],
 };
 
@@ -238,7 +355,8 @@ export const chatStream =
     {
       type: "done",
       requests: 13,
-      reply: "You have salmon that expires tomorrow, so I would start there. Here is one idea that uses only what is in your kitchen.",
+      reply:
+        "You have salmon that expires tomorrow, so I would start there. Here is one idea that uses only what is in your kitchen.",
       cook: null,
       saved: [],
       cards: [
@@ -252,7 +370,11 @@ export const chatStream =
             { name: "Peas", quantity: 150, unit: "g" },
             { name: "Lemon", quantity: 1, unit: "pieces" },
           ],
-          steps: ["Cook the rice.", "Fry the salmon, 3 minutes a side.", "Warm the peas, squeeze the lemon over everything."],
+          steps: [
+            "Cook the rice.",
+            "Fry the salmon, 3 minutes a side.",
+            "Warm the peas, squeeze the lemon over everything.",
+          ],
         },
       ],
     },

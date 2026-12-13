@@ -27,7 +27,8 @@ export type ParsedLine = {
   guess?: string | null;
 };
 
-export type IgnoredReason = "deposit" | "discount" | "bag" | "total" | "tax" | "payment" | "loyalty";
+export type IgnoredReason =
+  "deposit" | "discount" | "bag" | "total" | "tax" | "payment" | "loyalty";
 
 /** A line that is not a product. `restore` is what it would be as a product, for the "Restore" button. */
 export type IgnoredLine = {
@@ -70,7 +71,10 @@ const DETAIL_WEIGHT_X = new RegExp(
   String.raw`^(?<w>\d{1,3}[.,]\d{1,3})\s*(?<u>kg|g)\s*[x*]\s*(?<unit>${NUM})${CUR}\s*(?:/\s*(?:kg|g))?(?:\s+(?<total>-?${NUM}))?${TAX}$`,
   "i",
 );
-const DETAIL_WEIGHT = new RegExp(String.raw`^(?<w>\d{1,3}[.,]\d{1,3})\s*(?<u>kg|g)\s+(?<total>-?${NUM})${CUR}${TAX}$`, "i");
+const DETAIL_WEIGHT = new RegExp(
+  String.raw`^(?<w>\d{1,3}[.,]\d{1,3})\s*(?<u>kg|g)\s+(?<total>-?${NUM})${CUR}${TAX}$`,
+  "i",
+);
 const DETAIL_COUNT = new RegExp(
   String.raw`^(?<n>\d{1,3})\s*(?:Stk\.?|St\.?)?\s*[x*]\s*(?<unit>${NUM})${CUR}(?:\s+(?<total>-?${NUM}))?${TAX}$`,
   "i",
@@ -81,15 +85,22 @@ const SAME_LINE_WEIGHT_3 = /^(?<n>.+?)\s+(?<w>\d{1,3}[.,]\d{3})\s*(?<u>kg|g)$/i;
 const TRAILING_MARKER = /\s+(?:(?:kg|waage|st\.?|stk\.?)(?=\s|$)\s*)+$/i;
 const PIECES_MARKER = /\s(?:st\.?|stk\.?)$/i;
 // Sizes inside a name: "2,5Kg", "500g", "1L", "10er"
-const SIZE = /(?<![\d,.])(?<n>\d{1,4}(?:[.,]\d{1,3})?)\s?(?<u>kg|g|ml|cl|ltr|l)(?![A-Za-zÄÖÜäöü0-9])/i;
+const SIZE =
+  /(?<![\d,.])(?<n>\d{1,4}(?:[.,]\d{1,3})?)\s?(?<u>kg|g|ml|cl|ltr|l)(?![A-Za-zÄÖÜäöü0-9])/i;
 const PACK_OF = /(?<![\d,.])(?<n>\d{1,3})\s?er(?![A-Za-zÄÖÜäöü0-9])/i;
 
 type Rule = readonly [reason: IgnoredReason, pattern: RegExp];
 // First match wins, so "Pfandrückgabe" is a deposit even when its amount is negative.
 const IGNORE_RULES: readonly Rule[] = [
   ["deposit", /^(?:pfand|leergut|einweg\b|mehrweg\b|r[üu]ckgabe)/i],
-  ["discount", /^(?:artikelrabatt|rabatt|coupon|gutschein|preisvorteil|ersparnis|aktionsrabatt|sofortrabatt)/i],
-  ["bag", /^\d+\s*cent\b.*beutel$|\b(?:ou?g|knoten|trage|plastik|papier)\s*beutel$|^beutel$|^t[üu]te\b|^trage(?:tasche|t[üu]te|tuete)/i],
+  [
+    "discount",
+    /^(?:artikelrabatt|rabatt|coupon|gutschein|preisvorteil|ersparnis|aktionsrabatt|sofortrabatt)/i,
+  ],
+  [
+    "bag",
+    /^\d+\s*cent\b.*beutel$|\b(?:ou?g|knoten|trage|plastik|papier)\s*beutel$|^beutel$|^t[üu]te\b|^trage(?:tasche|t[üu]te|tuete)/i,
+  ],
   ["tax", /^(?:mwst|mehrwertsteuer|ust|steuer|netto|brutto)\b|^[A-D]\s*=?\s*\d{1,2}[.,]?\d*\s*%/i],
   [
     "payment",
@@ -113,7 +124,13 @@ export function stripPrefix(name: string, prefixes: readonly string[]): string {
   return name;
 }
 
-type Detail = { quantity: number; unit: Unit | null; unit_price: number | null; total: number | null; tax: string | null };
+type Detail = {
+  quantity: number;
+  unit: Unit | null;
+  unit_price: number | null;
+  total: number | null;
+  tax: string | null;
+};
 
 const toUnit = (u: string): Unit => (u.toLowerCase() === "g" ? "g" : "kg");
 
@@ -133,7 +150,13 @@ function readDetail(row: string): Detail | null {
   const w = DETAIL_WEIGHT.exec(row)?.groups;
   if (w) {
     const t = tidyAmount(toNumber(w["w"] ?? "0"), toUnit(w["u"] ?? "kg"));
-    return { quantity: t.quantity, unit: t.unit, unit_price: null, total: toNumber(w["total"] ?? "0"), tax: w["tax"] ?? null };
+    return {
+      quantity: t.quantity,
+      unit: t.unit,
+      unit_price: null,
+      total: toNumber(w["total"] ?? "0"),
+      tax: w["tax"] ?? null,
+    };
   }
   const c = DETAIL_COUNT.exec(row)?.groups;
   if (c) {
@@ -149,18 +172,31 @@ function readDetail(row: string): Detail | null {
 }
 
 /** A size written inside the name ("2,5Kg", "500g", "1L", "10er"), multiplied by how many were bought. */
-function readSize(name: string, count: number): { size: { quantity: number; unit: Unit } | null; text: string } {
+function readSize(
+  name: string,
+  count: number,
+): { size: { quantity: number; unit: Unit } | null; text: string } {
   const m = SIZE.exec(name);
   if (m?.groups) {
     const n = toNumber(m.groups["n"] ?? "0");
     const u = (m.groups["u"] ?? "").toLowerCase();
     const base: { quantity: number; unit: Unit } =
-      u === "cl" ? { quantity: n * 10, unit: "ml" } : u === "ltr" || u === "l" ? { quantity: n, unit: "l" } : { quantity: n, unit: u as Unit };
-    return { size: tidyAmount(base.quantity * count, base.unit), text: name.replace(SIZE, " ").replace(/\s+/g, " ").trim() };
+      u === "cl"
+        ? { quantity: n * 10, unit: "ml" }
+        : u === "ltr" || u === "l"
+          ? { quantity: n, unit: "l" }
+          : { quantity: n, unit: u as Unit };
+    return {
+      size: tidyAmount(base.quantity * count, base.unit),
+      text: name.replace(SIZE, " ").replace(/\s+/g, " ").trim(),
+    };
   }
   const p = PACK_OF.exec(name);
   if (p?.groups) {
-    return { size: { quantity: Number(p.groups["n"]) * count, unit: "pieces" }, text: name.replace(PACK_OF, " ").replace(/\s+/g, " ").trim() };
+    return {
+      size: { quantity: Number(p.groups["n"]) * count, unit: "pieces" },
+      text: name.replace(PACK_OF, " ").replace(/\s+/g, " ").trim(),
+    };
   }
   return { size: null, text: name };
 }
@@ -185,7 +221,8 @@ export function parseReceiptText(text: string, opts: ParseOptions = {}): ParseRe
   };
 
   const nextRow = (from: number): { index: number; row: string } | null => {
-    for (let j = from + 1; j < rows.length; j++) if (rows[j]) return { index: j, row: rows[j] ?? "" };
+    for (let j = from + 1; j < rows.length; j++)
+      if (rows[j]) return { index: j, row: rows[j] ?? "" };
     return null;
   };
 
@@ -248,13 +285,20 @@ export function parseReceiptText(text: string, opts: ParseOptions = {}): ParseRe
     if (ended) {
       // After the total only payment, tax and loyalty lines are listed; nothing here is a product.
       const reason = reasonFor(row);
-      if (reason && reason !== "bag") ignored.push({ lineNo: i, text: row, reason, total_price: null, restore: null });
+      if (reason && reason !== "bag")
+        ignored.push({ lineNo: i, text: row, reason, total_price: null, restore: null });
       continue;
     }
     if (END.test(row)) {
       ended = true;
       const t = ITEM.exec(row)?.groups;
-      ignored.push({ lineNo: i, text: row, reason: "total", total_price: t ? toNumber(t["total"] ?? "0") : null, restore: null });
+      ignored.push({
+        lineNo: i,
+        text: row,
+        reason: "total",
+        total_price: t ? toNumber(t["total"] ?? "0") : null,
+        restore: null,
+      });
       prev = { kind: "ignored" };
       continue;
     }
@@ -291,9 +335,16 @@ export function parseReceiptText(text: string, opts: ParseOptions = {}): ParseRe
       if (total < 0 && reason !== "deposit") {
         if (prev?.kind === "product") {
           prev.line.discount = round2((prev.line.discount ?? 0) + total);
-          prev.line.total_price = prev.line.total_price === null ? null : round2(prev.line.total_price + total);
+          prev.line.total_price =
+            prev.line.total_price === null ? null : round2(prev.line.total_price + total);
         }
-        ignored.push({ lineNo: i, text: name, reason: "discount", total_price: total, restore: null });
+        ignored.push({
+          lineNo: i,
+          text: name,
+          reason: "discount",
+          total_price: total,
+          restore: null,
+        });
         continue;
       }
       if (!HAS_LETTERS.test(name)) continue; // a lone number or a separator
@@ -314,7 +365,15 @@ export function parseReceiptText(text: string, opts: ParseOptions = {}): ParseRe
     const next = nextRow(i);
     const d = next ? readDetail(next.row) : null;
     if (next && d && d.total !== null) {
-      const product = build(i, row, d.unit ? 1 : d.quantity, d.unit_price, d.total, d.tax, d.unit ? d : null);
+      const product = build(
+        i,
+        row,
+        d.unit ? 1 : d.quantity,
+        d.unit_price,
+        d.total,
+        d.tax,
+        d.unit ? d : null,
+      );
       const reason = reasonFor(row);
       if (reason) {
         ignored.push({ lineNo: i, text: row, reason, total_price: d.total, restore: product });
@@ -327,7 +386,8 @@ export function parseReceiptText(text: string, opts: ParseOptions = {}): ParseRe
       continue;
     }
     // Loyalty lines without a price are listed so the list matches the paper.
-    if (reasonFor(row) === "loyalty") ignored.push({ lineNo: i, text: row, reason: "loyalty", total_price: null, restore: null });
+    if (reasonFor(row) === "loyalty")
+      ignored.push({ lineNo: i, text: row, reason: "loyalty", total_price: null, restore: null });
   }
   return { lines, ignored };
 }
@@ -371,8 +431,14 @@ export function storeData(store: string | null): StoreData {
  */
 export const STORE_PARSERS = new Map<string, ReceiptParser>([["kaufland", kauflandParser]]);
 
-export function parseReceipt(text: string): { store: string | null; lines: ParsedLine[]; ignored: IgnoredLine[] } {
+export function parseReceipt(text: string): {
+  store: string | null;
+  lines: ParsedLine[];
+  ignored: IgnoredLine[];
+} {
   const store = detectStore(text);
-  const parser = (store && STORE_PARSERS.get(store)) || { parse: (t: string) => parseReceiptText(t, storeData(store)) };
+  const parser = (store && STORE_PARSERS.get(store)) || {
+    parse: (t: string) => parseReceiptText(t, storeData(store)),
+  };
   return { store, ...parser.parse(text) };
 }

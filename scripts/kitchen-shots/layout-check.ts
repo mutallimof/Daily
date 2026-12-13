@@ -7,7 +7,8 @@ import puppeteer from "puppeteer-core";
 import { DEFAULT_LAYOUT } from "../../src/features/kitchen/legacy";
 import { describeClash, findClashes, type Box } from "../../src/features/kitchen/overlap";
 
-export const EDGE = process.env["EDGE_PATH"] ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+export const EDGE =
+  process.env["EDGE_PATH"] ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const PORT = 5199;
 
 const SIZES = [
@@ -35,11 +36,21 @@ const COLLECT = `(() => {
   return out;
 })()`;
 
-export type ViewResult = { view: string; size: string; theme: string; boxes: number; clashes: string[] };
+export type ViewResult = {
+  view: string;
+  size: string;
+  theme: string;
+  boxes: number;
+  clashes: string[];
+};
 
 export async function runLayoutCheck(): Promise<ViewResult[]> {
   const server = spawn("npx", ["vite", "--config", "scripts/kitchen-shots/vite.config.ts"], {
-    env: { ...process.env, VITE_SUPABASE_URL: "http://localhost:1", VITE_SUPABASE_PUBLISHABLE_KEY: "preview" },
+    env: {
+      ...process.env,
+      VITE_SUPABASE_URL: "http://localhost:1",
+      VITE_SUPABASE_PUBLISHABLE_KEY: "preview",
+    },
     shell: true,
     stdio: "ignore",
   });
@@ -62,7 +73,13 @@ export async function runLayoutCheck(): Promise<ViewResult[]> {
     for (const size of SIZES) {
       for (const dark of [0, 1]) {
         const page = await browser.newPage();
-        await page.setViewport({ width: size.width, height: size.height, isMobile: size.mobile, hasTouch: size.mobile, deviceScaleFactor: 1 });
+        await page.setViewport({
+          width: size.width,
+          height: size.height,
+          isMobile: size.mobile,
+          hasTouch: size.mobile,
+          deviceScaleFactor: 1,
+        });
         for (const view of views) {
           const q = [view, dark ? "dark=1" : ""].filter(Boolean).join("&");
           await page.goto(`http://localhost:${PORT}/?${q}`, { waitUntil: "networkidle0" });
@@ -94,7 +111,9 @@ if (process.argv[1]?.replace(/\\/g, "/").endsWith("layout-check.ts")) {
   let bad = 0;
   for (const r of results) {
     const status = r.clashes.length ? "FAIL" : "ok";
-    console.log(`${status}  ${r.size}px ${r.theme.padEnd(5)} ${r.view.padEnd(22)} ${r.boxes} boxes`);
+    console.log(
+      `${status}  ${r.size}px ${r.theme.padEnd(5)} ${r.view.padEnd(22)} ${r.boxes} boxes`,
+    );
     for (const c of r.clashes) {
       console.log(`      ${c}`);
       bad++;

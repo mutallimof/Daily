@@ -17,15 +17,22 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 const CHUNK = 200;
 
 /** Inserts new aliases and updates existing ones with the same text and store. */
-export async function writeAliases(drafts: readonly AliasDraft[]): Promise<{ added: number; updated: number }> {
+export async function writeAliases(
+  drafts: readonly AliasDraft[],
+): Promise<{ added: number; updated: number }> {
   if (!drafts.length) return { added: 0, updated: 0 };
   const user_id = await uid();
   const existing = check(await supabase.from("product_aliases").select("*")) ?? [];
   const { inserts, updates } = planAliasWrites(existing, drafts);
   for (let i = 0; i < inserts.length; i += CHUNK) {
-    check(await supabase.from("product_aliases").insert(inserts.slice(i, i + CHUNK).map((d) => ({ ...d, user_id }))));
+    check(
+      await supabase
+        .from("product_aliases")
+        .insert(inserts.slice(i, i + CHUNK).map((d) => ({ ...d, user_id }))),
+    );
   }
-  for (const { id, draft } of updates) check(await supabase.from("product_aliases").update(draft).eq("id", id));
+  for (const { id, draft } of updates)
+    check(await supabase.from("product_aliases").update(draft).eq("id", id));
   return { added: inserts.length, updated: updates.length };
 }
 
@@ -35,16 +42,30 @@ export async function writeAliases(drafts: readonly AliasDraft[]): Promise<{ add
  */
 async function ensureStarterAliases(): Promise<void> {
   const user_id = await uid();
-  const settings = check(await supabase.from("pantry_settings").select("aliases_seeded,aliases_seed_version").eq("user_id", user_id).maybeSingle());
+  const settings = check(
+    await supabase
+      .from("pantry_settings")
+      .select("aliases_seeded,aliases_seed_version")
+      .eq("user_id", user_id)
+      .maybeSingle(),
+  );
   const seeded = Math.max(settings?.aliases_seed_version ?? 0, settings?.aliases_seeded ? 1 : 0);
   if (seeded >= SEED_VERSION) return;
   const existing = check(await supabase.from("product_aliases").select("*")) ?? [];
   // Only the inserts: entries you already have are left as they are.
   const { inserts } = planAliasWrites(existing, seedsSince(seeded));
   for (let i = 0; i < inserts.length; i += CHUNK) {
-    check(await supabase.from("product_aliases").insert(inserts.slice(i, i + CHUNK).map((d) => ({ ...d, user_id }))));
+    check(
+      await supabase
+        .from("product_aliases")
+        .insert(inserts.slice(i, i + CHUNK).map((d) => ({ ...d, user_id }))),
+    );
   }
-  check(await supabase.from("pantry_settings").upsert({ user_id, aliases_seeded: true, aliases_seed_version: SEED_VERSION }));
+  check(
+    await supabase
+      .from("pantry_settings")
+      .upsert({ user_id, aliases_seeded: true, aliases_seed_version: SEED_VERSION }),
+  );
 }
 
 export const aliasesQuery = queryOptions({

@@ -20,7 +20,8 @@ export function MissingToList({ missing }: { missing: readonly LineStatus[] }) {
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState(false);
 
-  const onList = (l: LineStatus) => (list.data ?? []).some((e) => !e.done && sameIngredient(e.name, l.need.name));
+  const onList = (l: LineStatus) =>
+    (list.data ?? []).some((e) => !e.done && sameIngredient(e.name, l.need.name));
   const selected = missing.filter((l) => !onList(l) && !unticked.has(l.need.name));
 
   function toggle(name: string) {
@@ -71,13 +72,20 @@ export function MissingToList({ missing }: { missing: readonly LineStatus[] }) {
                   onChange={() => toggle(l.need.name)}
                 />
                 <span className="min-w-0 flex-1">{missingText(l)}</span>
-                {listed && <span className="shrink-0 text-xs text-muted-foreground">on your list</span>}
+                {listed && (
+                  <span className="shrink-0 text-xs text-muted-foreground">on your list</span>
+                )}
               </label>
             </li>
           );
         })}
       </ul>
-      <Button variant="outline" className="h-11" disabled={busy || !selected.length} onClick={() => void add()}>
+      <Button
+        variant="outline"
+        className="h-11"
+        disabled={busy || !selected.length}
+        onClick={() => void add()}
+      >
         Add selected to shopping list
       </Button>
     </div>

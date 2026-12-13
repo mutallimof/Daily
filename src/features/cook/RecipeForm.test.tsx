@@ -27,7 +27,15 @@ const filled: RecipeDraft = {
 function setup(initial: RecipeDraft, recipeId?: string) {
   const onSaved = vi.fn();
   const onCancel = vi.fn();
-  render(<RecipeForm initial={initial} recipeId={recipeId} items={[rice]} onSaved={onSaved} onCancel={onCancel} />);
+  render(
+    <RecipeForm
+      initial={initial}
+      recipeId={recipeId}
+      items={[rice]}
+      onSaved={onSaved}
+      onCancel={onCancel}
+    />,
+  );
   return { onSaved, onCancel };
 }
 
@@ -51,7 +59,12 @@ describe("RecipeForm", () => {
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
     const [draft, id] = saveRecipe.mock.calls[0] ?? [];
     expect(id).toBeUndefined();
-    expect(draft).toMatchObject({ title: "Rice and eggs", servings: 2, steps: "Cook.\nServe.", source: "manual" });
+    expect(draft).toMatchObject({
+      title: "Rice and eggs",
+      servings: 2,
+      steps: "Cook.\nServe.",
+      source: "manual",
+    });
     expect(draft?.ingredients).toEqual([
       { name: "rice", quantity: 200, unit: "g", pantry_item_id: "rice" },
       { name: "Saffron", quantity: 1, unit: "g", pantry_item_id: null },

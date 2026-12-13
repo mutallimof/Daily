@@ -6,7 +6,12 @@ import { receiptImage } from "./test-images";
 const source = { width: 1500, height: 2000 };
 
 describe("prepareReceipt", () => {
-  const table = receiptImage({ width: 500, height: 460, paper: { x: 150, y: 40, width: 200, height: 380 }, tilt: 4 });
+  const table = receiptImage({
+    width: 500,
+    height: 460,
+    paper: { x: 150, y: 40, width: 200, height: 380 },
+    tilt: 4,
+  });
 
   it("crops to the paper and straightens the lines", () => {
     const out = prepareReceipt(table, source, { blackWhite: false });
@@ -40,7 +45,11 @@ describe("prepareReceipt", () => {
   });
 
   it("reports a quality problem but still returns the images", () => {
-    const out = prepareReceipt(receiptImage({ width: 400, height: 500, paperGray: 70, inkGray: 20 }), source, { blackWhite: false });
+    const out = prepareReceipt(
+      receiptImage({ width: 400, height: 500, paperGray: 70, inkGray: 20 }),
+      source,
+      { blackWhite: false },
+    );
     expect(out.quality.issue).toBe("dark");
     expect(out.processed.data.length).toBeGreaterThan(0);
   });

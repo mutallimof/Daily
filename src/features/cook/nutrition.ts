@@ -5,12 +5,24 @@ import { dimensionOf, toBase } from "./units";
 /** What the numbers of a nutrition row refer to. */
 export type NutritionBasis = "100g" | "100ml" | "piece";
 
-export const BASIS_LABEL: Record<NutritionBasis, string> = { "100g": "per 100 g", "100ml": "per 100 ml", piece: "per piece" };
+export const BASIS_LABEL: Record<NutritionBasis, string> = {
+  "100g": "per 100 g",
+  "100ml": "per 100 ml",
+  piece: "per piece",
+};
 
-export const isBasis = (v: unknown): v is NutritionBasis => v === "100g" || v === "100ml" || v === "piece";
+export const isBasis = (v: unknown): v is NutritionBasis =>
+  v === "100g" || v === "100ml" || v === "piece";
 
 /** Carbohydrate and fat are optional: a row without them simply has no such numbers. */
-export type NutritionRow = { name: string; basis: NutritionBasis; kcal: number; protein_g: number; carbs_g?: number | null; fat_g?: number | null };
+export type NutritionRow = {
+  name: string;
+  basis: NutritionBasis;
+  kcal: number;
+  protein_g: number;
+  carbs_g?: number | null;
+  fat_g?: number | null;
+};
 
 /** The basis an ingredient's unit needs, or null for "pack" (a pack has no known weight). */
 export function basisFor(unit: Unit): NutritionBasis | null {
@@ -28,10 +40,18 @@ export function basisFor(unit: Unit): NutritionBasis | null {
 
 export type Ingredient = { name: string; quantity: number; unit: Unit };
 /** Carbs and fat are null when the table does not have them for every ingredient that was found (no half sums). */
-export type Amounts = { kcal: number; protein_g: number; carbs_g: number | null; fat_g: number | null };
+export type Amounts = {
+  kcal: number;
+  protein_g: number;
+  carbs_g: number | null;
+  fat_g: number | null;
+};
 
 /** Energy and protein of one ingredient line, or null when there is no matching row in the table. */
-export function ingredientNutrition(ing: Ingredient, rows: readonly NutritionRow[]): Amounts | null {
+export function ingredientNutrition(
+  ing: Ingredient,
+  rows: readonly NutritionRow[],
+): Amounts | null {
   const basis = basisFor(ing.unit);
   if (!basis) return null;
   const key = ingredientKey(ing.name);
@@ -54,7 +74,11 @@ export type RecipeNutrition = {
   missing: string[];
 };
 
-export function recipeNutrition(ingredients: readonly Ingredient[], rows: readonly NutritionRow[], servings: number): RecipeNutrition {
+export function recipeNutrition(
+  ingredients: readonly Ingredient[],
+  rows: readonly NutritionRow[],
+  servings: number,
+): RecipeNutrition {
   let kcal = 0;
   let protein_g = 0;
   let carbs_g: number | null = 0;
@@ -94,20 +118,42 @@ export function scaleAmounts(a: Amounts, factor: number): Amounts {
 
 /** "approx., 2 ingredients missing" or "approx." when every ingredient was found. Numbers from this table are always rough. */
 export function approxLabel(missing: number): string {
-  return missing === 0 ? "approx." : `approx., ${missing} ${missing === 1 ? "ingredient" : "ingredients"} missing`;
+  return missing === 0
+    ? "approx."
+    : `approx., ${missing} ${missing === 1 ? "ingredient" : "ingredients"} missing`;
 }
 
 /** Whole kcal, protein with one decimal below 10 g. */
 export const formatKcal = (n: number) => `${Math.round(n)} kcal`;
-export const formatGrams = (n: number, what: string) => `${n < 10 ? (Math.round(n * 10) / 10).toString() : Math.round(n).toString()} g ${what}`;
-export const formatProtein = (n: number) => `${n < 10 ? (Math.round(n * 10) / 10).toString() : Math.round(n).toString()} g protein`;
+export const formatGrams = (n: number, what: string) =>
+  `${n < 10 ? (Math.round(n * 10) / 10).toString() : Math.round(n).toString()} g ${what}`;
+export const formatProtein = (n: number) =>
+  `${n < 10 ? (Math.round(n * 10) / 10).toString() : Math.round(n).toString()} g protein`;
 
 /** Stored rows as nutrition rows; rows with an unknown basis are left out (the table does not allow them). */
 export function toNutritionRows(
-  rows: readonly { name: string; basis: string; kcal: number; protein_g: number; carbs_g?: number | null; fat_g?: number | null }[],
+  rows: readonly {
+    name: string;
+    basis: string;
+    kcal: number;
+    protein_g: number;
+    carbs_g?: number | null;
+    fat_g?: number | null;
+  }[],
 ): NutritionRow[] {
   return rows.flatMap((r) =>
-    isBasis(r.basis) ? [{ name: r.name, basis: r.basis, kcal: r.kcal, protein_g: r.protein_g, carbs_g: r.carbs_g ?? null, fat_g: r.fat_g ?? null }] : [],
+    isBasis(r.basis)
+      ? [
+          {
+            name: r.name,
+            basis: r.basis,
+            kcal: r.kcal,
+            protein_g: r.protein_g,
+            carbs_g: r.carbs_g ?? null,
+            fat_g: r.fat_g ?? null,
+          },
+        ]
+      : [],
   );
 }
 

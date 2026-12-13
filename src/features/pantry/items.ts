@@ -19,7 +19,11 @@ export function findDuplicate<T extends Candidate & { id: string }>(
 ): T | undefined {
   const key = nameKey(c.name);
   return items.find(
-    (i) => i.id !== ignoreId && nameKey(i.name) === key && i.unit === c.unit && i.location_id === c.location_id,
+    (i) =>
+      i.id !== ignoreId &&
+      nameKey(i.name) === key &&
+      i.unit === c.unit &&
+      i.location_id === c.location_id,
   );
 }
 
@@ -61,7 +65,9 @@ export function filterItems(
   f: ItemFilter,
 ): PantryItem[] {
   const q = nameKey(f.query);
-  const places = f.locationId ? new Set([f.locationId, ...descendantIds(locations, f.locationId)]) : null;
+  const places = f.locationId
+    ? new Set([f.locationId, ...descendantIds(locations, f.locationId)])
+    : null;
   return items.filter(
     (i) =>
       (!q || nameKey(i.name).includes(q)) &&
@@ -73,7 +79,10 @@ export function filterItems(
 export type ItemGroup = { id: string | null; label: string; items: PantryItem[] };
 
 /** Items grouped by place, in the order of the places. Items without a place come last. */
-export function groupByLocation(items: readonly PantryItem[], locations: readonly PantryLocation[]): ItemGroup[] {
+export function groupByLocation(
+  items: readonly PantryItem[],
+  locations: readonly PantryLocation[],
+): ItemGroup[] {
   const byLoc = new Map<string | null, PantryItem[]>();
   for (const i of items) {
     const known = i.location_id !== null && locations.some((l) => l.id === i.location_id);
@@ -83,7 +92,8 @@ export function groupByLocation(items: readonly PantryItem[], locations: readonl
   const groups: ItemGroup[] = [];
   for (const l of sortLocations(locations)) {
     const list = byLoc.get(l.id);
-    if (list?.length) groups.push({ id: l.id, label: locationPath(locations, l.id), items: sortItems(list) });
+    if (list?.length)
+      groups.push({ id: l.id, label: locationPath(locations, l.id), items: sortItems(list) });
   }
   const loose = byLoc.get(null);
   if (loose?.length) groups.push({ id: null, label: "No place", items: sortItems(loose) });
@@ -97,6 +107,11 @@ export function mergePatch(
   existing: Pick<PantryItem, "quantity" | "expires_on">,
   incoming: { quantity?: number; expires_on?: string | null },
 ): { quantity: number; expires_on: string | null } {
-  const dates = [existing.expires_on, incoming.expires_on ?? null].filter((d): d is string => !!d).sort();
-  return { quantity: addQty(existing.quantity, incoming.quantity ?? 1), expires_on: dates[0] ?? null };
+  const dates = [existing.expires_on, incoming.expires_on ?? null]
+    .filter((d): d is string => !!d)
+    .sort();
+  return {
+    quantity: addQty(existing.quantity, incoming.quantity ?? 1),
+    expires_on: dates[0] ?? null,
+  };
 }

@@ -10,7 +10,10 @@ const block = (...lines: [string, number][]) => ({
 
 describe("linesFromBlocks", () => {
   it("flattens blocks and paragraphs in order and trims", () => {
-    const lines = linesFromBlocks([block(["  BUTTER  2,19 B \n", 91], ["MILCH 0,99 B", 64]), block(["SUMME 3,18", 88])]);
+    const lines = linesFromBlocks([
+      block(["  BUTTER  2,19 B \n", 91], ["MILCH 0,99 B", 64]),
+      block(["SUMME 3,18", 88]),
+    ]);
     expect(lines).toEqual([
       { text: "BUTTER  2,19 B", confidence: 91 },
       { text: "MILCH 0,99 B", confidence: 64 },
@@ -19,14 +22,18 @@ describe("linesFromBlocks", () => {
   });
 
   it("drops empty lines and copes with no blocks", () => {
-    expect(linesFromBlocks([block(["   ", 10], ["A", 90])])).toEqual([{ text: "A", confidence: 90 }]);
+    expect(linesFromBlocks([block(["   ", 10], ["A", 90])])).toEqual([
+      { text: "A", confidence: 90 },
+    ]);
     expect(linesFromBlocks(null)).toEqual([]);
     expect(linesFromBlocks(undefined)).toEqual([]);
   });
 });
 
 describe("OCR text and parser line numbers", () => {
-  const lines = linesFromBlocks([block(["REWE Markt", 95], ["BANANEN 1,89 B", 92], ["H-MILCH 0,99 B", 55], ["SUMME 2,88", 90]) ]);
+  const lines = linesFromBlocks([
+    block(["REWE Markt", 95], ["BANANEN 1,89 B", 92], ["H-MILCH 0,99 B", 55], ["SUMME 2,88", 90]),
+  ]);
 
   it("joins lines so that parser line numbers index the OCR lines", () => {
     const parsed = parseGenericReceipt(ocrText(lines));

@@ -5,7 +5,8 @@
 const UMLAUTS: Record<string, string> = { Ä: "AE", Ö: "OE", Ü: "UE" };
 
 // 1,99  1.99  -0,50 (never a number with a percent sign or more decimals), then an optional EUR and tax letter.
-const PRICE = /(?<![\d,.])-?\d{1,5}[.,]\d{2}(?![\d%])(?:\s*(?:EUR|€))?(?:\s*[A-D*](?![A-ZÄÖÜ0-9]))?/g;
+const PRICE =
+  /(?<![\d,.])-?\d{1,5}[.,]\d{2}(?![\d%])(?:\s*(?:EUR|€))?(?:\s*[A-D*](?![A-ZÄÖÜ0-9]))?/g;
 // 500G  1,5L  0.75 L  250ML  10ER  6 STK
 const AMOUNT = /(?<![\d,.])\d+(?:[.,]\d+)?\s?(?:KG|G|ML|CL|L|LTR|STK|ST|ER)(?![A-ZÄÖÜ0-9])/g;
 // "2 X" in front of or after a name

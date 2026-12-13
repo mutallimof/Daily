@@ -1,6 +1,12 @@
 import Model from "react-body-highlighter";
 import type { IMuscleStats, Muscle } from "react-body-highlighter";
-import { BODY_COLOR, PACKAGE_TO_MUSCLES, PRIMARY_COLOR, SECONDARY_COLOR, highlightData } from "./bodyMuscles";
+import {
+  BODY_COLOR,
+  PACKAGE_TO_MUSCLES,
+  PRIMARY_COLOR,
+  SECONDARY_COLOR,
+  highlightData,
+} from "./bodyMuscles";
 
 const COLORS = [SECONDARY_COLOR, PRIMARY_COLOR];
 
@@ -41,7 +47,12 @@ export function BodyMap({ primary = [], secondary = [], selected, onSelect, comp
           bodyColor={BODY_COLOR}
           highlightedColors={COLORS}
           {...(onSelect ? { onClick: tap } : {})}
-          style={{ width: "100%", maxWidth: compact ? 140 : 200, margin: "0 auto", cursor: onSelect ? "pointer" : "default" }}
+          style={{
+            width: "100%",
+            maxWidth: compact ? 140 : 200,
+            margin: "0 auto",
+            cursor: onSelect ? "pointer" : "default",
+          }}
           svgStyle={{ width: "100%", height: "auto", maxHeight: compact ? 300 : 420 }}
         />
       ))}

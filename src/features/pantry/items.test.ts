@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { addQty, expiryLabel, mergePatch, expiryState, filterItems, findDuplicate, groupByLocation, NO_FILTER } from "./items";
+import {
+  addQty,
+  expiryLabel,
+  mergePatch,
+  expiryState,
+  filterItems,
+  findDuplicate,
+  groupByLocation,
+  NO_FILTER,
+} from "./items";
 import { item, loc } from "./fixtures";
 import { stepFor } from "./model";
 
@@ -26,13 +35,19 @@ describe("findDuplicate", () => {
   });
 
   it("does not match another unit or place", () => {
-    expect(findDuplicate([milk], { name: "Milk", unit: "ml", location_id: "fridge" })).toBeUndefined();
-    expect(findDuplicate([milk], { name: "Milk", unit: "l", location_id: "shelf" })).toBeUndefined();
+    expect(
+      findDuplicate([milk], { name: "Milk", unit: "ml", location_id: "fridge" }),
+    ).toBeUndefined();
+    expect(
+      findDuplicate([milk], { name: "Milk", unit: "l", location_id: "shelf" }),
+    ).toBeUndefined();
     expect(findDuplicate([milk], { name: "Milk", unit: "l", location_id: null })).toBeUndefined();
   });
 
   it("can ignore the item being edited", () => {
-    expect(findDuplicate([milk], { name: "Milk", unit: "l", location_id: "fridge" }, "a")).toBeUndefined();
+    expect(
+      findDuplicate([milk], { name: "Milk", unit: "l", location_id: "fridge" }, "a"),
+    ).toBeUndefined();
   });
 });
 
@@ -71,7 +86,8 @@ describe("filterItems", () => {
     item({ name: "Cheddar", category: "dairy", location_id: "f" }),
     item({ name: "Rice", category: "dry goods", location_id: "s" }),
   ];
-  const names = (f: Partial<typeof NO_FILTER>) => filterItems(items, places, { ...NO_FILTER, ...f }).map((i) => i.name);
+  const names = (f: Partial<typeof NO_FILTER>) =>
+    filterItems(items, places, { ...NO_FILTER, ...f }).map((i) => i.name);
 
   it("returns everything with no filter", () => {
     expect(names({})).toHaveLength(3);
@@ -102,21 +118,32 @@ describe("groupByLocation", () => {
 
   it("orders groups like the places tree and names the path", () => {
     const groups = groupByLocation(
-      [item({ name: "Rice", location_id: "s" }), item({ name: "Carrots", location_id: "d" }), item({ name: "Cheese", location_id: "f" })],
+      [
+        item({ name: "Rice", location_id: "s" }),
+        item({ name: "Carrots", location_id: "d" }),
+        item({ name: "Cheese", location_id: "f" }),
+      ],
       [shelf, drawer, fridge],
     );
     expect(groups.map((g) => g.label)).toEqual(["Fridge", "Fridge › Vegetable drawer", "Shelf"]);
   });
 
   it("sorts items by name and hides empty places", () => {
-    const groups = groupByLocation([item({ name: "b", location_id: "f" }), item({ name: "a", location_id: "f" })], [fridge, shelf]);
+    const groups = groupByLocation(
+      [item({ name: "b", location_id: "f" }), item({ name: "a", location_id: "f" })],
+      [fridge, shelf],
+    );
     expect(groups).toHaveLength(1);
     expect(groups[0]?.items.map((i) => i.name)).toEqual(["a", "b"]);
   });
 
   it("puts items without a known place last", () => {
     const groups = groupByLocation(
-      [item({ name: "x", location_id: null }), item({ name: "y", location_id: "gone" }), item({ location_id: "f" })],
+      [
+        item({ name: "x", location_id: null }),
+        item({ name: "y", location_id: "gone" }),
+        item({ location_id: "f" }),
+      ],
       [fridge],
     );
     expect(groups.map((g) => g.label)).toEqual(["Fridge", "No place"]);
@@ -135,9 +162,17 @@ describe("mergePatch", () => {
   });
 
   it("keeps the sooner expiry date", () => {
-    expect(mergePatch({ quantity: 1, expires_on: "2026-07-01" }, { expires_on: "2026-06-20" }).expires_on).toBe("2026-06-20");
-    expect(mergePatch({ quantity: 1, expires_on: "2026-06-20" }, { expires_on: "2026-07-01" }).expires_on).toBe("2026-06-20");
-    expect(mergePatch({ quantity: 1, expires_on: null }, { expires_on: "2026-07-01" }).expires_on).toBe("2026-07-01");
+    expect(
+      mergePatch({ quantity: 1, expires_on: "2026-07-01" }, { expires_on: "2026-06-20" })
+        .expires_on,
+    ).toBe("2026-06-20");
+    expect(
+      mergePatch({ quantity: 1, expires_on: "2026-06-20" }, { expires_on: "2026-07-01" })
+        .expires_on,
+    ).toBe("2026-06-20");
+    expect(
+      mergePatch({ quantity: 1, expires_on: null }, { expires_on: "2026-07-01" }).expires_on,
+    ).toBe("2026-07-01");
     expect(mergePatch({ quantity: 1, expires_on: "2026-07-01" }, {}).expires_on).toBe("2026-07-01");
     expect(mergePatch({ quantity: 1, expires_on: null }, {}).expires_on).toBeNull();
   });

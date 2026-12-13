@@ -84,27 +84,47 @@ function config(): Config {
     const baseUrl = process.env["AI_BASE_URL"]?.trim();
     const model = process.env["AI_MODEL"]?.trim();
     if (!baseUrl || !model) {
-      throw new AiError("AI_BASE_URL and AI_MODEL are required when AI_PROVIDER=openai-compatible.");
+      throw new AiError(
+        "AI_BASE_URL and AI_MODEL are required when AI_PROVIDER=openai-compatible.",
+      );
     }
     return { baseUrl, model, fallback: fallbackFor(model, false), apiKey };
   }
   if (provider === "anthropic") {
-    throw new AiError("AI_PROVIDER=anthropic is not implemented yet. Use gemini or openai-compatible.");
+    throw new AiError(
+      "AI_PROVIDER=anthropic is not implemented yet. Use gemini or openai-compatible.",
+    );
   }
-  throw new AiError(`Unknown AI_PROVIDER "${provider}". Use gemini, anthropic or openai-compatible.`);
+  throw new AiError(
+    `Unknown AI_PROVIDER "${provider}". Use gemini, anthropic or openai-compatible.`,
+  );
 }
 
-type Endpoint = { name: string; baseUrl: string; models: string[]; apiKey: string; gemini: boolean };
+type Endpoint = {
+  name: string;
+  baseUrl: string;
+  models: string[];
+  apiKey: string;
+  gemini: boolean;
+};
 type Candidate = { ep: Endpoint; model: string };
 
-const unique = (xs: (string | null | undefined | false)[]): string[] => [...new Set(xs.filter((x): x is string => !!x))];
+const unique = (xs: (string | null | undefined | false)[]): string[] => [
+  ...new Set(xs.filter((x): x is string => !!x)),
+];
 
 /** The main provider: the tier's model first, then the main model, then the fallback model. */
 function primaryEndpoint(tier: "light" | "main"): Endpoint {
   const c = config();
   const light = process.env["AI_LIGHT_MODEL"]?.trim();
   const gemini = (process.env["AI_PROVIDER"] ?? "gemini").trim().toLowerCase() === "gemini";
-  return { name: "main", baseUrl: c.baseUrl, models: unique([tier === "light" && light, c.model, c.fallback]), apiKey: c.apiKey, gemini };
+  return {
+    name: "main",
+    baseUrl: c.baseUrl,
+    models: unique([tier === "light" && light, c.model, c.fallback]),
+    apiKey: c.apiKey,
+    gemini,
+  };
 }
 
 /** AI_FB1_* .. AI_FB4_*: other providers, used only after the main one failed. A half-filled set is ignored. */
@@ -142,7 +162,8 @@ export function resetCooldowns(): void {
 /** The other providers do not know Gemini's thought signatures, so they are left out when the history goes there. */
 function withoutExtra(messages: ChatMessage[]): ChatMessage[] {
   return messages.map((m) => {
-    if (m.role !== "assistant" || !m.tool_calls?.some((c) => c.extra_content !== undefined)) return m;
+    if (m.role !== "assistant" || !m.tool_calls?.some((c) => c.extra_content !== undefined))
+      return m;
     return { ...m, tool_calls: m.tool_calls.map(({ extra_content: _drop, ...rest }) => rest) };
   });
 }
@@ -186,7 +207,13 @@ function reasoningEffort(): string | null {
   return (process.env["AI_PROVIDER"] ?? "gemini").trim().toLowerCase() === "gemini" ? "low" : null;
 }
 
-function requestBody(model: string, messages: ChatMessage[], tools: ToolDef[] | undefined, stream: boolean, effort: string | null) {
+function requestBody(
+  model: string,
+  messages: ChatMessage[],
+  tools: ToolDef[] | undefined,
+  stream: boolean,
+  effort: string | null,
+) {
   const body: Record<string, unknown> = { model, messages };
   if (stream) body["stream"] = true;
   if (effort) body["reasoning_effort"] = effort;
@@ -201,8 +228,14 @@ function requestBody(model: string, messages: ChatMessage[], tools: ToolDef[] | 
 }
 
 /** What went wrong with a request, as far as the provider tells us. */
-export type FailureKind = "quota" | "rate" | "overloaded" | "auth" | "model" | "timeout" | "network" | "other";
-export type Failure = { kind: FailureKind; status: number | null; retryAfterMs: number | null; detail: string };
+export type FailureKind =
+  "quota" | "rate" | "overloaded" | "auth" | "model" | "timeout" | "network" | "other";
+export type Failure = {
+  kind: FailureKind;
+  status: number | null;
+  retryAfterMs: number | null;
+  detail: string;
+};
 
 /** Only these are worth asking the same model again. */
 const RETRYABLE: ReadonlySet<FailureKind> = new Set(["rate", "overloaded", "timeout", "network"]);
@@ -212,7 +245,11 @@ const RETRYABLE: ReadonlySet<FailureKind> = new Set(["rate", "overloaded", "time
  * you (a limit of 0, or the daily limit used up: asking again is pointless), "rate" means too many requests per
  * minute (asking again a little later works).
  */
-export function classifyFailure(status: number, text: string, retryAfter: string | null = null): Failure {
+export function classifyFailure(
+  status: number,
+  text: string,
+  retryAfter: string | null = null,
+): Failure {
   const detail = text.replace(/\s+/g, " ").slice(0, 300);
   const secs = retryAfter ? Number(retryAfter) : NaN;
   const wait = Number.isFinite(secs) && secs >= 0 ? secs * 1000 : retryInMs(text);
@@ -220,12 +257,21 @@ export function classifyFailure(status: number, text: string, retryAfter: string
   if (status === 401 || status === 403) return { kind: "auth", ...base };
   if (status === 429) {
     // a limit of 0, a daily limit, or "retry in 6h" means asking again soon cannot work
-    const noAllowance = /limit:\s*0\b/i.test(text) || (wait !== null && wait > LONG_WAIT_MS) || (/PerDay|per day|billing/i.test(text) && !/PerMinute|per minute/i.test(text));
+    const noAllowance =
+      /limit:\s*0\b/i.test(text) ||
+      (wait !== null && wait > LONG_WAIT_MS) ||
+      (/PerDay|per day|billing/i.test(text) && !/PerMinute|per minute/i.test(text));
     return { kind: noAllowance ? "quota" : "rate", ...base };
   }
-  if (status === 404 || (status === 400 && /model/i.test(text) && /not found|not supported|does not exist|invalid/i.test(text)))
+  if (
+    status === 404 ||
+    (status === 400 &&
+      /model/i.test(text) &&
+      /not found|not supported|does not exist|invalid/i.test(text))
+  )
     return { kind: "model", ...base };
-  if (status === 408 || status >= 500) return { kind: status === 408 ? "timeout" : "overloaded", ...base };
+  if (status === 408 || status >= 500)
+    return { kind: status === 408 ? "timeout" : "overloaded", ...base };
   return { kind: "other", ...base };
 }
 
@@ -295,7 +341,14 @@ async function attempt(
       });
     } catch (e) {
       const timedOut = controller.signal.aborted;
-      return { failure: { kind: timedOut ? "timeout" : "network", status: null, retryAfterMs: null, detail: timedOut ? "no answer in time" : String(e).slice(0, 200) } };
+      return {
+        failure: {
+          kind: timedOut ? "timeout" : "network",
+          status: null,
+          retryAfterMs: null,
+          detail: timedOut ? "no answer in time" : String(e).slice(0, 200),
+        },
+      };
     } finally {
       clearTimeout(timer);
     }
@@ -308,7 +361,9 @@ async function attempt(
     }
     return { failure: classifyFailure(res.status, text, res.headers.get("retry-after")) };
   }
-  return { failure: { kind: "other", status: 400, retryAfterMs: null, detail: "rejected the request" } };
+  return {
+    failure: { kind: "other", status: 400, retryAfterMs: null, detail: "rejected the request" },
+  };
 }
 
 /**
@@ -319,21 +374,29 @@ async function attempt(
  * status code and the provider's message are logged (never the key). Throws an AiError that says what happened, what to
  * change and (`retryAt`) when asking again can work.
  */
-async function send(messages: ChatMessage[], tools: ToolDef[] | undefined, stream: boolean, opts: AiOptions = {}): Promise<{ res: Response; via: string }> {
+async function send(
+  messages: ChatMessage[],
+  tools: ToolDef[] | undefined,
+  stream: boolean,
+  opts: AiOptions = {},
+): Promise<{ res: Response; via: string }> {
   const tier = opts.tier ?? "main";
   const eps = [primaryEndpoint(tier), ...extraEndpoints(tier)];
   const pinned = eps.findIndex((e) => e.name === opts.pin);
-  if (pinned > 0) eps.unshift(...eps.splice(pinned, 1));              // the pinned provider goes first
+  if (pinned > 0) eps.unshift(...eps.splice(pinned, 1)); // the pinned provider goes first
   const all: Candidate[] = eps.flatMap((ep) => ep.models.map((model) => ({ ep, model })));
   const now = Date.now();
   const awake = all.filter((c) => (cooling.get(coolKey(c))?.until ?? 0) <= now);
   // Everything is cooling down: ask only the one that wakes first (a wrong guess must not lock the app for hours).
-  const earliest = [...all].sort((a, b) => (cooling.get(coolKey(a))?.until ?? 0) - (cooling.get(coolKey(b))?.until ?? 0))[0]!;
+  const earliest = [...all].sort(
+    (a, b) => (cooling.get(coolKey(a))?.until ?? 0) - (cooling.get(coolKey(b))?.until ?? 0),
+  )[0]!;
   const queue = awake.length ? awake : [earliest];
   const base = envMs("AI_RETRY_BASE_MS", 1000);
 
   const failures: { cand: Candidate; failure: Failure }[] = [];
-  for (const cand of all) {                                          // models skipped while cooling still count for the message
+  for (const cand of all) {
+    // models skipped while cooling still count for the message
     const c = cooling.get(coolKey(cand));
     if (c && c.until > now && !queue.includes(cand)) failures.push({ cand, failure: c.failure });
   }
@@ -343,20 +406,36 @@ async function send(messages: ChatMessage[], tools: ToolDef[] | undefined, strea
     const sent = ep.gemini ? messages : withoutExtra(messages);
     let last: Failure | null = null;
     for (let n = 1; n <= MAX_ATTEMPTS; n++) {
-      const out = await attempt(url, ep.apiKey, m, sent, tools, stream, ep.name === "main" ? undefined : null);
+      const out = await attempt(
+        url,
+        ep.apiKey,
+        m,
+        sent,
+        tools,
+        stream,
+        ep.name === "main" ? undefined : null,
+      );
       if ("res" in out) {
         if (failures.length) {
           const f = failures[0]!;
-          console.warn(`AI: "${f.cand.model}" failed (${f.failure.kind}, HTTP ${f.failure.status ?? "none"}); answered by ${ep.name === "main" ? "fallback" : `provider ${ep.name}`} "${m}".`);
+          console.warn(
+            `AI: "${f.cand.model}" failed (${f.failure.kind}, HTTP ${f.failure.status ?? "none"}); answered by ${ep.name === "main" ? "fallback" : `provider ${ep.name}`} "${m}".`,
+          );
         }
         cooling.delete(coolKey(cand));
         return { res: out.res, via: ep.name };
       }
       last = out.failure;
-      console.error(`AI provider error: model=${m} attempt=${n} kind=${last.kind} status=${last.status ?? "none"} ${last.detail}`);
-      if (last.kind === "auth" && ep.name === "main") throw new AiError(describeFailure(last, m), { kind: "auth" });
+      console.error(
+        `AI provider error: model=${m} attempt=${n} kind=${last.kind} status=${last.status ?? "none"} ${last.detail}`,
+      );
+      if (last.kind === "auth" && ep.name === "main")
+        throw new AiError(describeFailure(last, m), { kind: "auth" });
       if (!RETRYABLE.has(last.kind) || n === MAX_ATTEMPTS) break;
-      await sleep(Math.min(MAX_WAIT_MS, last.retryAfterMs ?? base * 2 ** (n - 1)) + Math.random() * base * 0.2);
+      await sleep(
+        Math.min(MAX_WAIT_MS, last.retryAfterMs ?? base * 2 ** (n - 1)) +
+          Math.random() * base * 0.2,
+      );
     }
     if (last!.kind === "quota") {
       const wait = Math.min(MAX_COOL_MS, Math.max(60_000, last!.retryAfterMs ?? DEFAULT_COOL_MS));
@@ -366,30 +445,46 @@ async function send(messages: ChatMessage[], tools: ToolDef[] | undefined, strea
   }
   const first = failures.find((f) => f.cand.ep.name === "main") ?? failures[0]!;
   const tried = failures.length > 1 ? failures[failures.length - 1]! : null;
-  const fallbackNote = tried && tried !== first
-    ? ` The fallback ${tried.cand.ep.name === "main" ? "model" : `provider ${tried.cand.ep.name}`} "${tried.cand.model}" failed too (${tried.failure.kind}${tried.failure.status ? `, HTTP ${tried.failure.status}` : ""}).`
-    : "";
+  const fallbackNote =
+    tried && tried !== first
+      ? ` The fallback ${tried.cand.ep.name === "main" ? "model" : `provider ${tried.cand.ep.name}`} "${tried.cand.model}" failed too (${tried.failure.kind}${tried.failure.status ? `, HTTP ${tried.failure.status}` : ""}).`
+      : "";
   // When can asking again work? Only for "no quota" / "too fast": the earliest time any candidate wakes up.
   const waits = failures.map((f) => {
-    if (f.failure.kind === "quota") return cooling.get(coolKey(f.cand))?.until ?? Date.now() + DEFAULT_COOL_MS;
+    if (f.failure.kind === "quota")
+      return cooling.get(coolKey(f.cand))?.until ?? Date.now() + DEFAULT_COOL_MS;
     if (f.failure.kind === "rate") return Date.now() + (f.failure.retryAfterMs ?? 30_000);
     return null;
   });
-  const retryAt = waits.length && waits.every((w) => w !== null) ? Math.min(...(waits as number[])) : undefined;
-  throw new AiError(describeFailure(first.failure, first.cand.model) + fallbackNote, { kind: first.failure.kind, ...(retryAt ? { retryAt } : {}) });
+  const retryAt =
+    waits.length && waits.every((w) => w !== null) ? Math.min(...(waits as number[])) : undefined;
+  throw new AiError(describeFailure(first.failure, first.cand.model) + fallbackNote, {
+    kind: first.failure.kind,
+    ...(retryAt ? { retryAt } : {}),
+  });
 }
 
 function toReply(content: string | null | undefined, rawCalls: ToolCall[] | undefined): ModelReply {
-  const toolCalls = Array.isArray(rawCalls) ? rawCalls.filter((c) => c && typeof c.function?.name === "string") : [];
+  const toolCalls = Array.isArray(rawCalls)
+    ? rawCalls.filter((c) => c && typeof c.function?.name === "string")
+    : [];
   const text = typeof content === "string" ? content.trim() : "";
   return {
-    message: { role: "assistant", content: content ?? null, ...(toolCalls.length ? { tool_calls: toolCalls } : {}) },
+    message: {
+      role: "assistant",
+      content: content ?? null,
+      ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
+    },
     text,
     toolCalls,
   };
 }
 
-export async function complete(messages: ChatMessage[], tools?: ToolDef[], opts?: AiOptions): Promise<ModelReply> {
+export async function complete(
+  messages: ChatMessage[],
+  tools?: ToolDef[],
+  opts?: AiOptions,
+): Promise<ModelReply> {
   const { res, via } = await send(messages, tools, false, opts);
   let json: Completion;
   try {
@@ -406,7 +501,12 @@ type StreamChunk = {
   choices?: {
     delta?: {
       content?: string | null;
-      tool_calls?: { index?: number; id?: string; extra_content?: unknown; function?: { name?: string; arguments?: string } }[];
+      tool_calls?: {
+        index?: number;
+        id?: string;
+        extra_content?: unknown;
+        function?: { name?: string; arguments?: string };
+      }[];
     };
   }[];
 };
@@ -415,7 +515,12 @@ type StreamChunk = {
  * Like `complete`, but asks the provider to stream: `onText` gets every piece of the answer text as it arrives, and the
  * finished reply (text and tool calls, put back together) is returned at the end.
  */
-export async function completeStream(messages: ChatMessage[], tools: ToolDef[] | undefined, onText: (delta: string) => void, opts?: AiOptions): Promise<ModelReply> {
+export async function completeStream(
+  messages: ChatMessage[],
+  tools: ToolDef[] | undefined,
+  onText: (delta: string) => void,
+  opts?: AiOptions,
+): Promise<ModelReply> {
   const { res, via } = await send(messages, tools, true, opts);
   if (!res.body) throw new AiError("The AI service sent an empty reply — please try again.");
   const acc = new StreamAccumulator(onText);
@@ -476,7 +581,12 @@ export class StreamAccumulator {
     }
     for (const tc of delta.tool_calls ?? []) {
       // some providers leave the index out: a new id starts a new call, no id continues the last one
-      const at = typeof tc.index === "number" ? tc.index : tc.id && !this.calls.some((c) => c.id === tc.id) ? this.calls.length : Math.max(0, this.calls.length - 1);
+      const at =
+        typeof tc.index === "number"
+          ? tc.index
+          : tc.id && !this.calls.some((c) => c.id === tc.id)
+            ? this.calls.length
+            : Math.max(0, this.calls.length - 1);
       const call = (this.calls[at] ??= { id: "", name: "", args: "" });
       if (tc.id) call.id = tc.id;
       if (tc.function?.name) call.name += tc.function.name;
@@ -503,7 +613,8 @@ export function extractJson(text: string): unknown {
   const t = text.replace(/```(?:json)?/gi, "").trim();
   const start = t.indexOf("{");
   const end = t.lastIndexOf("}");
-  if (start === -1 || end <= start) throw new AiError("The AI didn't return a plan — please try again.");
+  if (start === -1 || end <= start)
+    throw new AiError("The AI didn't return a plan — please try again.");
   try {
     return JSON.parse(t.slice(start, end + 1));
   } catch {

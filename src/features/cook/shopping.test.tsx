@@ -6,15 +6,26 @@ import type { PantryItem } from "@/features/pantry/model";
 import { lineStatus, type LineStatus, type Need } from "./can-cook";
 import { describeAdd, planShoppingAdd } from "./shopping";
 
-const need = (name: string, quantity = 1, unit: Need["unit"] = "pieces"): Need => ({ name, quantity, unit });
-const lines = (stock: PantryItem[], ...needs: Need[]): LineStatus[] => needs.map((n) => lineStatus(n, stock));
+const need = (name: string, quantity = 1, unit: Need["unit"] = "pieces"): Need => ({
+  name,
+  quantity,
+  unit,
+});
+const lines = (stock: PantryItem[], ...needs: Need[]): LineStatus[] =>
+  needs.map((n) => lineStatus(n, stock));
 
 describe("planShoppingAdd", () => {
-  const stock = [item({ name: "Schlagsahne", quantity: 200, unit: "ml" }), item({ name: "Mehl", quantity: 1, unit: "kg" })];
+  const stock = [
+    item({ name: "Schlagsahne", quantity: 200, unit: "ml" }),
+    item({ name: "Mehl", quantity: 1, unit: "kg" }),
+  ];
 
   it("adds a missing ingredient with its amount and unit", () => {
     const sel = lines(stock, need("Lachsfilet", 2, "pieces"));
-    expect(planShoppingAdd(sel, stock, [])).toEqual({ add: [{ name: "Lachsfilet", quantity: 2, unit: "pieces" }], skipped: [] });
+    expect(planShoppingAdd(sel, stock, [])).toEqual({
+      add: [{ name: "Lachsfilet", quantity: 2, unit: "pieces" }],
+      skipped: [],
+    });
   });
 
   it("skips what is in stock, by normalized name and synonyms (Sahne is Schlagsahne)", () => {
@@ -47,18 +58,25 @@ describe("planShoppingAdd", () => {
   it("adds only the amount that is still short when there is some in stock", () => {
     const some = [item({ name: "Zucker", quantity: 100, unit: "g" })];
     const sel = lines([], need("Zucker", 250, "g"));
-    expect(planShoppingAdd(sel, some, [])).toEqual({ add: [{ name: "Zucker", quantity: 150, unit: "g" }], skipped: [] });
+    expect(planShoppingAdd(sel, some, [])).toEqual({
+      add: [{ name: "Zucker", quantity: 150, unit: "g" }],
+      skipped: [],
+    });
   });
 
   it("checks the pantry as it is now, not as it was when the card was drawn", () => {
     const stale = lines([], need("Backpulver", 1, "pack")); // drawn when it was missing
     const nowInStock = [item({ name: "Backpulver", quantity: 2, unit: "pack" })];
-    expect(planShoppingAdd(stale, nowInStock, []).skipped).toEqual([{ name: "Backpulver", reason: "in-stock" }]);
+    expect(planShoppingAdd(stale, nowInStock, []).skipped).toEqual([
+      { name: "Backpulver", reason: "in-stock" },
+    ]);
   });
 
   it("counts a used-up entry as not in stock", () => {
     const empty = [item({ name: "Puderzucker", quantity: 0, unit: "g" })];
-    expect(planShoppingAdd(lines(empty, need("Puderzucker", 50, "g")), empty, []).add).toHaveLength(1);
+    expect(planShoppingAdd(lines(empty, need("Puderzucker", 50, "g")), empty, []).add).toHaveLength(
+      1,
+    );
   });
 
   it("adds nothing for nothing", () => {
@@ -69,10 +87,15 @@ describe("planShoppingAdd", () => {
 describe("describeAdd", () => {
   it("says what was added and what was skipped and why", () => {
     expect(describeAdd(2, [])).toBe("Added 2 to your shopping list.");
-    expect(describeAdd(1, [{ name: "Dill", reason: "on-list" }, { name: "Mehl", reason: "in-stock" }])).toBe(
-      "Added 1 to your shopping list. Skipped Dill (already on the list), Mehl (in stock).",
+    expect(
+      describeAdd(1, [
+        { name: "Dill", reason: "on-list" },
+        { name: "Mehl", reason: "in-stock" },
+      ]),
+    ).toBe("Added 1 to your shopping list. Skipped Dill (already on the list), Mehl (in stock).");
+    expect(describeAdd(0, [{ name: "Dill", reason: "on-list" }])).toBe(
+      "Nothing added. Skipped Dill (already on the list).",
     );
-    expect(describeAdd(0, [{ name: "Dill", reason: "on-list" }])).toBe("Nothing added. Skipped Dill (already on the list).");
   });
 });
 
@@ -86,14 +109,18 @@ vi.mock("./data", () => ({
   shoppingQuery: { queryKey: ["cook", "shopping"], queryFn: async () => listRows },
   useInvalidateCook: () => async () => {},
 }));
-vi.mock("@/features/pantry/data", () => ({ itemsQuery: { queryKey: ["pantry", "items"], queryFn: async () => pantryRows } }));
+vi.mock("@/features/pantry/data", () => ({
+  itemsQuery: { queryKey: ["pantry", "items"], queryFn: async () => pantryRows },
+}));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 describe("MissingToList", () => {
   async function show(missing: LineStatus[]) {
     const { MissingToList } = await import("./MissingToList");
     render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
         <MissingToList missing={missing} />
       </QueryClientProvider>,
     );
@@ -134,7 +161,9 @@ describe("MissingToList", () => {
     expect(screen.getByText("on your list")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Add selected to shopping list" }));
     await waitFor(() => expect(add).toHaveBeenCalledTimes(1));
-    expect((add.mock.calls[0] as unknown[])[0]).toEqual([{ name: "Mehl", quantity: 200, unit: "g" }]);
+    expect((add.mock.calls[0] as unknown[])[0]).toEqual([
+      { name: "Mehl", quantity: 200, unit: "g" },
+    ]);
   });
 
   it("skips an ingredient that is in stock by the time the button is pressed", async () => {
@@ -144,6 +173,8 @@ describe("MissingToList", () => {
     await show(lines([], need("Backpulver", 1, "pack"), need("Mehl", 200, "g")));
     fireEvent.click(screen.getByRole("button", { name: "Add selected to shopping list" }));
     await waitFor(() => expect(add).toHaveBeenCalledTimes(1));
-    expect((add.mock.calls[0] as unknown[])[0]).toEqual([{ name: "Mehl", quantity: 200, unit: "g" }]);
+    expect((add.mock.calls[0] as unknown[])[0]).toEqual([
+      { name: "Mehl", quantity: 200, unit: "g" },
+    ]);
   });
 });

@@ -2,12 +2,20 @@ import { DEFAULT_ACCEPTS } from "./categories";
 import type { LocationKind, PantryLocation } from "./model";
 
 /** A place in the default template. Children list their parent by name. `accepts` lists the categories it takes. */
-export type DefaultLocation = { name: string; kind: LocationKind; parent?: string; accepts?: readonly string[] };
+export type DefaultLocation = {
+  name: string;
+  kind: LocationKind;
+  parent?: string;
+  accepts?: readonly string[];
+};
 
 /** The categories a place of this name accepts by default (empty for places the defaults do not know). */
 export const defaultAccepts = (name: string): string[] => [...(DEFAULT_ACCEPTS[name] ?? [])];
 
-const withAccepts = (l: Omit<DefaultLocation, "accepts">): DefaultLocation => ({ ...l, accepts: defaultAccepts(l.name) });
+const withAccepts = (l: Omit<DefaultLocation, "accepts">): DefaultLocation => ({
+  ...l,
+  accepts: defaultAccepts(l.name),
+});
 
 const BASE_LOCATIONS: readonly Omit<DefaultLocation, "accepts">[] = [
   { name: "Fridge", kind: "fridge" },
@@ -24,10 +32,14 @@ const BASE_LOCATIONS: readonly Omit<DefaultLocation, "accepts">[] = [
 export const DEFAULT_LOCATIONS: readonly DefaultLocation[] = BASE_LOCATIONS.map(withAccepts);
 
 /** True when the place lists this category. */
-export const accepts = (l: Pick<PantryLocation, "accepts">, category: string): boolean => (l.accepts ?? []).includes(category);
+export const accepts = (l: Pick<PantryLocation, "accepts">, category: string): boolean =>
+  (l.accepts ?? []).includes(category);
 
 /** Places that accept a category, in tree order. */
-export function placesAccepting(locations: readonly PantryLocation[], category: string): PantryLocation[] {
+export function placesAccepting(
+  locations: readonly PantryLocation[],
+  category: string,
+): PantryLocation[] {
   return sortLocations(locations).filter((l) => accepts(l, category));
 }
 
@@ -44,7 +56,11 @@ export function pickPlace(
   const candidates = placesAccepting(locations, category);
   const first = (wantedKind && candidates.find((l) => l.kind === wantedKind)) || candidates[0];
   if (first) return first;
-  return (wantedKind && firstOfKind(locations, wantedKind)) || (fallbackKind && firstOfKind(locations, fallbackKind)) || null;
+  return (
+    (wantedKind && firstOfKind(locations, wantedKind)) ||
+    (fallbackKind && firstOfKind(locations, fallbackKind)) ||
+    null
+  );
 }
 
 /** Places ordered as a tree: each parent followed by its children, both by position then name. */
@@ -57,7 +73,9 @@ export function sortLocations(locations: readonly PantryLocation[]): PantryLocat
   }
   const out: PantryLocation[] = [];
   const walk = (parent: string | null) => {
-    const kids = [...(byParent.get(parent) ?? [])].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name));
+    const kids = [...(byParent.get(parent) ?? [])].sort(
+      (a, b) => a.position - b.position || a.name.localeCompare(b.name),
+    );
     for (const k of kids) {
       out.push(k);
       walk(k.id);
@@ -98,6 +116,9 @@ export function descendantIds(locations: readonly PantryLocation[], id: string):
 }
 
 /** First place of the given kind (top level first), or undefined. */
-export function firstOfKind(locations: readonly PantryLocation[], kind: LocationKind): PantryLocation | undefined {
+export function firstOfKind(
+  locations: readonly PantryLocation[],
+  kind: LocationKind,
+): PantryLocation | undefined {
   return sortLocations(locations).find((l) => l.kind === kind);
 }

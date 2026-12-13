@@ -1,9 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { MAX_AI_LINES, SYSTEM_PROMPT, parseSuggestions, textsToSend, userPrompt } from "./ai-suggest";
+import {
+  MAX_AI_LINES,
+  SYSTEM_PROMPT,
+  parseSuggestions,
+  textsToSend,
+  userPrompt,
+} from "./ai-suggest";
 
 describe("textsToSend", () => {
   it("sends normalized text without prices, weights or tax letters", () => {
-    expect(textsToSend(["HAEHNCHENBRUSTF 400G 4,99 B", "Käse 1,99 A"])).toEqual(["HAEHNCHENBRUSTF", "KAESE"]);
+    expect(textsToSend(["HAEHNCHENBRUSTF 400G 4,99 B", "Käse 1,99 A"])).toEqual([
+      "HAEHNCHENBRUSTF",
+      "KAESE",
+    ]);
   });
 
   it("drops duplicates and empty texts", () => {
@@ -11,7 +20,10 @@ describe("textsToSend", () => {
   });
 
   it("caps the number of lines", () => {
-    const many = Array.from({ length: MAX_AI_LINES + 10 }, (_, i) => `PRODUKT${String.fromCharCode(65 + (i % 26))}${"X".repeat(i)}`);
+    const many = Array.from(
+      { length: MAX_AI_LINES + 10 },
+      (_, i) => `PRODUKT${String.fromCharCode(65 + (i % 26))}${"X".repeat(i)}`,
+    );
     expect(textsToSend(many)).toHaveLength(MAX_AI_LINES);
   });
 
@@ -32,19 +44,40 @@ describe("parseSuggestions", () => {
 
   it("reads valid items", () => {
     const out = parseSuggestions(
-      { items: [{ text: "HAEHNCHENBRUSTF", name: "Chicken breast", category: "meat", place: "fridge" }] },
+      {
+        items: [
+          { text: "HAEHNCHENBRUSTF", name: "Chicken breast", category: "meat", place: "fridge" },
+        ],
+      },
       asked,
     );
-    expect(out).toEqual([{ text: "HAEHNCHENBRUSTF", name: "Chicken breast", category: "meat", kind: "fridge" }]);
+    expect(out).toEqual([
+      { text: "HAEHNCHENBRUSTF", name: "Chicken breast", category: "meat", kind: "fridge" },
+    ]);
   });
 
   it("is forgiving about case and spacing, strict about what it accepts", () => {
-    const out = parseSuggestions({ items: [{ text: " haehnchenbrustf ", name: " Chicken ", category: "MEAT", place: "Fridge" }] }, asked);
-    expect(out[0]).toMatchObject({ text: "HAEHNCHENBRUSTF", name: "Chicken", category: "meat", kind: "fridge" });
+    const out = parseSuggestions(
+      {
+        items: [
+          { text: " haehnchenbrustf ", name: " Chicken ", category: "MEAT", place: "Fridge" },
+        ],
+      },
+      asked,
+    );
+    expect(out[0]).toMatchObject({
+      text: "HAEHNCHENBRUSTF",
+      name: "Chicken",
+      category: "meat",
+      kind: "fridge",
+    });
   });
 
   it("turns unknown categories into other and unknown places into none", () => {
-    const out = parseSuggestions({ items: [{ text: "KAESE", name: "Cheese", category: "dairy products", place: "attic" }] }, asked);
+    const out = parseSuggestions(
+      { items: [{ text: "KAESE", name: "Cheese", category: "dairy products", place: "attic" }] },
+      asked,
+    );
     expect(out[0]).toMatchObject({ category: "other", kind: null });
   });
 
@@ -65,12 +98,18 @@ describe("parseSuggestions", () => {
     expect(out.map((s) => s.name)).toEqual(["Cheese"]);
   });
 
-  it.each([[null], [undefined], [{}], [{ items: "no" }], [[]], ["text"], [5]])("returns nothing for %j", (v) => {
-    expect(parseSuggestions(v, asked)).toEqual([]);
-  });
+  it.each([[null], [undefined], [{}], [{ items: "no" }], [[]], ["text"], [5]])(
+    "returns nothing for %j",
+    (v) => {
+      expect(parseSuggestions(v, asked)).toEqual([]);
+    },
+  );
 
   it("limits the length of names", () => {
-    const out = parseSuggestions({ items: [{ text: "KAESE", name: "x".repeat(500), category: "dairy", place: "fridge" }] }, asked);
+    const out = parseSuggestions(
+      { items: [{ text: "KAESE", name: "x".repeat(500), category: "dairy", place: "fridge" }] },
+      asked,
+    );
     expect(out[0]?.name).toHaveLength(120);
   });
 });

@@ -75,7 +75,16 @@ export function KitchenScene(p: SceneProps) {
   const zoomed = zoomedKey(view);
   const active = activeKey(view);
   const zoomedSpot = layout.hotspots.find((h) => h.key === zoomed);
-  const target = zoomedSpot ? zoomBox(zoomedSpot, aspect, room, undefined, undefined, size.height > 0 ? TITLE_BAND / size.height : 0) : idleBox(room, aspect, pan);
+  const target = zoomedSpot
+    ? zoomBox(
+        zoomedSpot,
+        aspect,
+        room,
+        undefined,
+        undefined,
+        size.height > 0 ? TITLE_BAND / size.height : 0,
+      )
+    : idleBox(room, aspect, pan);
   const box = useAnimatedBox(target, panning ? 0 : ms);
   const pxPerUnit = size.width > 0 ? size.width / box.width : 0;
 
@@ -274,7 +283,10 @@ export function KitchenScene(p: SceneProps) {
           >
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <span data-overlay-text className="rounded-full bg-background/90 px-3 py-1.5 text-sm font-medium shadow">
+          <span
+            data-overlay-text
+            className="rounded-full bg-background/90 px-3 py-1.5 text-sm font-medium shadow"
+          >
             {zoomedSpot.name}
           </span>
         </div>

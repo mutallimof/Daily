@@ -41,7 +41,9 @@ const KCAL = ["1008", "2047", "2048"]; // Energy; Atwater general; Atwater speci
 const PROTEIN = "1003";
 
 export function loadFoods(dir) {
-  const foods = readCsv(join(dir, "food.csv")).filter((f) => f.data_type === "foundation_food" || f.data_type === "sr_legacy_food");
+  const foods = readCsv(join(dir, "food.csv")).filter(
+    (f) => f.data_type === "foundation_food" || f.data_type === "sr_legacy_food",
+  );
   const ids = new Set(foods.map((f) => f.fdc_id));
   const amounts = new Map();
   for (const n of readCsv(join(dir, "food_nutrient.csv"))) {
@@ -55,7 +57,10 @@ export function loadFoods(dir) {
     if (!ids.has(p.fdc_id)) continue;
     const list = portions.get(p.fdc_id) ?? [];
     const amount = Number(p.amount) || 1;
-    list.push({ label: p.portion_description || p.modifier, grams: Number(p.gram_weight) / amount });
+    list.push({
+      label: p.portion_description || p.modifier,
+      grams: Number(p.gram_weight) / amount,
+    });
     portions.set(p.fdc_id, list);
   }
   const out = new Map();

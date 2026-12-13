@@ -22,7 +22,11 @@ export type PlanLine = {
 };
 
 /** Rows for the confirmation screen. Each starts at the amount the recipe needs, or all there is if that is less. */
-export function planLines(needs: readonly Need[], items: readonly PantryItem[], factor: number): PlanLine[] {
+export function planLines(
+  needs: readonly Need[],
+  items: readonly PantryItem[],
+  factor: number,
+): PlanLine[] {
   return needs.map((need, index) => {
     const status = lineStatus(need, items, factor);
     const wanted = roundQty(need.quantity * factor);
@@ -52,7 +56,10 @@ export type Change = { id: string; name: string; unit: Unit; before: number; aft
 
 /** Soonest expiry first (items with no date last), then the oldest. */
 function useOrder(a: PantryItem, b: PantryItem): number {
-  return (a.expires_on ?? "9999").localeCompare(b.expires_on ?? "9999") || a.added_at.localeCompare(b.added_at);
+  return (
+    (a.expires_on ?? "9999").localeCompare(b.expires_on ?? "9999") ||
+    a.added_at.localeCompare(b.added_at)
+  );
 }
 
 /** Turns the confirmed rows into changes to pantry items, taking from items that expire first. Rows that skip or have 0 are ignored. */
@@ -77,5 +84,11 @@ export function changesFor(lines: readonly PlanLine[], items: readonly PantryIte
   }
   return items
     .filter((i) => (left.get(i.id) ?? i.quantity) !== i.quantity)
-    .map((i) => ({ id: i.id, name: i.name, unit: i.unit as Unit, before: i.quantity, after: left.get(i.id) ?? i.quantity }));
+    .map((i) => ({
+      id: i.id,
+      name: i.name,
+      unit: i.unit as Unit,
+      before: i.quantity,
+      after: left.get(i.id) ?? i.quantity,
+    }));
 }

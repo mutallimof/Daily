@@ -24,6 +24,14 @@ describe("NUTRITION_SEED", () => {
 
   it("covers the basics", () => {
     const names = new Set(NUTRITION_SEED.map((r) => r.name));
-    for (const n of ["Eggs", "Butter", "Long-grain rice", "Chicken breast", "Whole milk", "Olive oil"]) expect(names).toContain(n);
+    for (const n of [
+      "Eggs",
+      "Butter",
+      "Long-grain rice",
+      "Chicken breast",
+      "Whole milk",
+      "Olive oil",
+    ])
+      expect(names).toContain(n);
   });
 });

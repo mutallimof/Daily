@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { UNDO_MINUTES, activeMeals, canUndo, lastDays, perPortion, portionsOf, recentMeals, todayTotals, weekSummary, type CookedLog } from "./cooked";
+import {
+  UNDO_MINUTES,
+  activeMeals,
+  canUndo,
+  lastDays,
+  perPortion,
+  portionsOf,
+  recentMeals,
+  todayTotals,
+  weekSummary,
+  type CookedLog,
+} from "./cooked";
 
 let n = 0;
 function log(p: Partial<CookedLog> = {}): CookedLog {
@@ -38,11 +49,15 @@ describe("canUndo", () => {
   it("is open for a few minutes after cooking", () => {
     const l = log({ cooked_at: "2026-03-10T17:55:00" });
     expect(canUndo(l, now)).toBe(true);
-    expect(canUndo(log({ cooked_at: `2026-03-10T17:${60 - UNDO_MINUTES - 1}:00` }), now)).toBe(false);
+    expect(canUndo(log({ cooked_at: `2026-03-10T17:${60 - UNDO_MINUTES - 1}:00` }), now)).toBe(
+      false,
+    );
   });
 
   it("is closed once undone", () => {
-    expect(canUndo(log({ cooked_at: "2026-03-10T17:59:00", undone_at: "2026-03-10T17:59:30" }), now)).toBe(false);
+    expect(
+      canUndo(log({ cooked_at: "2026-03-10T17:59:00", undone_at: "2026-03-10T17:59:30" }), now),
+    ).toBe(false);
   });
 });
 
@@ -53,15 +68,33 @@ describe("todayTotals", () => {
       log({ kcal: 500, protein_g: 20.5, kcal_missing: 2, cooked_at: "2026-03-10T09:00:00" }),
       log({ kcal: 900, protein_g: 40, cooked_at: "2026-03-09T20:00:00" }),
     ];
-    expect(todayTotals(logs, now)).toEqual({ meals: 2, kcal: 1300, protein_g: 50.5, carbs_g: null, fat_g: null, missing: 2 });
+    expect(todayTotals(logs, now)).toEqual({
+      meals: 2,
+      kcal: 1300,
+      protein_g: 50.5,
+      carbs_g: null,
+      fat_g: null,
+      missing: 2,
+    });
   });
 
   it("does not count undone meals", () => {
-    expect(todayTotals([log({ undone_at: "2026-03-10T12:01:00" })], now)).toEqual({ meals: 0, kcal: 0, protein_g: 0, carbs_g: null, fat_g: null, missing: 0 });
+    expect(todayTotals([log({ undone_at: "2026-03-10T12:01:00" })], now)).toEqual({
+      meals: 0,
+      kcal: 0,
+      protein_g: 0,
+      carbs_g: null,
+      fat_g: null,
+      missing: 0,
+    });
   });
 
   it("treats a meal without numbers as zero", () => {
-    expect(todayTotals([log({ kcal: null, protein_g: null })], now)).toMatchObject({ meals: 1, kcal: 0, protein_g: 0 });
+    expect(todayTotals([log({ kcal: null, protein_g: null })], now)).toMatchObject({
+      meals: 1,
+      kcal: 0,
+      protein_g: 0,
+    });
   });
 });
 
@@ -69,7 +102,11 @@ describe("carbs and fat", () => {
   it("are summed only from meals that have them, and are null when none does", () => {
     const withMacros = [log({ carbs_g: 90, fat_g: 14 }), log({ carbs_g: 30.5, fat_g: 6 })];
     expect(todayTotals(withMacros, now)).toMatchObject({ carbs_g: 120.5, fat_g: 20 });
-    expect(todayTotals([...withMacros, log()], now)).toMatchObject({ meals: 3, carbs_g: 120.5, fat_g: 20 });
+    expect(todayTotals([...withMacros, log()], now)).toMatchObject({
+      meals: 3,
+      carbs_g: 120.5,
+      fat_g: 20,
+    });
     expect(todayTotals([log()], now)).toMatchObject({ carbs_g: null, fat_g: null });
   });
 });
@@ -94,12 +131,25 @@ describe("the last 7 days", () => {
     log({ kcal: 500, protein_g: 20, carbs_g: 50, fat_g: 10, cooked_at: "2026-03-10T08:00:00" }),
     log({ kcal: 900, protein_g: 40, cooked_at: "2026-03-07T20:00:00" }),
     log({ kcal: 999, protein_g: 99, cooked_at: "2026-03-03T20:00:00" }), // 7 days back: outside
-    log({ kcal: 400, protein_g: 10, cooked_at: "2026-03-09T20:00:00", undone_at: "2026-03-09T20:01:00" }),
+    log({
+      kcal: 400,
+      protein_g: 10,
+      cooked_at: "2026-03-09T20:00:00",
+      undone_at: "2026-03-09T20:01:00",
+    }),
   ];
 
   it("gives seven days, oldest first, today last, with zeros for empty days", () => {
     const days = lastDays(logs, now);
-    expect(days.map((d) => d.key)).toEqual(["2026-03-04", "2026-03-05", "2026-03-06", "2026-03-07", "2026-03-08", "2026-03-09", "2026-03-10"]);
+    expect(days.map((d) => d.key)).toEqual([
+      "2026-03-04",
+      "2026-03-05",
+      "2026-03-06",
+      "2026-03-07",
+      "2026-03-08",
+      "2026-03-09",
+      "2026-03-10",
+    ]);
     expect(days.map((d) => d.kcal)).toEqual([0, 0, 0, 900, 0, 0, 1200]);
     expect(days[6]).toMatchObject({ meals: 2, protein_g: 50, carbs_g: 130, fat_g: 30 });
     expect(days[5]).toMatchObject({ meals: 0, kcal: 0, carbs_g: null });
@@ -117,6 +167,10 @@ describe("the last 7 days", () => {
   });
 
   it("is empty-safe", () => {
-    expect(weekSummary(lastDays([], now))).toMatchObject({ activeDays: 0, averageKcal: 0, total: { kcal: 0, carbs_g: null } });
+    expect(weekSummary(lastDays([], now))).toMatchObject({
+      activeDays: 0,
+      averageKcal: 0,
+      total: { kcal: 0, carbs_g: null },
+    });
   });
 });

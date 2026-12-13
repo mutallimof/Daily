@@ -18,7 +18,9 @@ import { loadFoods } from "./fdc.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const [foundationDir, srDir] = process.argv.slice(2);
 if (!foundationDir || !srDir) {
-  console.error("usage: node scripts/nutrition-import/build.mjs <Foundation Foods folder> <SR Legacy folder>");
+  console.error(
+    "usage: node scripts/nutrition-import/build.mjs <Foundation Foods folder> <SR Legacy folder>",
+  );
   process.exit(1);
 }
 const data = { foundation: loadFoods(foundationDir), sr: loadFoods(srDir) };
@@ -34,9 +36,16 @@ const rows = [];
 for (const f of JSON.parse(readFileSync(join(here, "foods.json"), "utf8"))) {
   const food = data[f.dataset]?.get(f.fdc);
   if (!food) fail(`${f.name}: FoodData Central id ${f.fdc} not found in ${f.dataset}`);
-  if (food.kcal === undefined || food.protein === undefined) fail(`${f.name}: ${f.fdc} has no energy or protein`);
+  if (food.kcal === undefined || food.protein === undefined)
+    fail(`${f.name}: ${f.fdc} has no energy or protein`);
   const source = `USDA FoodData Central ${label[f.dataset]}, ${f.fdc}: ${food.description}`;
-  rows.push({ name: f.name, basis: "100g", kcal: round(food.kcal), protein_g: round(food.protein), source });
+  rows.push({
+    name: f.name,
+    basis: "100g",
+    kcal: round(food.kcal),
+    protein_g: round(food.protein),
+    source,
+  });
   if (f.ml) {
     const cup = food.portions.find((p) => p.label === "cup");
     if (!cup) fail(`${f.name}: no "cup" portion to derive per 100 ml`);
@@ -51,7 +60,10 @@ for (const f of JSON.parse(readFileSync(join(here, "foods.json"), "utf8"))) {
   }
   if (f.piece) {
     const portion = food.portions.find((p) => p.label.startsWith(f.piece));
-    if (!portion) fail(`${f.name}: no portion starting with "${f.piece}" (have: ${food.portions.map((p) => p.label).join(", ")})`);
+    if (!portion)
+      fail(
+        `${f.name}: no portion starting with "${f.piece}" (have: ${food.portions.map((p) => p.label).join(", ")})`,
+      );
     rows.push({
       name: f.name,
       basis: "piece",

@@ -2,7 +2,14 @@ import type { Tables } from "@/integrations/supabase/types";
 import { normalizeReceiptText } from "./normalize";
 import { isIconKey } from "./icons/registry";
 import { legacyCategory } from "./categories";
-import { isCategory, isLocationKind, isUnit, type Category, type LocationKind, type Unit } from "./model";
+import {
+  isCategory,
+  isLocationKind,
+  isUnit,
+  type Category,
+  type LocationKind,
+  type Unit,
+} from "./model";
 
 export type Alias = Tables<"product_aliases">;
 
@@ -20,7 +27,8 @@ export type AliasDraft = {
 };
 
 /** Identity of an alias: normalized text plus store (a missing store is its own value). */
-export const aliasKey = (a: { raw_text: string; store: string | null }) => `${a.store ?? ""}|${a.raw_text}`;
+export const aliasKey = (a: { raw_text: string; store: string | null }) =>
+  `${a.store ?? ""}|${a.raw_text}`;
 
 export const cleanStore = (s: unknown): string | null => {
   const t = typeof s === "string" ? s.trim().toLowerCase().slice(0, 60) : "";
@@ -33,21 +41,25 @@ export function toDraft(input: unknown): AliasDraft | string {
   const o = input as Record<string, unknown>;
   const raw_text = normalizeReceiptText(typeof o["raw_text"] === "string" ? o["raw_text"] : "");
   if (!raw_text) return "raw_text is empty";
-  const product_name = typeof o["product_name"] === "string" ? o["product_name"].trim().slice(0, 120) : "";
+  const product_name =
+    typeof o["product_name"] === "string" ? o["product_name"].trim().slice(0, 120) : "";
   if (!product_name) return "product_name is empty";
 
   const rawCategory = o["category"] ?? "other";
   const category = typeof rawCategory === "string" ? legacyCategory(rawCategory) : rawCategory;
   if (!isCategory(category)) return `unknown category "${String(category)}"`;
   const kind = o["default_location_kind"] ?? null;
-  if (kind !== null && !isLocationKind(kind)) return `unknown default_location_kind "${String(kind)}"`;
+  if (kind !== null && !isLocationKind(kind))
+    return `unknown default_location_kind "${String(kind)}"`;
   const unit = o["default_unit"] ?? "pieces";
   if (!isUnit(unit)) return `unknown default_unit "${String(unit)}"`;
   const qty = o["default_quantity"] ?? null;
-  if (qty !== null && !(typeof qty === "number" && Number.isFinite(qty) && qty > 0)) return "default_quantity must be a number above 0";
+  if (qty !== null && !(typeof qty === "number" && Number.isFinite(qty) && qty > 0))
+    return "default_quantity must be a number above 0";
 
   const icon = o["icon"];
-  if (icon !== undefined && icon !== null && !isIconKey(icon)) return `unknown icon "${String(icon)}"`;
+  if (icon !== undefined && icon !== null && !isIconKey(icon))
+    return `unknown icon "${String(icon)}"`;
 
   return {
     raw_text,
@@ -70,7 +82,8 @@ export function parseAliasFile(text: string): { drafts: AliasDraft[]; errors: st
     return { drafts: [], errors: ["The file is not valid JSON."] };
   }
   const list = Array.isArray(json) ? json : (json as { aliases?: unknown } | null)?.aliases;
-  if (!Array.isArray(list)) return { drafts: [], errors: ['Expected a list, or an object with an "aliases" list.'] };
+  if (!Array.isArray(list))
+    return { drafts: [], errors: ['Expected a list, or an object with an "aliases" list.'] };
 
   const byKey = new Map<string, AliasDraft>();
   const errors: string[] = [];
@@ -84,7 +97,10 @@ export function parseAliasFile(text: string): { drafts: AliasDraft[]; errors: st
 
 export function exportAliases(aliases: readonly Alias[]): string {
   const rows = [...aliases]
-    .sort((a, b) => a.raw_text.localeCompare(b.raw_text) || (a.store ?? "").localeCompare(b.store ?? ""))
+    .sort(
+      (a, b) =>
+        a.raw_text.localeCompare(b.raw_text) || (a.store ?? "").localeCompare(b.store ?? ""),
+    )
     .map((a) => ({
       raw_text: a.raw_text,
       store: a.store,

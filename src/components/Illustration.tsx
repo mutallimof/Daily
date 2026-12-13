@@ -13,7 +13,10 @@ const FOOD: [RegExp, string][] = [
   [/ei\b|eier|egg|omelett|toast|brot|bread|frühstück|breakfast|rührei/i, "egg"],
   [/fisch|lachs|salmon|fish|thunfisch|tuna|garnele|shrimp/i, "fish"],
   [/reis|rice|risotto|sushi/i, "rice"],
-  [/pfannkuchen|pancake|waffel|kuchen|cake|dessert|joghurt|yogurt|müsli|muesli|oat|haferflocken|porridge|beere|berry|obst|fruit|traube|nektarine|apfel|apple/i, "sweet"],
+  [
+    /pfannkuchen|pancake|waffel|kuchen|cake|dessert|joghurt|yogurt|müsli|muesli|oat|haferflocken|porridge|beere|berry|obst|fruit|traube|nektarine|apfel|apple/i,
+    "sweet",
+  ],
   [/hähnchen|huhn|chicken|fleisch|beef|rind|schwein|pork|steak|burger|pute|turkey|hack/i, "meat"],
 ];
 
@@ -44,14 +47,33 @@ const DISHES: Record<string, ReactNode> = {
       <circle cx="48" cy="55" r="3" fill="#7BA05B" />
       <circle cx="68" cy="57" r="2.5" fill="#7BA05B" />
       <circle cx="75" cy="54" r="2" fill="#F6E7C8" />
-      <path d="M46 36c-4-5 4-8 0-13M60 38c-4-5 4-8 0-13M74 36c-4-5 4-8 0-13" stroke="#fff" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.8" />
+      <path
+        d="M46 36c-4-5 4-8 0-13M60 38c-4-5 4-8 0-13M74 36c-4-5 4-8 0-13"
+        stroke="#fff"
+        strokeWidth="3"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.8"
+      />
     </>
   ),
   pasta: (
     <>
       {plate}
-      <path d="M36 64c4-14 20-18 28-12 8 6 2 16-8 14s-10-12 0-12 14 8 22 4" stroke="#EDC25B" strokeWidth="5" strokeLinecap="round" fill="none" />
-      <path d="M42 62c10 6 24 8 36-2" stroke="#E2AE3D" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path
+        d="M36 64c4-14 20-18 28-12 8 6 2 16-8 14s-10-12 0-12 14 8 22 4"
+        stroke="#EDC25B"
+        strokeWidth="5"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M42 62c10 6 24 8 36-2"
+        stroke="#E2AE3D"
+        strokeWidth="3"
+        strokeLinecap="round"
+        fill="none"
+      />
       <circle cx="58" cy="52" r="6" fill="#D9503B" />
       <path d="M62 44c4-1 7 1 8 4-4 0-7-1-8-4z" fill="#6D9A4E" />
     </>
@@ -64,23 +86,56 @@ const DISHES: Record<string, ReactNode> = {
       <circle cx="62" cy="50" r="3" fill="#F2B632" />
       <circle cx="78" cy="53" r="5" fill="#8A4F7D" />
       <circle cx="54" cy="58" r="3" fill="#F2B632" />
-      <path d="M36 54c6-8 12-6 14 0M72 48c4-6 12-4 12 2" stroke="#5E8C3A" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path
+        d="M36 54c6-8 12-6 14 0M72 48c4-6 12-4 12 2"
+        stroke="#5E8C3A"
+        strokeWidth="3"
+        strokeLinecap="round"
+        fill="none"
+      />
     </>
   ),
   egg: (
     <>
       {plate}
-      <path d="M40 64c-4-10 6-18 16-14s6 20-2 20-12-2-14-6z" fill="#fff" stroke="#E9E2D4" strokeWidth="1.5" />
+      <path
+        d="M40 64c-4-10 6-18 16-14s6 20-2 20-12-2-14-6z"
+        fill="#fff"
+        stroke="#E9E2D4"
+        strokeWidth="1.5"
+      />
       <circle cx="50" cy="60" r="6" fill="#F2B632" />
-      <rect x="66" y="52" width="24" height="18" rx="5" fill="#D9A560" transform="rotate(-8 78 61)" />
-      <rect x="69" y="55" width="18" height="12" rx="3" fill="#EAC083" transform="rotate(-8 78 61)" />
+      <rect
+        x="66"
+        y="52"
+        width="24"
+        height="18"
+        rx="5"
+        fill="#D9A560"
+        transform="rotate(-8 78 61)"
+      />
+      <rect
+        x="69"
+        y="55"
+        width="18"
+        height="12"
+        rx="3"
+        fill="#EAC083"
+        transform="rotate(-8 78 61)"
+      />
     </>
   ),
   fish: (
     <>
       {plate}
       <path d="M32 64c10-12 28-14 40-4l12-6v22l-12-6c-12 8-30 6-40-6z" fill="#F08A6B" />
-      <path d="M44 56c4 6 4 10 0 16M54 54c4 6 4 12 0 18" stroke="#F8B9A2" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+      <path
+        d="M44 56c4 6 4 10 0 16M54 54c4 6 4 12 0 18"
+        stroke="#F8B9A2"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        fill="none"
+      />
       <circle cx="40" cy="62" r="2" fill="#3A2A2E" />
       <circle cx="88" cy="58" r="8" fill="#F2D24B" />
       <circle cx="88" cy="58" r="4" fill="#F8E88A" />
@@ -105,14 +160,27 @@ const DISHES: Record<string, ReactNode> = {
       <ellipse cx="60" cy="44" rx="26" ry="8" fill="#EAC083" />
       <circle cx="52" cy="40" r="5" fill="#B4425E" />
       <circle cx="66" cy="38" r="5" fill="#8A4F7D" />
-      <path d="M60 40c4 2 4 8 0 10" stroke="#fff" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.7" />
+      <path
+        d="M60 40c4 2 4 8 0 10"
+        stroke="#fff"
+        strokeWidth="3"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.7"
+      />
     </>
   ),
   meat: (
     <>
       {plate}
       <path d="M34 62c-2-12 12-18 24-14 12 4 14 16 4 22s-26 6-28-8z" fill="#C9854F" />
-      <path d="M44 58c6-4 14-2 16 4" stroke="#E0A874" strokeWidth="3" strokeLinecap="round" fill="none" />
+      <path
+        d="M44 58c6-4 14-2 16 4"
+        stroke="#E0A874"
+        strokeWidth="3"
+        strokeLinecap="round"
+        fill="none"
+      />
       <circle cx="78" cy="58" r="6" fill="#E8893F" />
       <circle cx="86" cy="66" r="5" fill="#7BA05B" />
       <circle cx="74" cy="68" r="4" fill="#D9503B" />
@@ -131,7 +199,14 @@ const DISHES: Record<string, ReactNode> = {
 /** A dish drawn flat, sized by its parent. */
 export function FoodArt({ title, className }: { title: string; className?: string }) {
   return (
-    <svg viewBox="0 0 120 100" className={cn("h-full w-full", className)} role="img" aria-label="" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+    <svg
+      viewBox="0 0 120 100"
+      className={cn("h-full w-full", className)}
+      role="img"
+      aria-label=""
+      aria-hidden="true"
+      preserveAspectRatio="xMidYMid meet"
+    >
       {DISHES[foodKind(title)]}
     </svg>
   );
@@ -146,7 +221,10 @@ const GYM: [RegExp, string][] = [
   [/cardio|run|hiit|bike/i, "shoe"],
 ];
 export function gymKind(name: string, index = 0): string {
-  return GYM.find(([re]) => re.test(name))?.[1] ?? ["dumbbell", "barbell", "kettlebell", "pullup"][Math.abs(index) % 4]!;
+  return (
+    GYM.find(([re]) => re.test(name))?.[1] ??
+    ["dumbbell", "barbell", "kettlebell", "pullup"][Math.abs(index) % 4]!
+  );
 }
 
 const P = "var(--primary)";
@@ -172,7 +250,13 @@ const KIT: Record<string, ReactNode> = {
   ),
   kettlebell: (
     <>
-      <path d="M44 44c0-20 32-20 32 0" stroke={C} strokeWidth="8" strokeLinecap="round" fill="none" />
+      <path
+        d="M44 44c0-20 32-20 32 0"
+        stroke={C}
+        strokeWidth="8"
+        strokeLinecap="round"
+        fill="none"
+      />
       <circle cx="60" cy="70" r="26" fill={P} />
       <ellipse cx="50" cy="62" rx="6" ry="9" fill="#fff" opacity="0.25" />
     </>
@@ -183,7 +267,14 @@ const KIT: Record<string, ReactNode> = {
       <rect x="22" y="28" width="5" height="62" rx="2" fill={C} opacity="0.5" />
       <rect x="93" y="28" width="5" height="62" rx="2" fill={C} opacity="0.5" />
       <circle cx="60" cy="48" r="8" fill={P} />
-      <path d="M44 34l8 18M76 34l-8 18M52 58h16l-3 26h-10z" stroke={P} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" fill={P} />
+      <path
+        d="M44 34l8 18M76 34l-8 18M52 58h16l-3 26h-10z"
+        stroke={P}
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill={P}
+      />
     </>
   ),
   mat: (
@@ -191,22 +282,47 @@ const KIT: Record<string, ReactNode> = {
       <rect x="14" y="68" width="92" height="14" rx="7" fill={P} />
       <rect x="14" y="68" width="14" height="14" rx="7" fill={C} opacity="0.25" />
       <circle cx="60" cy="46" r="9" fill={C} />
-      <path d="M60 56v10M60 60l-14 6M60 60l14 6" stroke={C} strokeWidth="6" strokeLinecap="round" fill="none" />
+      <path
+        d="M60 56v10M60 60l-14 6M60 60l14 6"
+        stroke={C}
+        strokeWidth="6"
+        strokeLinecap="round"
+        fill="none"
+      />
     </>
   ),
   shoe: (
     <>
       <path d="M22 78c0-8 4-10 10-12l14-18c4 4 12 6 18 4l22 14c8 4 14 6 14 12v4H22z" fill={P} />
       <rect x="22" y="80" width="78" height="7" rx="3.5" fill={C} />
-      <path d="M52 56l6 6M62 60l6 6" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+      <path
+        d="M52 56l6 6M62 60l6 6"
+        stroke="#fff"
+        strokeWidth="3"
+        strokeLinecap="round"
+        opacity="0.8"
+      />
     </>
   ),
 };
 
 /** A piece of gym kit on a soft round or arched ground; the colours follow the current palette. */
-export function GymArt({ name, index = 0, className }: { name: string; index?: number; className?: string }) {
+export function GymArt({
+  name,
+  index = 0,
+  className,
+}: {
+  name: string;
+  index?: number;
+  className?: string;
+}) {
   return (
-    <svg viewBox="0 0 120 120" className={cn("h-full w-full", className)} aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <svg
+      viewBox="0 0 120 120"
+      className={cn("h-full w-full", className)}
+      aria-hidden="true"
+      preserveAspectRatio="xMidYMid slice"
+    >
       <rect width="120" height="120" fill="var(--primary-soft)" />
       <circle cx="60" cy="64" r="40" fill="var(--card)" opacity="0.55" />
       {KIT[gymKind(name, index)]}

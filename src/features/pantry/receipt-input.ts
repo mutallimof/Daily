@@ -22,7 +22,8 @@ export function pdfItemsToText(items: readonly PdfTextItem[]): string {
       let end = Number.NEGATIVE_INFINITY;
       for (const it of r.items.sort((a, b) => a.x - b.x)) {
         const gap = it.x - end;
-        text += text === "" ? it.str : gap > WIDE_GAP ? `  ${it.str}` : gap > 0.5 ? ` ${it.str}` : it.str;
+        text +=
+          text === "" ? it.str : gap > WIDE_GAP ? `  ${it.str}` : gap > 0.5 ? ` ${it.str}` : it.str;
         end = it.x + it.width;
       }
       return text.trim();
@@ -41,7 +42,7 @@ export function htmlToText(html: string): string {
   doc.querySelectorAll(BLOCKS).forEach((n) => n.append("\n"));
   return (doc.body.textContent ?? "")
     .split("\n")
-    .map((l) => l.replace(/[ \t ]+/g, " ").trim())
+    .map((l) => l.replace(/[ \t\u00A0]+/g, " ").trim())
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -68,7 +69,13 @@ async function pdfToText(file: File): Promise<string> {
     const content = await (await pdf.getPage(n)).getTextContent();
     const items: PdfTextItem[] = [];
     for (const it of content.items) {
-      if ("str" in it) items.push({ str: it.str, x: it.transform[4] ?? 0, y: it.transform[5] ?? 0, width: it.width });
+      if ("str" in it)
+        items.push({
+          str: it.str,
+          x: it.transform[4] ?? 0,
+          y: it.transform[5] ?? 0,
+          width: it.width,
+        });
     }
     pages.push(pdfItemsToText(items));
   }
@@ -83,10 +90,19 @@ export async function readReceiptFile(file: File): Promise<string> {
   const isHtml = file.type === "text/html" || /\.html?$/i.test(file.name);
   let text: string;
   try {
-    text = isPdf ? await pdfToText(file) : isHtml ? htmlToText(await readAsText(file)) : await readAsText(file);
+    text = isPdf
+      ? await pdfToText(file)
+      : isHtml
+        ? htmlToText(await readAsText(file))
+        : await readAsText(file);
   } catch {
     throw new Error("Could not read that file.");
   }
-  if (!text.trim()) throw new Error(isPdf ? "No text found in that PDF. Is it a scan? Try a photo instead." : "The file has no text.");
+  if (!text.trim())
+    throw new Error(
+      isPdf
+        ? "No text found in that PDF. Is it a scan? Try a photo instead."
+        : "The file has no text.",
+    );
   return text;
 }

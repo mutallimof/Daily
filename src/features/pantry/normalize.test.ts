@@ -57,7 +57,12 @@ describe("normalizeReceiptText", () => {
   });
 
   it("is idempotent", () => {
-    for (const s of ["Bio Vollmilch 3,5% 1L 1,15 B", "4008400 GOUDA 400G 3,99 A", "Käse Süß", "H-MILCH 1,5%"]) {
+    for (const s of [
+      "Bio Vollmilch 3,5% 1L 1,15 B",
+      "4008400 GOUDA 400G 3,99 A",
+      "Käse Süß",
+      "H-MILCH 1,5%",
+    ]) {
       expect(n(n(s))).toBe(n(s));
     }
   });

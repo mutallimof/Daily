@@ -1,5 +1,12 @@
 type Parsed =
-  | { ok: true; value: { height_cm: number | null; weight_kg: number | null; sessions_per_week: number | null } }
+  | {
+      ok: true;
+      value: {
+        height_cm: number | null;
+        weight_kg: number | null;
+        sessions_per_week: number | null;
+      };
+    }
   | { ok: false; error: string };
 
 function optionalNumber(raw: string, min: number, max: number): number | null | "bad" {

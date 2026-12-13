@@ -43,7 +43,10 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
-      <span aria-hidden="true" className="mx-auto -mb-1 -mt-2 h-1 w-10 rounded-full bg-input sm:hidden" />
+      <span
+        aria-hidden="true"
+        className="mx-auto -mb-1 -mt-2 h-1 w-10 rounded-full bg-input sm:hidden"
+      />
       {children}
       <DialogPrimitive.Close className="absolute right-2.5 top-2.5 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none">
         <X className="h-5 w-5" />

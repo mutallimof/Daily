@@ -41,12 +41,28 @@ afterAll(() => db.close());
 describe("migration 0016 meal_plan", () => {
   it("keeps one meal per day and slot, and keeps people apart", async () => {
     await as(ALICE);
-    await db.query("insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-09', 'dinner', 'Dal')", [ALICE]);
-    await expect(db.query("insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-09', 'dinner', 'Soup')", [ALICE])).rejects.toThrow();
-    await db.query("insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-09', 'lunch', 'Soup')", [ALICE]);
+    await db.query(
+      "insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-09', 'dinner', 'Dal')",
+      [ALICE],
+    );
+    await expect(
+      db.query(
+        "insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-09', 'dinner', 'Soup')",
+        [ALICE],
+      ),
+    ).rejects.toThrow();
+    await db.query(
+      "insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-09', 'lunch', 'Soup')",
+      [ALICE],
+    );
     await as(BOB);
     expect((await db.query("select * from meal_plan")).rows).toEqual([]);
-    await expect(db.query("insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-10', 'dinner', 'x')", [ALICE])).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-10', 'dinner', 'x')",
+        [ALICE],
+      ),
+    ).rejects.toThrow();
     await db.query("delete from meal_plan");
     await as(ALICE);
     expect((await db.query("select * from meal_plan")).rows).toHaveLength(2);
@@ -54,15 +70,35 @@ describe("migration 0016 meal_plan", () => {
 
   it("only accepts breakfast, lunch or dinner, a title and a sensible number of people", async () => {
     await as(ALICE);
-    await expect(db.query("insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-11', 'snack', 'x')", [ALICE])).rejects.toThrow();
-    await expect(db.query("insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-11', 'dinner', '  ')", [ALICE])).rejects.toThrow();
-    await expect(db.query("insert into meal_plan (user_id, day, slot, title, people) values ($1, '2026-03-11', 'dinner', 'x', 0)", [ALICE])).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-11', 'snack', 'x')",
+        [ALICE],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into meal_plan (user_id, day, slot, title) values ($1, '2026-03-11', 'dinner', '  ')",
+        [ALICE],
+      ),
+    ).rejects.toThrow();
+    await expect(
+      db.query(
+        "insert into meal_plan (user_id, day, slot, title, people) values ($1, '2026-03-11', 'dinner', 'x', 0)",
+        [ALICE],
+      ),
+    ).rejects.toThrow();
   });
 
   it("keeps the planned meal when its recipe is deleted", async () => {
     await as(ALICE);
-    await db.query("insert into meal_plan (user_id, day, slot, title, recipe_id) values ($1, '2026-03-12', 'dinner', 'Dal', $2)", [ALICE, RECIPE]);
+    await db.query(
+      "insert into meal_plan (user_id, day, slot, title, recipe_id) values ($1, '2026-03-12', 'dinner', 'Dal', $2)",
+      [ALICE, RECIPE],
+    );
     await db.query("delete from recipes where id = $1", [RECIPE]);
-    expect((await db.query("select title, recipe_id from meal_plan where day = '2026-03-12'")).rows).toEqual([{ title: "Dal", recipe_id: null }]);
+    expect(
+      (await db.query("select title, recipe_id from meal_plan where day = '2026-03-12'")).rows,
+    ).toEqual([{ title: "Dal", recipe_id: null }]);
   });
 });

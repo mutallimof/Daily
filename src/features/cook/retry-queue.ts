@@ -17,7 +17,12 @@ const store = (): Store | null => {
 };
 
 /** When to ask again: the time the server named, but never sooner than 5 s or later than 12 h from now. */
-export function queueMessage(text: string, retryAt: number, tries: number, now = Date.now()): Queued {
+export function queueMessage(
+  text: string,
+  retryAt: number,
+  tries: number,
+  now = Date.now(),
+): Queued {
   return { text, tries, at: Math.min(now + MAX_WAIT_MS, Math.max(now + MIN_WAIT_MS, retryAt)) };
 }
 
@@ -31,7 +36,9 @@ export const waitMs = (q: Queued, now = Date.now()) => Math.max(0, q.at - now);
 export function clock(at: number, now = Date.now()): string {
   const d = new Date(at);
   const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  return d.toDateString() === new Date(now).toDateString() ? time : `${d.toLocaleDateString([], { weekday: "short" })} ${time}`;
+  return d.toDateString() === new Date(now).toDateString()
+    ? time
+    : `${d.toLocaleDateString([], { weekday: "short" })} ${time}`;
 }
 
 export function loadQueued(): Queued | null {
@@ -39,7 +46,13 @@ export function loadQueued(): Queued | null {
     const raw = store()?.getItem(KEY);
     if (!raw) return null;
     const v = JSON.parse(raw) as Partial<Queued>;
-    if (typeof v.text !== "string" || !v.text.trim() || typeof v.at !== "number" || typeof v.tries !== "number") return null;
+    if (
+      typeof v.text !== "string" ||
+      !v.text.trim() ||
+      typeof v.at !== "number" ||
+      typeof v.tries !== "number"
+    )
+      return null;
     return { text: v.text.slice(0, 2000), at: v.at, tries: Math.max(0, Math.floor(v.tries)) };
   } catch {
     return null;

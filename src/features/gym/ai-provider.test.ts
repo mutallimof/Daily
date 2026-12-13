@@ -1,14 +1,28 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AiError, StreamAccumulator, classifyFailure, complete, completeStream, describeFailure, resetCooldowns } from "./ai-provider.server";
+import {
+  AiError,
+  StreamAccumulator,
+  classifyFailure,
+  complete,
+  completeStream,
+  describeFailure,
+  resetCooldowns,
+} from "./ai-provider.server";
 
-const sse = (...objs: unknown[]) => objs.map((o) => `data: ${JSON.stringify(o)}\n\n`).join("") + "data: [DONE]\n\n";
+const sse = (...objs: unknown[]) =>
+  objs.map((o) => `data: ${JSON.stringify(o)}\n\n`).join("") + "data: [DONE]\n\n";
 const delta = (d: unknown) => ({ choices: [{ delta: d }] });
 
 describe("StreamAccumulator", () => {
   it("passes text on piece by piece and returns the whole", () => {
     const pieces: string[] = [];
     const acc = new StreamAccumulator((d) => pieces.push(d));
-    for (const line of sse(delta({ content: "Hel" }), delta({ content: "lo " }), delta({ content: "there" })).split("\n")) acc.line(line);
+    for (const line of sse(
+      delta({ content: "Hel" }),
+      delta({ content: "lo " }),
+      delta({ content: "there" }),
+    ).split("\n"))
+      acc.line(line);
     expect(pieces).toEqual(["Hel", "lo ", "there"]);
     expect(acc.reply()).toMatchObject({ text: "Hello there", toolCalls: [] });
   });
@@ -16,13 +30,20 @@ describe("StreamAccumulator", () => {
   it("puts a tool call back together from fragments", () => {
     const acc = new StreamAccumulator(() => {});
     const lines = sse(
-      delta({ tool_calls: [{ index: 0, id: "c1", function: { name: "suggest_recipes", arguments: '{"recipes"' } }] }),
+      delta({
+        tool_calls: [
+          { index: 0, id: "c1", function: { name: "suggest_recipes", arguments: '{"recipes"' } },
+        ],
+      }),
       delta({ tool_calls: [{ index: 0, function: { arguments: ':[{"title":"x"}]}' } }] }),
     );
     for (const l of lines.split("\n")) acc.line(l);
     const r = acc.reply();
     expect(r.toolCalls).toHaveLength(1);
-    expect(r.toolCalls[0]).toMatchObject({ id: "c1", function: { name: "suggest_recipes", arguments: '{"recipes":[{"title":"x"}]}' } });
+    expect(r.toolCalls[0]).toMatchObject({
+      id: "c1",
+      function: { name: "suggest_recipes", arguments: '{"recipes":[{"title":"x"}]}' },
+    });
     expect(r.message.tool_calls).toHaveLength(1);
   });
 
@@ -30,27 +51,59 @@ describe("StreamAccumulator", () => {
     const acc = new StreamAccumulator(() => {});
     const lines = sse(
       delta({ tool_calls: [{ id: "a", function: { name: "search_pantry", arguments: "{}" } }] }),
-      delta({ tool_calls: [{ id: "b", function: { name: "cook_recipe", arguments: '{"recipe_id":"r1"}' } }] }),
+      delta({
+        tool_calls: [
+          { id: "b", function: { name: "cook_recipe", arguments: '{"recipe_id":"r1"}' } },
+        ],
+      }),
     );
     for (const l of lines.split("\n")) acc.line(l);
-    expect(acc.reply().toolCalls.map((c) => c.function.name)).toEqual(["search_pantry", "cook_recipe"]);
+    expect(acc.reply().toolCalls.map((c) => c.function.name)).toEqual([
+      "search_pantry",
+      "cook_recipe",
+    ]);
   });
 
   it("keeps the thought signature Gemini attaches to a call", () => {
     const acc = new StreamAccumulator(() => {});
-    for (const l of sse(delta({ tool_calls: [{ index: 0, id: "a", extra_content: { google: { thought_signature: "sig" } }, function: { name: "search_pantry", arguments: "{}" } }] })).split("\n")) acc.line(l);
-    expect(acc.reply().toolCalls[0]?.extra_content).toEqual({ google: { thought_signature: "sig" } });
+    for (const l of sse(
+      delta({
+        tool_calls: [
+          {
+            index: 0,
+            id: "a",
+            extra_content: { google: { thought_signature: "sig" } },
+            function: { name: "search_pantry", arguments: "{}" },
+          },
+        ],
+      }),
+    ).split("\n"))
+      acc.line(l);
+    expect(acc.reply().toolCalls[0]?.extra_content).toEqual({
+      google: { thought_signature: "sig" },
+    });
   });
 
   it("ignores comments, blank lines, [DONE] and broken JSON", () => {
     const acc = new StreamAccumulator(() => {});
-    for (const l of [": keep-alive", "", "data: [DONE]", "data: {broken", "event: x", 'data: {"choices":[]}']) acc.line(l);
+    for (const l of [
+      ": keep-alive",
+      "",
+      "data: [DONE]",
+      "data: {broken",
+      "event: x",
+      'data: {"choices":[]}',
+    ])
+      acc.line(l);
     expect(acc.reply()).toMatchObject({ text: "", toolCalls: [] });
   });
 
   it("drops a call without a name", () => {
     const acc = new StreamAccumulator(() => {});
-    for (const l of sse(delta({ tool_calls: [{ index: 0, id: "a", function: { arguments: "{}" } }] })).split("\n")) acc.line(l);
+    for (const l of sse(
+      delta({ tool_calls: [{ index: 0, id: "a", function: { arguments: "{}" } }] }),
+    ).split("\n"))
+      acc.line(l);
     expect(acc.reply().toolCalls).toEqual([]);
   });
 });
@@ -70,7 +123,8 @@ describe("requests to the provider", () => {
       }),
     );
   }
-  const json = (content: string) => new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
+  const json = (content: string) =>
+    new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
 
   beforeEach(() => {
     resetCooldowns();
@@ -113,7 +167,9 @@ describe("requests to the provider", () => {
   });
 
   it("retries once without the setting when the model rejects it", async () => {
-    mockFetch((n) => (n === 0 ? new Response("Unsupported value: reasoning_effort", { status: 400 }) : json("ok")));
+    mockFetch((n) =>
+      n === 0 ? new Response("Unsupported value: reasoning_effort", { status: 400 }) : json("ok"),
+    );
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await complete([{ role: "user", content: "x" }])).text).toBe("ok");
     expect(bodies).toHaveLength(2);
@@ -121,8 +177,19 @@ describe("requests to the provider", () => {
     expect(bodies[1]).not.toHaveProperty("reasoning_effort");
   });
 
-  const QUOTA = JSON.stringify({ error: { code: 429, message: "You exceeded your current quota ... generate_content_free_tier_input_token_count, limit: 0, model: gemini-4-carbon" } });
-  const PER_MINUTE = JSON.stringify({ error: { code: 429, message: "Quota exceeded for metric ...GenerateRequestsPerMinute... Please retry in 0.01s." } });
+  const QUOTA = JSON.stringify({
+    error: {
+      code: 429,
+      message:
+        "You exceeded your current quota ... generate_content_free_tier_input_token_count, limit: 0, model: gemini-4-carbon",
+    },
+  });
+  const PER_MINUTE = JSON.stringify({
+    error: {
+      code: 429,
+      message: "Quota exceeded for metric ...GenerateRequestsPerMinute... Please retry in 0.01s.",
+    },
+  });
   const modelsOf = () => bodies.map((b) => b["model"]);
 
   it("retries a busy provider with a wait in between, then succeeds", async () => {
@@ -140,7 +207,13 @@ describe("requests to the provider", () => {
     expect(bodies).toHaveLength(2);
     bodies = [];
     let n = 0;
-    vi.stubGlobal("fetch", vi.fn(async () => { if (n++ === 0) throw new TypeError("fetch failed"); return json("ok"); }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        if (n++ === 0) throw new TypeError("fetch failed");
+        return json("ok");
+      }),
+    );
     expect((await complete([{ role: "user", content: "x" }])).text).toBe("ok");
   });
 
@@ -181,7 +254,9 @@ describe("requests to the provider", () => {
     process.env["AI_MODEL"] = "gemini-4-carbon";
     mockFetch(() => new Response(QUOTA, { status: 429 }));
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const err = (await complete([{ role: "user", content: "x" }]).catch((e: unknown) => e)) as Error;
+    const err = (await complete([{ role: "user", content: "x" }]).catch(
+      (e: unknown) => e,
+    )) as Error;
     expect(err.message).toMatch(/gemini-4-carbon/);
     expect(err.message).toMatch(/HTTP 429/);
     expect(err.message).toMatch(/AI_MODEL/);
@@ -202,10 +277,19 @@ describe("requests to the provider", () => {
     process.env["AI_FALLBACK_MODEL"] = "off";
     vi.stubGlobal(
       "fetch",
-      vi.fn((_u: string, init: RequestInit) => new Promise((_res, rej) => init.signal?.addEventListener("abort", () => rej(new DOMException("aborted", "AbortError"))))),
+      vi.fn(
+        (_u: string, init: RequestInit) =>
+          new Promise((_res, rej) =>
+            init.signal?.addEventListener("abort", () =>
+              rej(new DOMException("aborted", "AbortError")),
+            ),
+          ),
+      ),
     );
     vi.spyOn(console, "error").mockImplementation(() => {});
-    await expect(complete([{ role: "user", content: "x" }])).rejects.toThrow(/did not answer in time/);
+    await expect(complete([{ role: "user", content: "x" }])).rejects.toThrow(
+      /did not answer in time/,
+    );
   });
 
   it("logs the status and the provider's message but never the key", async () => {
@@ -230,7 +314,9 @@ describe("requests to the provider", () => {
     });
     mockFetch(() => new Response(body, { status: 200 }));
     const pieces: string[] = [];
-    const reply = await completeStream([{ role: "user", content: "x" }], undefined, (d) => pieces.push(d));
+    const reply = await completeStream([{ role: "user", content: "x" }], undefined, (d) =>
+      pieces.push(d),
+    );
     expect(bodies[0]?.["stream"]).toBe(true);
     expect(pieces.join("")).toBe("Hi there");
     expect(reply.text).toBe("Hi there");
@@ -240,9 +326,17 @@ describe("requests to the provider", () => {
 describe("other providers, cool-down and the light model", () => {
   const original = { ...process.env };
   let calls: { url: string; body: Record<string, unknown>; auth: string }[];
-  const QUOTA = JSON.stringify({ error: { code: 429, message: "You exceeded your current quota ... limit: 0" } });
-  const QUOTA_6H = JSON.stringify({ error: { code: 429, message: "Quota exceeded for metric GenerateRequestsPerDay. Please retry in 6h0m0s." } });
-  const ok = (content: string) => new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
+  const QUOTA = JSON.stringify({
+    error: { code: 429, message: "You exceeded your current quota ... limit: 0" },
+  });
+  const QUOTA_6H = JSON.stringify({
+    error: {
+      code: 429,
+      message: "Quota exceeded for metric GenerateRequestsPerDay. Please retry in 6h0m0s.",
+    },
+  });
+  const ok = (content: string) =>
+    new Response(JSON.stringify({ choices: [{ message: { content } }] }), { status: 200 });
   const user = [{ role: "user" as const, content: "x" }];
 
   function mock(respond: (url: string, n: number) => Response) {
@@ -250,7 +344,11 @@ describe("other providers, cool-down and the light model", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string, init: RequestInit) => {
-        calls.push({ url, body: JSON.parse(String(init.body)) as Record<string, unknown>, auth: String((init.headers as Record<string, string>)["Authorization"]) });
+        calls.push({
+          url,
+          body: JSON.parse(String(init.body)) as Record<string, unknown>,
+          auth: String((init.headers as Record<string, string>)["Authorization"]),
+        });
         return respond(url, calls.length - 1);
       }),
     );
@@ -291,13 +389,21 @@ describe("other providers, cool-down and the light model", () => {
     await complete(user);
     const before = calls.length;
     await complete(user);
-    expect(calls.slice(before).map((c) => c.url)).toEqual(["https://free.example/v1/chat/completions"]);
+    expect(calls.slice(before).map((c) => c.url)).toEqual([
+      "https://free.example/v1/chat/completions",
+    ]);
   });
 
   it("asks Gemini again once the cool-down is over (the provider named a short wait)", async () => {
     vi.useFakeTimers();
     try {
-      mock((url) => (isGemini(url) ? new Response(JSON.stringify({ error: { message: "per day. Please retry in 3m0s." } }), { status: 429 }) : ok("from free")));
+      mock((url) =>
+        isGemini(url)
+          ? new Response(JSON.stringify({ error: { message: "per day. Please retry in 3m0s." } }), {
+              status: 429,
+            })
+          : ok("from free"),
+      );
       await complete(user);
       const before = calls.length;
       vi.setSystemTime(Date.now() + 4 * 60_000);
@@ -338,7 +444,18 @@ describe("other providers, cool-down and the light model", () => {
   it("leaves Gemini's thought signature out of the history sent to another provider", async () => {
     const history = [
       { role: "user" as const, content: "x" },
-      { role: "assistant" as const, content: null, tool_calls: [{ id: "a", type: "function" as const, function: { name: "t", arguments: "{}" }, extra_content: { google: { thought_signature: "sig" } } }] },
+      {
+        role: "assistant" as const,
+        content: null,
+        tool_calls: [
+          {
+            id: "a",
+            type: "function" as const,
+            function: { name: "t", arguments: "{}" },
+            extra_content: { google: { thought_signature: "sig" } },
+          },
+        ],
+      },
       { role: "tool" as const, tool_call_id: "a", content: "{}" },
     ];
     mock((url) => (isGemini(url) ? new Response(QUOTA, { status: 429 }) : ok("fine")));
@@ -348,7 +465,9 @@ describe("other providers, cool-down and the light model", () => {
   });
 
   it("a rejected key of another provider does not hide the real problem", async () => {
-    mock((url) => (isGemini(url) ? new Response(QUOTA, { status: 429 }) : new Response("bad", { status: 401 })));
+    mock((url) =>
+      isGemini(url) ? new Response(QUOTA, { status: 429 }) : new Response("bad", { status: 401 }),
+    );
     const err = (await complete(user).catch((e: unknown) => e)) as AiError;
     expect(err.message).toMatch(/no quota left/);
     expect(err.message).toMatch(/provider fb1/);
@@ -400,13 +519,20 @@ describe("other providers, cool-down and the light model", () => {
 
 describe("classifyFailure", () => {
   it("tells a missing allowance from a per-minute limit", () => {
-    expect(classifyFailure(429, "exceeded your current quota ... free_tier ... limit: 0").kind).toBe("quota");
-    expect(classifyFailure(429, "Quota exceeded for metric GenerateRequestsPerDay").kind).toBe("quota");
-    expect(classifyFailure(429, "Quota exceeded ... PerMinute ... limit: 5, retry in 12s").kind).toBe("rate");
+    expect(
+      classifyFailure(429, "exceeded your current quota ... free_tier ... limit: 0").kind,
+    ).toBe("quota");
+    expect(classifyFailure(429, "Quota exceeded for metric GenerateRequestsPerDay").kind).toBe(
+      "quota",
+    );
+    expect(
+      classifyFailure(429, "Quota exceeded ... PerMinute ... limit: 5, retry in 12s").kind,
+    ).toBe("rate");
     expect(classifyFailure(429, "slow down").kind).toBe("rate");
   });
   it("treats Google's real free-tier answer as no quota, even though it also says 'per minute'", () => {
-    const real = "You exceeded your current quota.\n* Quota exceeded for metric: ..._free_tier_requests, limit: 0, model: gemini-4-carbon, description: Generate content requests per minute limit exceeded on Free Tier.\nPlease retry in 6h44m55.256681474s.";
+    const real =
+      "You exceeded your current quota.\n* Quota exceeded for metric: ..._free_tier_requests, limit: 0, model: gemini-4-carbon, description: Generate content requests per minute limit exceeded on Free Tier.\nPlease retry in 6h44m55.256681474s.";
     expect(classifyFailure(429, real).kind).toBe("quota");
     expect(classifyFailure(429, "limit: 5 per minute. Please retry in 2m30s.").kind).toBe("quota");
     const short = classifyFailure(429, "limit: 5 per minute. Please retry in 12.5s.");
@@ -427,7 +553,9 @@ describe("classifyFailure", () => {
     expect(classifyFailure(429, "x", "soon").retryAfterMs).toBeNull();
   });
   it("describes each kind with the status code where there is one", () => {
-    expect(describeFailure(classifyFailure(429, "limit: 0"), "m")).toMatch(/"m".*HTTP 429.*AI_MODEL/);
+    expect(describeFailure(classifyFailure(429, "limit: 0"), "m")).toMatch(
+      /"m".*HTTP 429.*AI_MODEL/,
+    );
     expect(describeFailure(classifyFailure(503, ""), "m")).toMatch(/HTTP 503/);
   });
 });

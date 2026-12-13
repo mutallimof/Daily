@@ -123,6 +123,20 @@ function Shell() {
 
       <main className="min-w-0 flex-1 pb-[calc(var(--dock)+2.5rem+env(safe-area-inset-bottom))] md:pb-10">
         <div className="mx-auto max-w-5xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] sm:px-8 sm:pt-[calc(2rem+env(safe-area-inset-top))]">
+          {user.is_anonymous && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-dashed border-primary/60 bg-card px-4 py-2.5 text-sm">
+              <span>
+                <b>Demo</b> · sample data, gone in 3 days. AI answers are limited here.
+              </span>
+              <button
+                type="button"
+                className="font-semibold text-primary-ink underline-offset-4 hover:underline"
+                onClick={() => void signOut()}
+              >
+                Create your own account →
+              </button>
+            </div>
+          )}
           <div key={pathname} className="animate-rise">
             <Outlet />
           </div>

@@ -19,6 +19,7 @@ import { APPEARANCE_SCRIPT, useAppearance } from "@/lib/appearance";
 import { SKIN_SCRIPT } from "@/lib/skins";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/Logo";
+import { SHARE_META } from "@/lib/site";
 
 function NotFoundComponent() {
   return (
@@ -79,8 +80,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Gym and kitchen in one app: plan sessions, keep a pantry, cook what you have.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "theme-color", content: "#F5F6F8" },
+      ...SHARE_META,
+      { name: "theme-color", content: "#0E0E0E" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "Daily" },
@@ -90,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter+Tight:wght@400..800&family=Doto:wght@700;900&family=Pixelify+Sans:wght@500..700&family=Silkscreen&family=Questrial&family=Archivo:wdth,wght@100..125,400..900&family=Anton&family=Geist+Mono:wght@400..600&family=Geist:wght@400..700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Figtree:wght@400..800&family=Fraunces:opsz,wght@9..144,400..700&family=DM+Sans:opsz,wght@9..40,400..700&family=Space+Grotesk:wght@400..700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Inter+Tight:wght@400..800&family=Doto:wght@700;900&family=Pixelify+Sans:wght@500..700&family=Silkscreen&family=Questrial&display=swap",
       },
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },

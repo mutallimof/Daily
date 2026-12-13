@@ -8,7 +8,9 @@ const sharp = receiptImage({ width: 400, height: 500 });
 
 describe("meanBrightness / laplacianVariance", () => {
   it("average the pixels", () => {
-    expect(meanBrightness({ width: 2, height: 1, data: new Uint8ClampedArray([100, 200]) })).toBe(150);
+    expect(meanBrightness({ width: 2, height: 1, data: new Uint8ClampedArray([100, 200]) })).toBe(
+      150,
+    );
   });
 
   it("is zero for a flat image and high for edges", () => {
@@ -53,7 +55,9 @@ describe("assessQuality", () => {
   });
 
   it("reports the first problem only, size before light", () => {
-    expect(assessQuality(scaleBrightness(sharp, 0.3), { width: 300, height: 400 }).issue).toBe("small");
+    expect(assessQuality(scaleBrightness(sharp, 0.3), { width: 300, height: 400 }).issue).toBe(
+      "small",
+    );
   });
 
   it("uses the limits it is given", () => {

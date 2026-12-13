@@ -46,14 +46,7 @@ describe("interiorRows", () => {
       "Drinks and sauces",
       "Other",
     ]);
-    expect(rows.map((r) => r.kind)).toEqual([
-      "drawer",
-      "shelf",
-      "shelf",
-      "shelf",
-      "door",
-      "shelf",
-    ]);
+    expect(rows.map((r) => r.kind)).toEqual(["drawer", "shelf", "shelf", "shelf", "door", "shelf"]);
     expect(rows.at(-1)).toMatchObject({ id: LOOSE_ID, place: "Fridge" });
     expect(rows[2]!.place).toBe("Vegetable drawer");
   });
@@ -61,7 +54,10 @@ describe("interiorRows", () => {
   it("gives the freezer one drawer (Meat and fish); Ready meals and Other are open shelves", () => {
     const rows = interiorRows(hotspot("freezer"));
     expect(rows.filter((r) => r.kind === "drawer").map((r) => r.label)).toEqual(["Meat and fish"]);
-    expect(rows.filter((r) => r.kind === "shelf").map((r) => r.label)).toEqual(["Ready meals", "Other"]);
+    expect(rows.filter((r) => r.kind === "shelf").map((r) => r.label)).toEqual([
+      "Ready meals",
+      "Other",
+    ]);
   });
 
   it("leaves out the loose row when the cabinet has no place of its own", () => {
@@ -188,23 +184,36 @@ describe("sprites", () => {
     expect(stand.x + stand.width).toBeLessThanOrEqual(side!.x + 1e-9);
     expect(stand.y).toBe(row.y);
     expect(stand.height).toBe(row.height);
-    const { sprites } = layOutRow([item({ name: "A" }), item({ name: "B" }), item({ name: "C" }), item({ name: "D" })], stand);
+    const { sprites } = layOutRow(
+      [item({ name: "A" }), item({ name: "B" }), item({ name: "C" }), item({ name: "D" })],
+      stand,
+    );
     for (const sp of sprites) expect(sp.x + sp.size).toBeLessThanOrEqual(side!.x + 1e-9);
     expect(sprites[0]!.y + sprites[0]!.size).toBeCloseTo(row.y + row.height - BOARD);
   });
 
   it("wraps and shrinks a long name until it fits its column", () => {
     const row = { x: 0, y: 0, width: 29.6, height: 8.4 };
-    for (const name of ["Vegetables and fruit", "Drinks and sauces", "Dairy and eggs", "Ready meals", "Frozen vegetables and fruit"]) {
+    for (const name of [
+      "Vegetables and fruit",
+      "Drinks and sauces",
+      "Dairy and eggs",
+      "Ready meals",
+      "Frozen vegetables and fruit",
+    ]) {
       const { side, lines, labelSize } = rowParts(row, 1.3, name);
       expect(lines.length).toBeLessThanOrEqual(3);
-      for (const l of lines) expect(l.length * labelSize * 0.62).toBeLessThanOrEqual(side!.width - 2 + 1e-9);
+      for (const l of lines)
+        expect(l.length * labelSize * 0.62).toBeLessThanOrEqual(side!.width - 2 + 1e-9);
       expect(lines.length * labelSize * 1.2).toBeLessThanOrEqual(side!.height);
     }
   });
 
   it("uses one label size for a cabinet, following its shortest row", () => {
-    const rows = [{ rect: { x: 0, y: 0, width: 10, height: 20 } }, { rect: { x: 0, y: 0, width: 10, height: 5 } }];
+    const rows = [
+      { rect: { x: 0, y: 0, width: 10, height: 20 } },
+      { rect: { x: 0, y: 0, width: 10, height: 5 } },
+    ];
     expect(labelSizeFor(rows)).toBe(1.2);
     expect(labelSizeFor([{ rect: { x: 0, y: 0, width: 10, height: 30 } }])).toBe(1.5);
   });
@@ -228,7 +237,13 @@ describe("a crowded cabinet: label, pictures and chips never share space", () =>
       expect(parts.stand.x + parts.stand.width).toBeLessThanOrEqual(side.x + 1e-9);
       expect(side.y + side.height).toBeLessThanOrEqual(row.y + row.height - BOARD + 1e-9);
       // pictures stand left of the name and above the board
-      const { sprites } = layOutRow([item({ name: "A", quantity: 500, unit: "g" }), item({ name: "B", quantity: 2, unit: "pieces" })], parts.stand);
+      const { sprites } = layOutRow(
+        [
+          item({ name: "A", quantity: 500, unit: "g" }),
+          item({ name: "B", quantity: 2, unit: "pieces" }),
+        ],
+        parts.stand,
+      );
       for (const s of sprites) {
         expect(s.y).toBeGreaterThanOrEqual(parts.stand.y - 1e-9);
         expect(s.y + s.size).toBeLessThanOrEqual(parts.stand.y + parts.stand.height - BOARD + 1e-9);

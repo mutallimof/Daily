@@ -8,13 +8,26 @@ import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Loading, QueryError } from "@/components/states";
 import { suggestProducts } from "./ai.functions";
-import { pantry, locationsQuery, settingsQuery, useCategoryOptions, useInvalidatePantry } from "./data";
+import {
+  pantry,
+  locationsQuery,
+  settingsQuery,
+  useCategoryOptions,
+  useInvalidatePantry,
+} from "./data";
 import { aliasesQuery, writeAliases } from "./dictionary-data";
 import { cleanStore } from "./aliases";
 import { confidenceByLine, ocrText, recognize, type OcrProgress } from "./ocr";
 import { parseReceipt, type IgnoredLine } from "./receipt";
 import { readReceiptFile } from "./receipt-input";
-import { aliasesToLearn, buildReview, itemsToSave, restoreLine, withSuggestions, type ReviewLine } from "./review";
+import {
+  aliasesToLearn,
+  buildReview,
+  itemsToSave,
+  restoreLine,
+  withSuggestions,
+  type ReviewLine,
+} from "./review";
 import { PhotoStep } from "./PhotoStep";
 import { ReviewScreen } from "./ReviewScreen";
 
@@ -69,7 +82,8 @@ export function ReceiptPage() {
     setChecking(unknown.length);
     try {
       const res = await suggest({ data: { lines: unknown.map((l) => l.rawText) } });
-      if (res.ok) setReview((r) => (r ? { ...r, lines: withSuggestions(r.lines, res.suggestions) } : r));
+      if (res.ok)
+        setReview((r) => (r ? { ...r, lines: withSuggestions(r.lines, res.suggestions) } : r));
       else toast.error(res.error);
       await invalidate();
     } catch {
@@ -123,7 +137,9 @@ export function ReceiptPage() {
     } catch (e) {
       // Keep only what was not saved, so trying again does not add things twice.
       setReview({ ...review, lines: review.lines.filter((l) => !saved.has(l.id)) });
-      toast.error(`Saved ${saved.size}, then it failed: ${e instanceof Error ? e.message : "unknown error"}`);
+      toast.error(
+        `Saved ${saved.size}, then it failed: ${e instanceof Error ? e.message : "unknown error"}`,
+      );
       await invalidate();
       setBusy(false);
       return;
@@ -156,7 +172,12 @@ export function ReceiptPage() {
         ignored={review.ignored}
         onRestore={(g) => {
           const line = restoreLine(g, dictionary, cleanStore(review.store), places);
-          if (line) setReview({ ...review, lines: [line, ...review.lines], ignored: review.ignored.filter((x) => x !== g) });
+          if (line)
+            setReview({
+              ...review,
+              lines: [line, ...review.lines],
+              ignored: review.ignored.filter((x) => x !== g),
+            });
         }}
       />
     );
@@ -166,7 +187,9 @@ export function ReceiptPage() {
     <div role="status" className="space-y-2 tile p-4 text-sm">
       <div className="flex justify-between">
         <span>{progress.label}</span>
-        <span className="tabular-nums text-muted-foreground">{Math.round(progress.progress * 100)}%</span>
+        <span className="tabular-nums text-muted-foreground">
+          {Math.round(progress.progress * 100)}%
+        </span>
       </div>
       <Progress value={progress.progress * 100} />
     </div>
@@ -175,7 +198,11 @@ export function ReceiptPage() {
   if (photoOpen) {
     return (
       <div className="space-y-4">
-        <PhotoStep onRead={(image) => void onPhoto(image)} onCancel={() => setPhotoOpen(false)} busy={busy} />
+        <PhotoStep
+          onRead={(image) => void onPhoto(image)}
+          onCancel={() => setPhotoOpen(false)}
+          busy={busy}
+        />
         {progressBar}
       </div>
     );
@@ -190,17 +217,36 @@ export function ReceiptPage() {
         value={pasted}
         onChange={(e) => setPasted(e.target.value)}
       />
-      <Button className="h-12 w-full" disabled={busy || !pasted.trim()} onClick={() => startReview(pasted)}>
+      <Button
+        className="h-12 w-full"
+        disabled={busy || !pasted.trim()}
+        onClick={() => startReview(pasted)}
+      >
         Read receipt
       </Button>
-      <Button variant="outline" className="h-12 w-full" disabled={busy} onClick={() => setPhotoOpen(true)}>
+      <Button
+        variant="outline"
+        className="h-12 w-full"
+        disabled={busy}
+        onClick={() => setPhotoOpen(true)}
+      >
         <Camera className="mr-1 h-4 w-4" /> Photo of a receipt
       </Button>
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="outline" className="h-12" disabled={busy} onClick={() => pdfRef.current?.click()}>
+        <Button
+          variant="outline"
+          className="h-12"
+          disabled={busy}
+          onClick={() => pdfRef.current?.click()}
+        >
           <FileText className="mr-1 h-4 w-4" /> Upload PDF
         </Button>
-        <Button variant="outline" className="h-12" disabled={busy} onClick={() => fileRef.current?.click()}>
+        <Button
+          variant="outline"
+          className="h-12"
+          disabled={busy}
+          onClick={() => fileRef.current?.click()}
+        >
           <Upload className="mr-1 h-4 w-4" /> Text or HTML
         </Button>
       </div>

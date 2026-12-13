@@ -1,8 +1,15 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { allowAi, LIMIT_MESSAGE } from "@/features/gym/ai-limit.server";
 import { AiError, complete, extractJson } from "@/features/gym/ai-provider.server";
 import { cacheGet, cachePut } from "@/features/gym/ai-cache.server";
-import { SYSTEM_PROMPT, parseSuggestions, textsToSend, userPrompt, type Suggestion } from "./ai-suggest";
+import {
+  SYSTEM_PROMPT,
+  parseSuggestions,
+  textsToSend,
+  userPrompt,
+  type Suggestion,
+} from "./ai-suggest";
 import { SUGGEST_CACHE_MS, suggestWithCache } from "./suggest-with-cache";
 
 export type SuggestResult =
@@ -17,13 +24,21 @@ export type SuggestResult =
 export const suggestProducts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { lines: string[] }) => ({
-    texts: textsToSend(Array.isArray(d?.lines) ? d.lines.filter((l): l is string => typeof l === "string") : []),
+    texts: textsToSend(
+      Array.isArray(d?.lines) ? d.lines.filter((l): l is string => typeof l === "string") : [],
+    ),
   }))
   .handler(async ({ data, context }): Promise<SuggestResult> => {
     const { supabase, userId } = context;
-    const { data: settings } = await supabase.from("pantry_settings").select("ai_check, ai_lines_sent").eq("user_id", userId).maybeSingle();
+    const { data: settings } = await supabase
+      .from("pantry_settings")
+      .select("ai_check, ai_lines_sent")
+      .eq("user_id", userId)
+      .maybeSingle();
     if (!settings?.ai_check) return { ok: false, error: "The AI check is off." };
-    if (!data.texts.length) return { ok: true, suggestions: [], sent: 0, totalSent: settings.ai_lines_sent };
+    if (!data.texts.length)
+      return { ok: true, suggestions: [], sent: 0, totalSent: settings.ai_lines_sent };
+    if (!(await allowAi(supabase, "receipt"))) return { ok: false, error: LIMIT_MESSAGE };
 
     let totalSent = settings.ai_lines_sent;
     try {
@@ -44,7 +59,10 @@ export const suggestProducts = createServerFn({ method: "POST" })
           ).text;
           // The provider answered, so these lines count as sent even if the answer turns out to be unusable.
           totalSent += texts.length;
-          const { error } = await supabase.from("pantry_settings").update({ ai_lines_sent: totalSent }).eq("user_id", userId);
+          const { error } = await supabase
+            .from("pantry_settings")
+            .update({ ai_lines_sent: totalSent })
+            .eq("user_id", userId);
           if (error) console.error(error);
           return reply;
         },
@@ -53,6 +71,9 @@ export const suggestProducts = createServerFn({ method: "POST" })
       return { ok: true, suggestions, sent, totalSent };
     } catch (e) {
       if (!(e instanceof AiError)) console.error(e);
-      return { ok: false, error: e instanceof AiError ? e.message : "The AI check failed — please try again." };
+      return {
+        ok: false,
+        error: e instanceof AiError ? e.message : "The AI check failed — please try again.",
+      };
     }
   });

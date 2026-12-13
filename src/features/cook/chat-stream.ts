@@ -8,7 +8,8 @@ export type ChatEvent =
 
 export const encodeEvent = (event: ChatEvent): string => `${JSON.stringify(event)}\n`;
 
-const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === "object" && !Array.isArray(v);
 
 /** One line of the stream as an event, or null when it is not one (the browser never trusts the stream's shape). */
 export function parseEvent(line: string): ChatEvent | null {
@@ -19,10 +20,17 @@ export function parseEvent(line: string): ChatEvent | null {
     return null;
   }
   if (!isObject(v)) return null;
-  if (v["type"] === "text" && typeof v["delta"] === "string") return { type: "text", delta: v["delta"] };
+  if (v["type"] === "text" && typeof v["delta"] === "string")
+    return { type: "text", delta: v["delta"] };
   if (v["type"] === "error" && typeof v["error"] === "string") {
-    const retryAt = typeof v["retryAt"] === "number" && Number.isFinite(v["retryAt"]) ? v["retryAt"] : undefined;
-    return { type: "error", error: v["error"], ...(v["off"] === true ? { off: true } : {}), ...(retryAt !== undefined ? { retryAt } : {}) };
+    const retryAt =
+      typeof v["retryAt"] === "number" && Number.isFinite(v["retryAt"]) ? v["retryAt"] : undefined;
+    return {
+      type: "error",
+      error: v["error"],
+      ...(v["off"] === true ? { off: true } : {}),
+      ...(retryAt !== undefined ? { retryAt } : {}),
+    };
   }
   if (v["type"] === "done" && typeof v["reply"] === "string" && Array.isArray(v["cards"])) {
     return {
@@ -41,7 +49,10 @@ export function parseEvent(line: string): ChatEvent | null {
  * Reads a chat stream and calls `onEvent` for every complete line as it arrives, however the bytes were split.
  * A stream that ends without "done" or "error" is reported as an error so the page never waits forever.
  */
-export async function readChatEvents(body: ReadableStream<Uint8Array> | null, onEvent: (e: ChatEvent) => void): Promise<void> {
+export async function readChatEvents(
+  body: ReadableStream<Uint8Array> | null,
+  onEvent: (e: ChatEvent) => void,
+): Promise<void> {
   let finished = false;
   const handle = (line: string) => {
     if (!line.trim()) return;

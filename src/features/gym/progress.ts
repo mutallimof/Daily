@@ -16,14 +16,20 @@ export type LogMeta = { id: string; finished_at: string };
 export type ExerciseSession = { logId: string; date: string; sets: LoggedSet[] };
 
 /** "8-12" -> {min 8, max 12}; "10" -> {10, 10}; "12+" -> {12, 12}; "AMRAP" -> null. */
-export function parseRepRange(reps: string | null | undefined): { min: number; max: number } | null {
+export function parseRepRange(
+  reps: string | null | undefined,
+): { min: number; max: number } | null {
   const nums = (reps ?? "").match(/\d+/g)?.map(Number);
   if (!nums?.length) return null;
   return { min: nums[0]!, max: nums[nums.length - 1]! };
 }
 
 /** Sessions of one exercise, newest first. */
-export function sessionsFor(exerciseId: string, sets: LoggedSet[], logs: LogMeta[]): ExerciseSession[] {
+export function sessionsFor(
+  exerciseId: string,
+  sets: LoggedSet[],
+  logs: LogMeta[],
+): ExerciseSession[] {
   const byLog = new Map<string, LoggedSet[]>();
   for (const s of sets) {
     if (s.exercise_id !== exerciseId) continue;
@@ -71,17 +77,30 @@ export type ChartPoint = { date: string; weight: number | null; reps: number | n
 export function chartPoints(sessionsNewestFirst: ExerciseSession[]): ChartPoint[] {
   return [...sessionsNewestFirst].reverse().map((s) => {
     const done = s.sets.filter((x) => x.done && x.reps != null);
-    const reps = done.length ? Math.round((done.reduce((n, x) => n + x.reps!, 0) / done.length) * 10) / 10 : null;
+    const reps = done.length
+      ? Math.round((done.reduce((n, x) => n + x.reps!, 0) / done.length) * 10) / 10
+      : null;
     return { date: s.date, weight: topWeight(s), reps };
   });
 }
 
-export type PlannedItem = { id: string; exercise_id: string; sets: number; weight_kg: number | null };
-export type PerformedExercise = { exercise_id: string; sets: { done: boolean; weight_kg: number | null }[] };
+export type PlannedItem = {
+  id: string;
+  exercise_id: string;
+  sets: number;
+  weight_kg: number | null;
+};
+export type PerformedExercise = {
+  exercise_id: string;
+  sets: { done: boolean; weight_kg: number | null }[];
+};
 export type WeightUpdate = { itemId: string; exerciseId: string; from: number; to: number };
 
 /** Items where every planned set was done and the heaviest set beat the planned weight. */
-export function weightUpdates(items: PlannedItem[], performed: PerformedExercise[]): WeightUpdate[] {
+export function weightUpdates(
+  items: PlannedItem[],
+  performed: PerformedExercise[],
+): WeightUpdate[] {
   const out: WeightUpdate[] = [];
   for (const item of items) {
     if (item.weight_kg == null) continue;
@@ -90,7 +109,13 @@ export function weightUpdates(items: PlannedItem[], performed: PerformedExercise
     const done = p.sets.filter((s) => s.done);
     if (done.length < item.sets) continue;
     const heaviest = Math.max(...done.map((s) => s.weight_kg ?? 0));
-    if (heaviest > item.weight_kg) out.push({ itemId: item.id, exerciseId: item.exercise_id, from: item.weight_kg, to: heaviest });
+    if (heaviest > item.weight_kg)
+      out.push({
+        itemId: item.id,
+        exerciseId: item.exercise_id,
+        from: item.weight_kg,
+        to: heaviest,
+      });
   }
   return out;
 }

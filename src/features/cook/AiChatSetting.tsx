@@ -24,10 +24,16 @@ export function AiChatSetting() {
     <div className="tile px-4 py-2 text-sm">
       <label className="flex min-h-11 items-center justify-between">
         AI cooking chat
-        <Switch checked={on} onCheckedChange={onToggle} disabled={!settings.data} aria-label="AI cooking chat" />
+        <Switch
+          checked={on}
+          onCheckedChange={onToggle}
+          disabled={!settings.data}
+          aria-label="AI cooking chat"
+        />
       </label>
       <p className="pb-2 text-xs text-muted-foreground">
-        Sends your message, your stock (item names, amounts, units) and your recipe titles. Never receipts, photos or dates.
+        Sends your message, your stock (item names, amounts, units) and your recipe titles. Never
+        receipts, photos or dates.
       </p>
       {(on || count > 0) && (
         <p className="pb-2 text-xs text-muted-foreground">

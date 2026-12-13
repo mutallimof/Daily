@@ -6,7 +6,9 @@ const FLIP_MS = 1000;
 const QUERY = "(prefers-reduced-motion: reduce)";
 
 function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => (typeof window === "undefined" ? false : window.matchMedia(QUERY).matches));
+  const [reduced, setReduced] = useState(() =>
+    typeof window === "undefined" ? false : window.matchMedia(QUERY).matches,
+  );
   useEffect(() => {
     const mq = window.matchMedia(QUERY);
     const on = () => setReduced(mq.matches);

@@ -29,11 +29,21 @@ const cookRecipe = vi.mocked(cook.cookRecipe);
 function setup() {
   const onCooked = vi.fn();
   const onCancel = vi.fn();
-  render(<CookScreen recipe={recipe} needs={needs} items={[rice, eggs]} nutrition={nutrition} onCooked={onCooked} onCancel={onCancel} />);
+  render(
+    <CookScreen
+      recipe={recipe}
+      needs={needs}
+      items={[rice, eggs]}
+      nutrition={nutrition}
+      onCooked={onCooked}
+      onCancel={onCancel}
+    />,
+  );
   return { onCooked, onCancel };
 }
 
-const row = (name: string) => screen.getByText(name, { selector: "span.font-medium" }).closest("li") as HTMLElement;
+const row = (name: string) =>
+  screen.getByText(name, { selector: "span.font-medium" }).closest("li") as HTMLElement;
 const amount = (name: string) => within(row(name)).getByLabelText("Quantity") as HTMLInputElement;
 
 beforeEach(() => {

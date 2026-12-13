@@ -3,7 +3,15 @@ import { legacyTarget, parsePantrySearch } from "./sheets";
 
 describe("parsePantrySearch", () => {
   it("keeps known values", () => {
-    expect(parsePantrySearch({ sheet: "settings", section: "layout", q: "milk", open: "fridge", item: "i1" })).toEqual({
+    expect(
+      parsePantrySearch({
+        sheet: "settings",
+        section: "layout",
+        q: "milk",
+        open: "fridge",
+        item: "i1",
+      }),
+    ).toEqual({
       sheet: "settings",
       section: "layout",
       q: "milk",

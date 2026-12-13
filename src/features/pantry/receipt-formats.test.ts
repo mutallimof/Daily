@@ -34,7 +34,12 @@ SUMME 2,15`;
 
   it("reads a count and unit price on the second line", () => {
     const l = parse("Eier Beispiel\n 3 * 0,49    1,47 B").lines[0];
-    expect(l).toMatchObject({ raw_text: "Eier Beispiel", quantity: 3, unit_price: 0.49, total_price: 1.47 });
+    expect(l).toMatchObject({
+      raw_text: "Eier Beispiel",
+      quantity: 3,
+      unit_price: 0.49,
+      total_price: 1.47,
+    });
   });
 
   it("works with Windows line endings", () => {
@@ -48,20 +53,45 @@ SUMME 2,15`;
 
 describe("weights and sizes on the same line", () => {
   it("reads a weight behind a kg marker", () => {
-    expect(find("Nektarinen kg     0,406 kg            1,21 B", "Nektarinen")).toMatchObject({ quantity: 406, unit: "g", total_price: 1.21 });
+    expect(find("Nektarinen kg     0,406 kg            1,21 B", "Nektarinen")).toMatchObject({
+      quantity: 406,
+      unit: "g",
+      total_price: 1.21,
+    });
   });
 
   it("reads a size inside the name", () => {
-    expect(find("Champignon w. 400g   1,99 B", "Champignon w. 400g")).toMatchObject({ quantity: 400, unit: "g", text: "Champignon w." });
-    expect(find("Kartoffeln 2,5Kg   3,49 B", "Kartoffeln 2,5Kg")).toMatchObject({ quantity: 2.5, unit: "kg", text: "Kartoffeln" });
-    expect(find("Peperoni Mix 100g   1,29 B", "Peperoni Mix 100g")).toMatchObject({ quantity: 100, unit: "g" });
-    expect(find("Trauben 500g rot   2,49 B", "Trauben 500g rot")).toMatchObject({ quantity: 500, unit: "g", text: "Trauben rot" });
-    expect(find("KBB Lachsfil 500g   5,99 B", "KBB Lachsfil 500g")).toMatchObject({ quantity: 500, unit: "g" });
+    expect(find("Champignon w. 400g   1,99 B", "Champignon w. 400g")).toMatchObject({
+      quantity: 400,
+      unit: "g",
+      text: "Champignon w.",
+    });
+    expect(find("Kartoffeln 2,5Kg   3,49 B", "Kartoffeln 2,5Kg")).toMatchObject({
+      quantity: 2.5,
+      unit: "kg",
+      text: "Kartoffeln",
+    });
+    expect(find("Peperoni Mix 100g   1,29 B", "Peperoni Mix 100g")).toMatchObject({
+      quantity: 100,
+      unit: "g",
+    });
+    expect(find("Trauben 500g rot   2,49 B", "Trauben 500g rot")).toMatchObject({
+      quantity: 500,
+      unit: "g",
+      text: "Trauben rot",
+    });
+    expect(find("KBB Lachsfil 500g   5,99 B", "KBB Lachsfil 500g")).toMatchObject({
+      quantity: 500,
+      unit: "g",
+    });
   });
 
   it("reads litres and pack counts, and multiplies by how many were bought", () => {
     expect(parse("H-MILCH 1,5% 1L   0,99 B").lines[0]).toMatchObject({ quantity: 1, unit: "l" });
-    expect(parse("BIO EIER M 10ER   2,49 B").lines[0]).toMatchObject({ quantity: 10, unit: "pieces" });
+    expect(parse("BIO EIER M 10ER   2,49 B").lines[0]).toMatchObject({
+      quantity: 10,
+      unit: "pieces",
+    });
     expect(parse("MILCH 1L 2 x 0,99   1,98 B").lines[0]).toMatchObject({ quantity: 2, unit: "l" });
   });
 
@@ -127,7 +157,9 @@ TOMATEN   0,99 B`;
 
   it("puts a negative amount on the product above and never makes it a product", () => {
     expect(result.lines[0]).toMatchObject({ discount: -0.5, total_price: 1.69 });
-    expect(result.ignored.some((i) => i.reason === "discount" && i.total_price === -0.5)).toBe(true);
+    expect(result.ignored.some((i) => i.reason === "discount" && i.total_price === -0.5)).toBe(
+      true,
+    );
   });
 
   it("does not attach a discount to a product that came before a deposit line", () => {
@@ -136,12 +168,17 @@ TOMATEN   0,99 B`;
   });
 
   it("can restore a dropped price line as a product, but not a total", () => {
-    expect(result.ignored.find((i) => i.reason === "bag")?.restore).toMatchObject({ raw_text: "2 Cent OuG Beutel", total_price: 0.08 });
+    expect(result.ignored.find((i) => i.reason === "bag")?.restore).toMatchObject({
+      raw_text: "2 Cent OuG Beutel",
+      total_price: 0.08,
+    });
     expect(result.ignored.find((i) => i.reason === "total")?.restore).toBeNull();
   });
 
   it("does not drop real products that contain these words", () => {
-    const names = parse("Müllbeutel 20er   1,29 A\nBelegkäse   1,99 B\nVorteilspack Äpfel   2,99 B\nBartkoteletts   3,99 B").lines.map((l) => l.raw_text);
+    const names = parse(
+      "Müllbeutel 20er   1,29 A\nBelegkäse   1,99 B\nVorteilspack Äpfel   2,99 B\nBartkoteletts   3,99 B",
+    ).lines.map((l) => l.raw_text);
     expect(names).toEqual(["Müllbeutel 20er", "Belegkäse", "Vorteilspack Äpfel", "Bartkoteletts"]);
   });
 
@@ -217,9 +254,27 @@ describe("Kaufland receipt", () => {
 
 describe("Kaufland dictionary entries on the review screen", () => {
   const fridge = loc({ id: "fr", name: "Fridge", kind: "fridge" });
-  const meat = loc({ id: "meat", name: "Meat and fish", kind: "shelf", parent_id: "fr", accepts: ["meat", "poultry", "fish"] });
-  const dairy = loc({ id: "dairy", name: "Dairy and eggs", kind: "shelf", parent_id: "fr", accepts: ["dairy", "eggs"] });
-  const veg = loc({ id: "veg", name: "Vegetable drawer", kind: "drawer", parent_id: "fr", accepts: ["vegetables"] });
+  const meat = loc({
+    id: "meat",
+    name: "Meat and fish",
+    kind: "shelf",
+    parent_id: "fr",
+    accepts: ["meat", "poultry", "fish"],
+  });
+  const dairy = loc({
+    id: "dairy",
+    name: "Dairy and eggs",
+    kind: "shelf",
+    parent_id: "fr",
+    accepts: ["dairy", "eggs"],
+  });
+  const veg = loc({
+    id: "veg",
+    name: "Vegetable drawer",
+    kind: "drawer",
+    parent_id: "fr",
+    accepts: ["vegetables"],
+  });
   const places = [fridge, veg, meat, dairy];
   const dict = STORE_ALIASES.map((a) => alias(a.raw_text, a.product_name, { ...a }));
   const parsed = parseReceipt(SYNTHETIC_KAUFLAND);
@@ -256,7 +311,11 @@ describe("Kaufland dictionary entries on the review screen", () => {
 
   it("restores a dropped line as a line to review", () => {
     const bag = parsed.ignored.find((i) => i.reason === "bag")!;
-    expect(restoreLine(bag, dict, "kaufland", places)).toMatchObject({ rawText: "2 Cent OuG Beutel", skip: false, confirmed: false });
+    expect(restoreLine(bag, dict, "kaufland", places)).toMatchObject({
+      rawText: "2 Cent OuG Beutel",
+      skip: false,
+      confirmed: false,
+    });
   });
 
   it("uses the sizes read from the receipt", () => {

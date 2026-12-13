@@ -26,5 +26,12 @@ export function ChatTab() {
       />
     );
   }
-  return <CookChat settings={settings.data} items={items.data} nutrition={rows} onOpenSettings={openSettings} />;
+  return (
+    <CookChat
+      settings={settings.data}
+      items={items.data}
+      nutrition={rows}
+      onOpenSettings={openSettings}
+    />
+  );
 }

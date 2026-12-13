@@ -50,12 +50,20 @@ export function lineStatus(need: Need, items: readonly PantryItem[], factor = 1)
     need.unit,
   );
   const enough = have + EPSILON >= wanted;
-  return { need, state: enough ? "ok" : "short", have, short: enough ? 0 : wanted - have, items: usable, loose: false };
+  return {
+    need,
+    state: enough ? "ok" : "short",
+    have,
+    short: enough ? 0 : wanted - have,
+    items: usable,
+    loose: false,
+  };
 }
 
 /** What to show for an ingredient that is not fully covered: "Flour" or "Eggs (4 pieces more)". */
 export function missingText(line: LineStatus): string {
-  if (line.state === "short") return `${line.need.name} (${Math.round(line.short * 1000) / 1000} ${line.need.unit} more)`;
+  if (line.state === "short")
+    return `${line.need.name} (${Math.round(line.short * 1000) / 1000} ${line.need.unit} more)`;
   return line.need.name;
 }
 
@@ -92,8 +100,13 @@ export function rankRecipes<R extends RecipeLike>(
     const lines = list.map((n) => lineStatus(n, items));
     const missing = lines.filter((l) => l.state !== "ok");
     if (missing.length > MAX_MISSING) continue;
-    const soon = lines.map((l) => l.items.filter((i) => expiryState(i.expires_on, today) === "soon"));
-    const dates = soon.flat().flatMap((i) => (i.expires_on ? [i.expires_on] : [])).sort();
+    const soon = lines.map((l) =>
+      l.items.filter((i) => expiryState(i.expires_on, today) === "soon"),
+    );
+    const dates = soon
+      .flat()
+      .flatMap((i) => (i.expires_on ? [i.expires_on] : []))
+      .sort();
     out.push({
       recipe,
       lines,

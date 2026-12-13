@@ -107,7 +107,9 @@ function ReviewPreview() {
   const accepting = places.map((p) => ({ ...p, accepts: [...(DEFAULT_ACCEPTS[p.name] ?? [])] }));
   const dictionary = STORE_ALIASES.map((a) => alias(a.raw_text, a.product_name, { ...a }));
   const parsed = parseReceipt(SYNTHETIC_KAUFLAND);
-  const [lines, setLines] = useState<ReviewLine[]>(() => buildReview(parsed.lines, dictionary, "kaufland", accepting));
+  const [lines, setLines] = useState<ReviewLine[]>(() =>
+    buildReview(parsed.lines, dictionary, "kaufland", accepting),
+  );
   const [ignored, setIgnored] = useState(parsed.ignored);
   return (
     <div className="mx-auto max-w-3xl p-4">

@@ -62,7 +62,8 @@ export const EQUIPMENT_MAP = {
 /** Split the single "shoulders" muscle into front / side / rear by exercise name. */
 export function shoulderIds(name) {
   const n = name.toLowerCase();
-  if (/rear|reverse fl|face pull|bent over (dumbbell )?(lateral|raise)|back raise/.test(n)) return ["shoulders-rear"];
+  if (/rear|reverse fl|face pull|bent over (dumbbell )?(lateral|raise)|back raise/.test(n))
+    return ["shoulders-rear"];
   if (/lateral|side raise|side lateral/.test(n)) return ["shoulders-side"];
   if (/front (dumbbell )?raise|front plate|front cable raise/.test(n)) return ["shoulders-front"];
   return ["shoulders-front", "shoulders-side"];
@@ -106,9 +107,43 @@ export const FAMILY_RULES = [
 
 /** Words dropped when building a fallback family from the name. */
 export const FAMILY_NOISE = new Set([
-  "dumbbell", "barbell", "cable", "machine", "kettlebell", "band", "ez", "bar", "smith", "seated", "standing",
-  "one", "arm", "two", "alternating", "lying", "with", "on", "the", "a", "and", "to", "wide", "close", "grip",
-  "reverse", "single", "leg", "bent", "over", "low", "high", "medium", "narrow", "stretch", "exercise", "ball",
+  "dumbbell",
+  "barbell",
+  "cable",
+  "machine",
+  "kettlebell",
+  "band",
+  "ez",
+  "bar",
+  "smith",
+  "seated",
+  "standing",
+  "one",
+  "arm",
+  "two",
+  "alternating",
+  "lying",
+  "with",
+  "on",
+  "the",
+  "a",
+  "and",
+  "to",
+  "wide",
+  "close",
+  "grip",
+  "reverse",
+  "single",
+  "leg",
+  "bent",
+  "over",
+  "low",
+  "high",
+  "medium",
+  "narrow",
+  "stretch",
+  "exercise",
+  "ball",
 ]);
 
 /**
@@ -176,5 +211,5 @@ export const EXISTING_NAMES = [
   "Romanian deadlift",
   "Dumbbell Romanian deadlift",
   "Leg curl",
-  "Calf raise"
+  "Calf raise",
 ];

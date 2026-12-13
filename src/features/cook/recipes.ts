@@ -35,7 +35,8 @@ export function draftProblems(d: RecipeDraft): string[] {
   if (!(d.servings > 0)) out.push("Servings must be more than 0.");
   const rows = cleanIngredients(d.ingredients);
   if (!rows.length) out.push("Add at least one ingredient.");
-  if (d.ingredients.some((i) => i.name.trim() && !(i.quantity > 0))) out.push("Every ingredient needs an amount above 0.");
+  if (d.ingredients.some((i) => i.name.trim() && !(i.quantity > 0)))
+    out.push("Every ingredient needs an amount above 0.");
   if (d.ingredients.some((i) => !isUnit(i.unit))) out.push("Pick a unit for every ingredient.");
   return out;
 }
@@ -69,26 +70,44 @@ export function searchRecipes<T extends Searchable>(
 }
 
 /** Ingredient amounts for a different number of servings. */
-export function scaleIngredients<T extends { quantity: number }>(list: readonly T[], factor: number): T[] {
+export function scaleIngredients<T extends { quantity: number }>(
+  list: readonly T[],
+  factor: number,
+): T[] {
   return list.map((i) => ({ ...i, quantity: Math.round(i.quantity * factor * 1000) / 1000 }));
 }
 
 /** Ingredient rows of all recipes grouped per recipe, in their saved order. */
-export function groupByRecipe<T extends { recipe_id: string; position: number }>(list: readonly T[]): Map<string, T[]> {
+export function groupByRecipe<T extends { recipe_id: string; position: number }>(
+  list: readonly T[],
+): Map<string, T[]> {
   const out = new Map<string, T[]>();
-  for (const row of [...list].sort((a, b) => a.position - b.position)) out.set(row.recipe_id, [...(out.get(row.recipe_id) ?? []), row]);
+  for (const row of [...list].sort((a, b) => a.position - b.position))
+    out.set(row.recipe_id, [...(out.get(row.recipe_id) ?? []), row]);
   return out;
 }
 
-type StoredIngredient = { name: string; quantity: number; unit: string; pantry_item_id: string | null };
+type StoredIngredient = {
+  name: string;
+  quantity: number;
+  unit: string;
+  pantry_item_id: string | null;
+};
 
 /** Stored ingredient rows as drafts. Rows with an unknown unit are left out (the table does not allow them). */
 export function toDrafts(rows: readonly StoredIngredient[]): IngredientDraft[] {
-  return rows.flatMap((r) => (isUnit(r.unit) ? [{ name: r.name, quantity: r.quantity, unit: r.unit, pantry_item_id: r.pantry_item_id }] : []));
+  return rows.flatMap((r) =>
+    isUnit(r.unit)
+      ? [{ name: r.name, quantity: r.quantity, unit: r.unit, pantry_item_id: r.pantry_item_id }]
+      : [],
+  );
 }
 
 /** Links each ingredient to the pantry item with the same name, if there is one; clears a link whose item no longer matches. */
-export function linkIngredients(list: readonly IngredientDraft[], items: readonly PantryItem[]): IngredientDraft[] {
+export function linkIngredients(
+  list: readonly IngredientDraft[],
+  items: readonly PantryItem[],
+): IngredientDraft[] {
   return list.map((i) => {
     const linked = items.find((p) => p.id === i.pantry_item_id);
     if (linked && sameIngredient(linked.name, i.name)) return i;

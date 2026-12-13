@@ -30,7 +30,8 @@ export function resizeGray(src: GrayImage, width: number, height: number): GrayI
     return { width, height, data };
   }
   for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) data[y * width + x] = sample(src, (x + 0.5) * sx - 0.5, (y + 0.5) * sy - 0.5, 0);
+    for (let x = 0; x < width; x++)
+      data[y * width + x] = sample(src, (x + 0.5) * sx - 0.5, (y + 0.5) * sy - 0.5, 0);
   }
   return { width, height, data };
 }
@@ -56,7 +57,11 @@ export function fitWithin(img: GrayImage, side: number): GrayImage {
   const longest = Math.max(img.width, img.height);
   if (longest <= side) return img;
   const scale = side / longest;
-  return resizeGray(img, Math.max(1, Math.round(img.width * scale)), Math.max(1, Math.round(img.height * scale)));
+  return resizeGray(
+    img,
+    Math.max(1, Math.round(img.width * scale)),
+    Math.max(1, Math.round(img.height * scale)),
+  );
 }
 
 export function cropGray(img: GrayImage, r: Rect): GrayImage {
@@ -105,7 +110,12 @@ export function findPaper(img: GrayImage): Rect | null {
       box.maxX = Math.max(box.maxX, x);
       box.minY = Math.min(box.minY, y);
       box.maxY = Math.max(box.maxY, y);
-      for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as const) {
+      for (const [nx, ny] of [
+        [x - 1, y],
+        [x + 1, y],
+        [x, y - 1],
+        [x, y + 1],
+      ] as const) {
         if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
         const q = ny * w + nx;
         if (label[q] === 0 && (small.data[q] ?? 0) > threshold) {
@@ -122,7 +132,8 @@ export function findPaper(img: GrayImage): Rect | null {
   }
   if (!bestLabel) return null;
 
-  const boxShare = ((bestBox.maxX - bestBox.minX + 1) * (bestBox.maxY - bestBox.minY + 1)) / (w * h);
+  const boxShare =
+    ((bestBox.maxX - bestBox.minX + 1) * (bestBox.maxY - bestBox.minY + 1)) / (w * h);
   if (boxShare < MIN_PAPER_SHARE || boxShare > MAX_PAPER_SHARE) return null;
 
   const scaleX = img.width / w;
@@ -211,7 +222,12 @@ export function rotateGray(img: GrayImage, degrees: number, fill = 255): GrayIma
       const dx = x - cx;
       const dy = y - cy;
       // Look up where this pixel came from (inverse rotation).
-      data[y * img.width + x] = sample(img, cx + dx * cos + dy * sin, cy - dx * sin + dy * cos, fill);
+      data[y * img.width + x] = sample(
+        img,
+        cx + dx * cos + dy * sin,
+        cy - dx * sin + dy * cos,
+        fill,
+      );
     }
   }
   return { width: img.width, height: img.height, data };

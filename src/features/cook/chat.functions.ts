@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { allowAi, LIMIT_MESSAGE } from "@/features/gym/ai-limit.server";
 import { AiError, completeStream } from "@/features/gym/ai-provider.server";
 import type { AiRecipe } from "./ai-recipes";
 import { chatSummary, cleanRecipes, cleanTurns } from "./chat";
@@ -22,25 +23,46 @@ export const cookChat = createServerFn({ method: "POST" })
     async function run(emit: (e: ChatEvent) => void): Promise<void> {
       if (!data.turns.length) return emit({ type: "error", error: "Type a message first." });
 
-      const { data: settings } = await supabase.from("pantry_settings").select("ai_chat, ai_chat_requests").eq("user_id", userId).maybeSingle();
-      if (!settings?.ai_chat) return emit({ type: "error", error: "The AI cooking chat is off.", off: true });
+      const { data: settings } = await supabase
+        .from("pantry_settings")
+        .select("ai_chat, ai_chat_requests")
+        .eq("user_id", userId)
+        .maybeSingle();
+      if (!settings?.ai_chat)
+        return emit({ type: "error", error: "The AI cooking chat is off.", off: true });
+      if (!(await allowAi(supabase, "cook_chat")))
+        return emit({ type: "error", error: LIMIT_MESSAGE });
 
       const [items, recipes] = await Promise.all([
         supabase.from("pantry_items").select("name, quantity, unit"),
         supabase.from("recipes").select("id, title").order("title"),
       ]);
-      if (items.error || recipes.error) return emit({ type: "error", error: "Could not read your pantry — please try again." });
+      if (items.error || recipes.error)
+        return emit({ type: "error", error: "Could not read your pantry — please try again." });
 
       async function saveRecipe(r: AiRecipe): Promise<string> {
         const row = await supabase
           .from("recipes")
-          .insert({ user_id: userId, title: r.title, servings: r.servings, steps: r.steps.join("\n"), source: "ai" })
+          .insert({
+            user_id: userId,
+            title: r.title,
+            servings: r.servings,
+            steps: r.steps.join("\n"),
+            source: "ai",
+          })
           .select("id")
           .single();
         if (row.error || !row.data) throw new Error(row.error?.message ?? "No data returned");
-        const ing = await supabase
-          .from("recipe_ingredients")
-          .insert(r.ingredients.map((i, position) => ({ user_id: userId, recipe_id: row.data.id, name: i.name, quantity: i.quantity, unit: i.unit, position })));
+        const ing = await supabase.from("recipe_ingredients").insert(
+          r.ingredients.map((i, position) => ({
+            user_id: userId,
+            recipe_id: row.data.id,
+            name: i.name,
+            quantity: i.quantity,
+            unit: i.unit,
+            position,
+          })),
+        );
         if (ing.error) {
           await supabase.from("recipes").delete().eq("id", row.data.id);
           throw new Error(ing.error.message);
@@ -53,7 +75,12 @@ export const cookChat = createServerFn({ method: "POST" })
         const outcome = await runChat(
           {
             complete: async (messages, tools, onText) => {
-              const reply = await completeStream(messages, tools, onText ?? (() => {}), pin ? { pin } : undefined);
+              const reply = await completeStream(
+                messages,
+                tools,
+                onText ?? (() => {}),
+                pin ? { pin } : undefined,
+              );
               pin = reply.via; // later steps of this turn stay on the provider that answered the first
               return reply;
             },
@@ -70,7 +97,10 @@ export const cookChat = createServerFn({ method: "POST" })
           (delta) => emit({ type: "text", delta }),
         );
         const requests = settings.ai_chat_requests + 1;
-        const { error } = await supabase.from("pantry_settings").update({ ai_chat_requests: requests }).eq("user_id", userId);
+        const { error } = await supabase
+          .from("pantry_settings")
+          .update({ ai_chat_requests: requests })
+          .eq("user_id", userId);
         if (error) console.error(error);
         emit({ type: "done", requests, ...outcome });
       } catch (e) {
@@ -89,11 +119,20 @@ export const cookChat = createServerFn({ method: "POST" })
           await run((e) => controller.enqueue(encoder.encode(encodeEvent(e))));
         } catch (e) {
           console.error(e);
-          controller.enqueue(encoder.encode(encodeEvent({ type: "error", error: "The AI request failed — please try again." })));
+          controller.enqueue(
+            encoder.encode(
+              encodeEvent({ type: "error", error: "The AI request failed — please try again." }),
+            ),
+          );
         } finally {
           controller.close();
         }
       },
     });
-    return new Response(stream, { headers: { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-store" } });
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-store",
+      },
+    });
   });

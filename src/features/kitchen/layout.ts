@@ -162,7 +162,7 @@ export function readLayout(input: unknown): { layout: Layout | null; errors: str
 export function parseLayout(text: string): { layout: Layout | null; errors: string[] } {
   let json: unknown;
   try {
-    json = JSON.parse(text.replace(/^﻿/, ""));
+    json = JSON.parse(text.replace(/^\uFEFF/, ""));
   } catch {
     return { layout: null, errors: ["The file is not valid JSON."] };
   }

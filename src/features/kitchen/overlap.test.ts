@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { findClashes, type Box } from "./overlap";
 
-const box = (kind: Box["kind"], x: number, y: number, width = 20, height = 10, name: string = kind): Box => ({ kind, name, x, y, width, height });
+const box = (
+  kind: Box["kind"],
+  x: number,
+  y: number,
+  width = 20,
+  height = 10,
+  name: string = kind,
+): Box => ({ kind, name, x, y, width, height });
 
 describe("findClashes", () => {
   it("finds text on text", () => {

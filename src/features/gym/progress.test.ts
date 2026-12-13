@@ -20,7 +20,11 @@ const set = (o: Partial<LoggedSet> = {}): LoggedSet => ({
   done: true,
   ...o,
 });
-const session = (sets: LoggedSet[], date = "2026-01-01T10:00:00Z"): ExerciseSession => ({ logId: "x", date, sets });
+const session = (sets: LoggedSet[], date = "2026-01-01T10:00:00Z"): ExerciseSession => ({
+  logId: "x",
+  date,
+  sets,
+});
 
 describe("parseRepRange", () => {
   it("reads ranges, single numbers and open-ended text", () => {
@@ -89,7 +93,11 @@ describe("sessionsFor", () => {
 describe("chartPoints", () => {
   it("returns oldest first with top weight and average reps of done sets", () => {
     const newest = session(
-      [set({ weight_kg: 25, reps: 10 }), set({ weight_kg: 25, reps: 8 }), set({ done: false, reps: 1 })],
+      [
+        set({ weight_kg: 25, reps: 10 }),
+        set({ weight_kg: 25, reps: 8 }),
+        set({ done: false, reps: 1 }),
+      ],
       "2026-02-01",
     );
     const oldest = session([set({ weight_kg: 20, reps: 12 })], "2026-01-01");

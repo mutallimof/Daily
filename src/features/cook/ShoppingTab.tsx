@@ -39,7 +39,13 @@ export function ShoppingTab() {
           void run(() => shopping.add([{ name }]));
         }}
       >
-        <Input aria-label="Add to shopping list" placeholder="Add something" className="h-11 text-base sm:text-sm" value={text} onChange={(e) => setText(e.target.value)} />
+        <Input
+          aria-label="Add to shopping list"
+          placeholder="Add something"
+          className="h-11 text-base sm:text-sm"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
         <Button type="submit" className="h-11 shrink-0">
           Add
         </Button>
@@ -57,11 +63,27 @@ export function ShoppingTab() {
                 checked={i.done}
                 onChange={(e) => void run(() => shopping.setDone(i.id, e.target.checked))}
               />
-              <span className={cn("min-w-0 flex-1 truncate text-[15px]", i.done && "text-muted-foreground line-through")}>
+              <span
+                className={cn(
+                  "min-w-0 flex-1 truncate text-[15px]",
+                  i.done && "text-muted-foreground line-through",
+                )}
+              >
                 {i.name}
-                {i.quantity ? <span className="text-muted-foreground"> · {i.quantity} {i.unit ?? ""}</span> : null}
+                {i.quantity ? (
+                  <span className="text-muted-foreground">
+                    {" "}
+                    · {i.quantity} {i.unit ?? ""}
+                  </span>
+                ) : null}
               </span>
-              <Button variant="ghost" size="icon" className="h-11 w-11 text-muted-foreground" aria-label={`Remove ${i.name}`} onClick={() => void run(() => shopping.remove(i.id))}>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-11 w-11 text-muted-foreground"
+                aria-label={`Remove ${i.name}`}
+                onClick={() => void run(() => shopping.remove(i.id))}
+              >
                 <Trash2 className="h-4 w-4" />
               </Button>
             </li>
@@ -69,7 +91,11 @@ export function ShoppingTab() {
         </ul>
       )}
       {items.some((i) => i.done) && (
-        <Button variant="outline" className="h-11 w-full" onClick={() => void run(shopping.clearDone)}>
+        <Button
+          variant="outline"
+          className="h-11 w-full"
+          onClick={() => void run(shopping.clearDone)}
+        >
           Clear bought
         </Button>
       )}

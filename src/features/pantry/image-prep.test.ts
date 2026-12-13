@@ -1,11 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { adaptiveThreshold, grayToRgba, otsuThreshold, stretchContrast, targetSize, toGray } from "./image-prep";
+import {
+  adaptiveThreshold,
+  grayToRgba,
+  otsuThreshold,
+  stretchContrast,
+  targetSize,
+  toGray,
+} from "./image-prep";
 
-const rgba = (...px: [number, number, number][]) => new Uint8ClampedArray(px.flatMap(([r, g, b]) => [r, g, b, 255]));
+const rgba = (...px: [number, number, number][]) =>
+  new Uint8ClampedArray(px.flatMap(([r, g, b]) => [r, g, b, 255]));
 
 describe("toGray", () => {
   it("uses luma weights", () => {
-    expect([...toGray(rgba([255, 255, 255], [0, 0, 0], [255, 0, 0], [0, 255, 0], [0, 0, 255]))]).toEqual([255, 0, 76, 150, 29]);
+    expect([
+      ...toGray(rgba([255, 255, 255], [0, 0, 0], [255, 0, 0], [0, 255, 0], [0, 0, 255])),
+    ]).toEqual([255, 0, 76, 150, 29]);
   });
 
   it("returns one value per pixel", () => {
@@ -28,7 +38,13 @@ describe("stretchContrast", () => {
   });
 
   it("keeps the order of grey levels", () => {
-    const out = stretchContrast(new Uint8ClampedArray([...Array(40).fill(50), ...Array(20).fill(100), ...Array(40).fill(200)]));
+    const out = stretchContrast(
+      new Uint8ClampedArray([
+        ...Array(40).fill(50),
+        ...Array(20).fill(100),
+        ...Array(40).fill(200),
+      ]),
+    );
     expect(out[0]).toBeLessThan(out[40] ?? 0);
     expect(out[40]).toBeLessThan(out[60] ?? 0);
   });
@@ -76,7 +92,13 @@ describe("adaptiveThreshold", () => {
   });
 
   it("returns only black and white", () => {
-    const out = adaptiveThreshold(new Uint8ClampedArray([10, 200, 90, 250, 30, 220, 60, 255, 100]), 3, 3, 3, 5);
+    const out = adaptiveThreshold(
+      new Uint8ClampedArray([10, 200, 90, 250, 30, 220, 60, 255, 100]),
+      3,
+      3,
+      3,
+      5,
+    );
     expect(new Set(out).size).toBeLessThanOrEqual(2);
     expect([...out].every((v) => v === 0 || v === 255)).toBe(true);
   });
@@ -84,7 +106,9 @@ describe("adaptiveThreshold", () => {
 
 describe("grayToRgba", () => {
   it("makes opaque grey pixels", () => {
-    expect([...grayToRgba(new Uint8ClampedArray([0, 128]))]).toEqual([0, 0, 0, 255, 128, 128, 128, 255]);
+    expect([...grayToRgba(new Uint8ClampedArray([0, 128]))]).toEqual([
+      0, 0, 0, 255, 128, 128, 128, 255,
+    ]);
   });
 });
 

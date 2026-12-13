@@ -1,7 +1,19 @@
 import type { KeyboardEvent, PointerEvent } from "react";
 import type { PantryItem } from "@/features/pantry/model";
 import { iconUrl } from "@/features/pantry/icons/registry";
-import { badgeText, BOARD, cavity, expiryDot, labelSizeFor, layOutRow, LINE, PAD, rowParts, type Row, type Sprite } from "./interior";
+import {
+  badgeText,
+  BOARD,
+  cavity,
+  expiryDot,
+  labelSizeFor,
+  layOutRow,
+  LINE,
+  PAD,
+  rowParts,
+  type Row,
+  type Sprite,
+} from "./interior";
 import type { Hotspot } from "./layout";
 
 const OUTLINE = { stroke: "var(--k-line)", strokeWidth: 0.25, strokeLinejoin: "round" } as const;
@@ -181,7 +193,11 @@ export function Interior({
       {rows.map((r) => {
         const items = contents.get(r.id) ?? [];
         const labeled = r.label !== null && (full || h.compartments.length > 0);
-        const { side, stand, labelSize, lines } = rowParts(r.rect, labeled ? labelSizeAll : 0, r.label ?? "");
+        const { side, stand, labelSize, lines } = rowParts(
+          r.rect,
+          labeled ? labelSizeAll : 0,
+          r.label ?? "",
+        );
         const { sprites, overflow, more } = layOutRow(items, stand, full ? Infinity : IDLE_LIMIT);
         const boardY = r.rect.y + r.rect.height - BOARD;
         // the height above the board, where products stand

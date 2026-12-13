@@ -10,7 +10,11 @@ const titled = (key: string) => key.charAt(0).toUpperCase() + key.slice(1);
 /** All categories in display order: the built-in ones first (renamed where the person did), then their own. */
 export function categoryOptions(rows: readonly CategoryRow[]): CategoryOption[] {
   const labels = new Map(rows.map((r) => [r.key, r.label]));
-  const builtin = BUILTIN_CATEGORIES.map((key) => ({ value: key, label: labels.get(key) ?? titled(key), builtin: true }));
+  const builtin = BUILTIN_CATEGORIES.map((key) => ({
+    value: key,
+    label: labels.get(key) ?? titled(key),
+    builtin: true,
+  }));
   const custom = rows
     .filter((r) => !isBuiltinCategory(r.key))
     .sort((a, b) => a.label.localeCompare(b.label))
@@ -42,14 +46,22 @@ export function newCategoryProblem(label: string, rows: readonly CategoryRow[]):
   const key = keyFromLabel(label);
   if (!label.trim() || !key) return "Enter a name";
   if (label.trim().length > 40) return "At most 40 characters";
-  const taken = categoryOptions(rows).some((o) => o.value === key || o.label.toLowerCase() === label.trim().toLowerCase());
+  const taken = categoryOptions(rows).some(
+    (o) => o.value === key || o.label.toLowerCase() === label.trim().toLowerCase(),
+  );
   return taken ? "That category exists" : null;
 }
 
 /** Why a new label cannot be used for an existing category, or null. */
-export function renameProblem(key: string, label: string, rows: readonly CategoryRow[]): string | null {
+export function renameProblem(
+  key: string,
+  label: string,
+  rows: readonly CategoryRow[],
+): string | null {
   if (!label.trim()) return "Enter a name";
   if (label.trim().length > 40) return "At most 40 characters";
-  const clash = categoryOptions(rows).some((o) => o.value !== key && o.label.toLowerCase() === label.trim().toLowerCase());
+  const clash = categoryOptions(rows).some(
+    (o) => o.value !== key && o.label.toLowerCase() === label.trim().toLowerCase(),
+  );
   return clash ? "That name is used" : null;
 }

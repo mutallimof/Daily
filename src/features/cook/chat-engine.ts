@@ -13,12 +13,22 @@ import {
   type SummaryLine,
   type ToolCallData,
 } from "./chat";
-import { feedbackFor, selectSuggestions, shortfallNote, type Selection, type StockLine } from "./suggestions";
+import {
+  feedbackFor,
+  selectSuggestions,
+  shortfallNote,
+  type Selection,
+  type StockLine,
+} from "./suggestions";
 
 /** Everything the engine needs from outside, so it can be tested without a model or a database. */
 export type ChatDeps = {
   /** Asks the model. `onText` gets the answer text piece by piece when the provider streams it. */
-  complete: (messages: ChatMessage[], tools: ToolDef[], onText?: (delta: string) => void) => Promise<ModelReply>;
+  complete: (
+    messages: ChatMessage[],
+    tools: ToolDef[],
+    onText?: (delta: string) => void,
+  ) => Promise<ModelReply>;
   pantry: readonly SummaryLine[];
   /** The whole stock, for checking which ideas are cookable (the model only sees `pantry`, which can be cut short). Defaults to `pantry`. */
   stock?: readonly StockLine[];
@@ -55,7 +65,11 @@ export const MAX_BAD_STEPS = 3;
  * again) and are counted; after a few the turn ends with a plain message. A reply that ignored the tools but contains
  * a recipes object is accepted too. Provider failures are thrown for the caller to turn into a short message.
  */
-export async function runChat(deps: ChatDeps, history: readonly ChatTurn[], onText?: (delta: string) => void): Promise<ChatOutcome> {
+export async function runChat(
+  deps: ChatDeps,
+  history: readonly ChatTurn[],
+  onText?: (delta: string) => void,
+): Promise<ChatOutcome> {
   const messages: ChatMessage[] = [
     { role: "system", content: SYSTEM_PROMPT },
     { role: "user", content: contextPrompt(deps.pantry, deps.recipes) },
@@ -80,7 +94,11 @@ export async function runChat(deps: ChatDeps, history: readonly ChatTurn[], onTe
       const checked = args === null ? null : validateToolCall(c.function.name, args);
       if (!checked || !checked.ok) {
         bad = true;
-        result = { error: checked ? checked.error : "Arguments were not a valid JSON object. Call the tool again with valid JSON." };
+        result = {
+          error: checked
+            ? checked.error
+            : "Arguments were not a valid JSON object. Call the tool again with valid JSON.",
+        };
       } else {
         try {
           result = await execute(deps, out, turn, checked.call);
@@ -108,21 +126,33 @@ export async function runChat(deps: ChatDeps, history: readonly ChatTurn[], onTe
   }
   if (out.cards.length && /^\s*[`{]/.test(out.reply)) out.reply = ""; // the reply was only the JSON
   if (!out.reply) {
-    if (gaveUp && !out.cards.length && !out.cook) out.reply = "I couldn't understand the AI's answer — please try again.";
-    else if (out.cards.length) out.reply = out.cards.length === 1 ? "Here is an idea." : "Here are some ideas.";
+    if (gaveUp && !out.cards.length && !out.cook)
+      out.reply = "I couldn't understand the AI's answer — please try again.";
+    else if (out.cards.length)
+      out.reply = out.cards.length === 1 ? "Here is an idea." : "Here are some ideas.";
     else if (out.cook) out.reply = "Check the amounts, then cook.";
     else if (out.saved.length) out.reply = "Saved.";
     else out.reply = "I couldn't come up with an answer — try asking another way.";
   }
-  if (turn.selection && out.cards.length && !turn.selection.satisfied) out.reply = `${out.reply} ${shortfallNote(turn.selection)}`.trim();
+  if (turn.selection && out.cards.length && !turn.selection.satisfied)
+    out.reply = `${out.reply} ${shortfallNote(turn.selection)}`.trim();
   return out;
 }
 
 function addCandidate(turn: Turn, r: AiRecipe): void {
-  if (turn.candidates.length < MAX_CANDIDATES && !turn.candidates.some((c) => c.title.trim().toLowerCase() === r.title.trim().toLowerCase())) turn.candidates.push(r);
+  if (
+    turn.candidates.length < MAX_CANDIDATES &&
+    !turn.candidates.some((c) => c.title.trim().toLowerCase() === r.title.trim().toLowerCase())
+  )
+    turn.candidates.push(r);
 }
 
-async function execute(deps: ChatDeps, out: ChatOutcome, turn: Turn, call: ToolCallData): Promise<unknown> {
+async function execute(
+  deps: ChatDeps,
+  out: ChatOutcome,
+  turn: Turn,
+  call: ToolCallData,
+): Promise<unknown> {
   switch (call.name) {
     case "search_pantry":
       return { items: searchSummary(deps.pantry, call.query) };
@@ -143,8 +173,11 @@ async function execute(deps: ChatDeps, out: ChatOutcome, turn: Turn, call: ToolC
       return { ok: true, recipe_id: id };
     }
     case "cook_recipe": {
-      const known = deps.recipes.some((r) => r.id === call.recipeId) || out.saved.some((r) => r.id === call.recipeId);
-      if (!known || !(await deps.recipeExists(call.recipeId))) return { error: "No saved recipe with that id. Save it first." };
+      const known =
+        deps.recipes.some((r) => r.id === call.recipeId) ||
+        out.saved.some((r) => r.id === call.recipeId);
+      if (!known || !(await deps.recipeExists(call.recipeId)))
+        return { error: "No saved recipe with that id. Save it first." };
       out.cook = call.recipeId;
       return { ok: true, note: "The person will check the amounts on screen and confirm." };
     }

@@ -6,7 +6,12 @@ const it_ = (str: string, x: number, y: number, width = str.length * 5) => ({ st
 
 describe("pdfItemsToText", () => {
   it("orders lines top to bottom and pieces left to right", () => {
-    const text = pdfItemsToText([it_("0,99", 300, 700), it_("MILCH", 20, 700), it_("BUTTER", 20, 680), it_("2,19", 300, 680)]);
+    const text = pdfItemsToText([
+      it_("0,99", 300, 700),
+      it_("MILCH", 20, 700),
+      it_("BUTTER", 20, 680),
+      it_("2,19", 300, 680),
+    ]);
     expect(text).toBe("MILCH  0,99\nBUTTER  2,19");
   });
 
@@ -38,7 +43,8 @@ describe("pdfItemsToText", () => {
 
 describe("htmlToText", () => {
   it("keeps table rows on their own lines with a gap between cells", () => {
-    const html = "<table><tr><td>MILCH</td><td>0,99 B</td></tr><tr><td>BUTTER</td><td>2,19 B</td></tr></table>";
+    const html =
+      "<table><tr><td>MILCH</td><td>0,99 B</td></tr><tr><td>BUTTER</td><td>2,19 B</td></tr></table>";
     expect(htmlToText(html)).toBe("MILCH 0,99 B\nBUTTER 2,19 B");
   });
 
@@ -47,7 +53,8 @@ describe("htmlToText", () => {
   });
 
   it("drops scripts, styles and the head", () => {
-    const html = "<html><head><title>T</title><style>p{}</style></head><body><script>x()</script>EIER 2,49 B</body></html>";
+    const html =
+      "<html><head><title>T</title><style>p{}</style></head><body><script>x()</script>EIER 2,49 B</body></html>";
     expect(htmlToText(html)).toBe("EIER 2,49 B");
   });
 
@@ -56,24 +63,31 @@ describe("htmlToText", () => {
   });
 
   it("produces text the receipt parser can read", () => {
-    const html = "<table><tr><td>BANANEN</td><td>1,89 B</td></tr><tr><td>SUMME</td><td>1,89</td></tr></table>";
+    const html =
+      "<table><tr><td>BANANEN</td><td>1,89 B</td></tr><tr><td>SUMME</td><td>1,89</td></tr></table>";
     expect(parseGenericReceipt(htmlToText(html)).map((l) => l.raw_text)).toEqual(["BANANEN"]);
   });
 });
 
 describe("readReceiptFile", () => {
   it("reads plain text", async () => {
-    expect(await readReceiptFile(new File(["BUTTER 2,19 B"], "r.txt", { type: "text/plain" }))).toBe("BUTTER 2,19 B");
+    expect(
+      await readReceiptFile(new File(["BUTTER 2,19 B"], "r.txt", { type: "text/plain" })),
+    ).toBe("BUTTER 2,19 B");
   });
 
   it("reads HTML by type or extension", async () => {
     const html = "<p>BUTTER 2,19 B</p>";
-    expect(await readReceiptFile(new File([html], "r.html", { type: "text/html" }))).toBe("BUTTER 2,19 B");
+    expect(await readReceiptFile(new File([html], "r.html", { type: "text/html" }))).toBe(
+      "BUTTER 2,19 B",
+    );
     expect(await readReceiptFile(new File([html], "r.htm"))).toBe("BUTTER 2,19 B");
   });
 
   it("rejects an empty file", async () => {
-    await expect(readReceiptFile(new File(["  "], "r.txt"))).rejects.toThrow("The file has no text.");
+    await expect(readReceiptFile(new File(["  "], "r.txt"))).rejects.toThrow(
+      "The file has no text.",
+    );
   });
 
   it("rejects a file that is too large", async () => {
@@ -82,8 +96,8 @@ describe("readReceiptFile", () => {
   });
 
   it("gives a friendly error for a broken PDF", async () => {
-    await expect(readReceiptFile(new File(["not a pdf"], "r.pdf", { type: "application/pdf" }))).rejects.toThrow(
-      "Could not read that file.",
-    );
+    await expect(
+      readReceiptFile(new File(["not a pdf"], "r.pdf", { type: "application/pdf" })),
+    ).rejects.toThrow("Could not read that file.");
   });
 });

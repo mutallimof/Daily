@@ -34,7 +34,12 @@ export function laplacianVariance(gray: GrayImage): number {
   for (let y = 1; y < h - 1; y++) {
     for (let x = 1; x < w - 1; x++) {
       const i = y * w + x;
-      const v = (data[i - w] ?? 0) + (data[i + w] ?? 0) + (data[i - 1] ?? 0) + (data[i + 1] ?? 0) - 4 * (data[i] ?? 0);
+      const v =
+        (data[i - w] ?? 0) +
+        (data[i + w] ?? 0) +
+        (data[i - 1] ?? 0) +
+        (data[i + 1] ?? 0) -
+        4 * (data[i] ?? 0);
       sum += v;
       sumSq += v * v;
       n++;
@@ -48,11 +53,19 @@ export function laplacianVariance(gray: GrayImage): number {
  * Checks a photo before OCR. `receipt` is the paper area (so a dark table does not count as "too dark");
  * `source` is the size of the photo as it came from the camera.
  */
-export function assessQuality(receipt: GrayImage, source: { width: number; height: number }, limits: PhotoLimits = PHOTO_CHECKS): PhotoQuality {
+export function assessQuality(
+  receipt: GrayImage,
+  source: { width: number; height: number },
+  limits: PhotoLimits = PHOTO_CHECKS,
+): PhotoQuality {
   const brightness = meanBrightness(receipt);
   const sharpness = laplacianVariance(fitWithin(receipt, SHARPNESS_SIDE));
   let issue: PhotoIssue | null = null;
-  if (Math.min(source.width, source.height) < limits.minShortSide || Math.max(source.width, source.height) < limits.minLongSide) issue = "small";
+  if (
+    Math.min(source.width, source.height) < limits.minShortSide ||
+    Math.max(source.width, source.height) < limits.minLongSide
+  )
+    issue = "small";
   else if (brightness < limits.minBrightness) issue = "dark";
   else if (brightness > limits.maxBrightness) issue = "bright";
   else if (sharpness < limits.minSharpness) issue = "blurry";

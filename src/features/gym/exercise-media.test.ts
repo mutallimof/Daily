@@ -6,7 +6,9 @@ describe("exerciseImageUrls", () => {
   it("builds start and end URLs from the source id", () => {
     const urls = exerciseImageUrls("incline-db-press");
     expect(urls).toHaveLength(2);
-    expect(urls[0]).toMatch(/^https:\/\/cdn\.jsdelivr\.net\/gh\/yuhonas\/free-exercise-db@[0-9a-f]{40}\/exercises\/Incline_Dumbbell_Press\/0\.jpg$/);
+    expect(urls[0]).toMatch(
+      /^https:\/\/cdn\.jsdelivr\.net\/gh\/yuhonas\/free-exercise-db@[0-9a-f]{40}\/exercises\/Incline_Dumbbell_Press\/0\.jpg$/,
+    );
     expect(urls[1]).toMatch(/Incline_Dumbbell_Press\/1\.jpg$/);
   });
 

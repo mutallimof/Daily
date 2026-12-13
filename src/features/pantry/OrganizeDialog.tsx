@@ -18,7 +18,9 @@ export function OrganizeDialog({
   onClose: () => void;
 }) {
   const invalidate = useInvalidatePantry();
-  const [chosen, setChosen] = useState<ReadonlySet<string>>(() => new Set(moves.map((m) => m.item.id)));
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(
+    () => new Set(moves.map((m) => m.item.id)),
+  );
   const [busy, setBusy] = useState(false);
   const picked = useMemo(() => moves.filter((m) => chosen.has(m.item.id)), [moves, chosen]);
 
@@ -34,7 +36,9 @@ export function OrganizeDialog({
       await invalidate();
       onClose();
     } catch (e) {
-      toast.error(`Moved ${done}, then it failed: ${e instanceof Error ? e.message : "unknown error"}`);
+      toast.error(
+        `Moved ${done}, then it failed: ${e instanceof Error ? e.message : "unknown error"}`,
+      );
       await invalidate();
       setBusy(false);
     }

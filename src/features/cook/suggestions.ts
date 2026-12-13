@@ -69,14 +69,25 @@ export type Selection = {
  * are dropped. When fewer than 5 are proposed nothing is held back except recipes missing more than 2 products
  * once there are 5 or more to choose from.
  */
-export function selectSuggestions(proposed: readonly AiRecipe[], stock: readonly StockLine[]): Selection {
+export function selectSuggestions(
+  proposed: readonly AiRecipe[],
+  stock: readonly StockLine[],
+): Selection {
   const rated: Rated[] = proposed.map((recipe) => ({ recipe, missing: missingFor(recipe, stock) }));
   if (proposed.length < SUGGESTION_COUNT) {
     // not a full set: show what the AI sent (the cards label what is missing), nothing to enforce
-    return { cards: rated.map((r) => r.recipe), cookable: rated.filter((r) => !r.missing.length).length, near: rated.filter((r) => r.missing.length).length, dropped: [], satisfied: true };
+    return {
+      cards: rated.map((r) => r.recipe),
+      cookable: rated.filter((r) => !r.missing.length).length,
+      near: rated.filter((r) => r.missing.length).length,
+      dropped: [],
+      satisfied: true,
+    };
   }
   const cookable = rated.filter((r) => r.missing.length === 0);
-  const near = rated.filter((r) => r.missing.length > 0 && r.missing.length <= MAX_MISSING_PRODUCTS).sort((a, b) => a.missing.length - b.missing.length);
+  const near = rated
+    .filter((r) => r.missing.length > 0 && r.missing.length <= MAX_MISSING_PRODUCTS)
+    .sort((a, b) => a.missing.length - b.missing.length);
   const tooFar = rated.filter((r) => r.missing.length > MAX_MISSING_PRODUCTS);
 
   // all cookable ones first (up to 5); the rest of the 5 slots, at most 2, go to the ones that need extra products

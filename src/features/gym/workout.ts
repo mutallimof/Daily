@@ -1,7 +1,14 @@
 import { parseRepRange } from "./progress";
 
 export type DraftSet = { done: boolean; reps: string; weight: string };
-export type DraftExercise = { itemId: string; exerciseId: string; name: string; plannedReps: string; plannedWeight: number | null; sets: DraftSet[] };
+export type DraftExercise = {
+  itemId: string;
+  exerciseId: string;
+  name: string;
+  plannedReps: string;
+  plannedWeight: number | null;
+  sets: DraftSet[];
+};
 
 type PlanItem = {
   id: string;
@@ -77,7 +84,9 @@ export function suggestNext<S extends { id: string }>(
   logsNewestFirst: { session_id: string | null }[],
 ): { session: S; reason: "first" | "after-last" } | null {
   if (!sessions.length) return null;
-  const last = logsNewestFirst.find((l) => l.session_id && sessions.some((s) => s.id === l.session_id));
+  const last = logsNewestFirst.find(
+    (l) => l.session_id && sessions.some((s) => s.id === l.session_id),
+  );
   if (!last) return { session: sessions[0]!, reason: "first" };
   const i = sessions.findIndex((s) => s.id === last.session_id);
   return { session: sessions[(i + 1) % sessions.length]!, reason: "after-last" };

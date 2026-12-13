@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cropGray, estimateSkew, findPaper, fitWithin, resizeGray, rotateGray, type GrayImage } from "./image-geometry";
+import {
+  cropGray,
+  estimateSkew,
+  findPaper,
+  fitWithin,
+  resizeGray,
+  rotateGray,
+  type GrayImage,
+} from "./image-geometry";
 import { receiptImage } from "./test-images";
 
 const px = (img: GrayImage, x: number, y: number) => img.data[y * img.width + x];
@@ -72,11 +80,15 @@ describe("findPaper", () => {
   });
 
   it("does nothing on a flat image", () => {
-    expect(findPaper({ width: 100, height: 100, data: new Uint8ClampedArray(10000).fill(120) })).toBeNull();
+    expect(
+      findPaper({ width: 100, height: 100, data: new Uint8ClampedArray(10000).fill(120) }),
+    ).toBeNull();
   });
 
   it("ignores specks that are too small to be a receipt", () => {
-    const rect = findPaper(receiptImage({ width: 500, height: 460, paper: { x: 10, y: 10, width: 20, height: 20 } }));
+    const rect = findPaper(
+      receiptImage({ width: 500, height: 460, paper: { x: 10, y: 10, width: 20, height: 20 } }),
+    );
     expect(rect).toBeNull();
   });
 });
@@ -93,13 +105,22 @@ describe("estimateSkew", () => {
   });
 
   it("is not thrown off by a dark table around tilted paper", () => {
-    const angle = estimateSkew(receiptImage({ width: 500, height: 460, paper: { x: 100, y: 30, width: 300, height: 400 }, tilt: 6 }));
+    const angle = estimateSkew(
+      receiptImage({
+        width: 500,
+        height: 460,
+        paper: { x: 100, y: 30, width: 300, height: 400 },
+        tilt: 6,
+      }),
+    );
     expect(angle).toBeGreaterThan(5.2);
     expect(angle).toBeLessThan(6.8);
   });
 
   it("returns 0 for an empty page", () => {
-    expect(estimateSkew({ width: 200, height: 200, data: new Uint8ClampedArray(40000).fill(230) })).toBe(0);
+    expect(
+      estimateSkew({ width: 200, height: 200, data: new Uint8ClampedArray(40000).fill(230) }),
+    ).toBe(0);
   });
 });
 
@@ -113,7 +134,11 @@ describe("rotateGray", () => {
   });
 
   it("fills the gaps", () => {
-    const out = rotateGray({ width: 20, height: 20, data: new Uint8ClampedArray(400).fill(0) }, 30, 200);
+    const out = rotateGray(
+      { width: 20, height: 20, data: new Uint8ClampedArray(400).fill(0) },
+      30,
+      200,
+    );
     expect(px(out, 0, 0)).toBe(200);
   });
 

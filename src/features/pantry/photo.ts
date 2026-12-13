@@ -26,7 +26,11 @@ export async function loadPhoto(file: Blob): Promise<LoadedPhoto> {
   if (!ctx) throw new Error("Could not prepare the image.");
   ctx.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
-  return { canvas, gray: { width, height, data: toGray(ctx.getImageData(0, 0, width, height).data) }, source };
+  return {
+    canvas,
+    gray: { width, height, data: toGray(ctx.getImageData(0, 0, width, height).data) },
+    source,
+  };
 }
 
 /** A canvas showing a grey image. */
@@ -46,7 +50,8 @@ export function grayCanvas(gray: GrayImage): HTMLCanvasElement {
 export function canvasUrl(canvas: HTMLCanvasElement): Promise<string> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(URL.createObjectURL(blob)) : reject(new Error("Could not show the image."))),
+      (blob) =>
+        blob ? resolve(URL.createObjectURL(blob)) : reject(new Error("Could not show the image.")),
       "image/jpeg",
       0.85,
     );

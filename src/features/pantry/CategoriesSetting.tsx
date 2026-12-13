@@ -5,7 +5,12 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { categoriesQuery, categoryApi, useInvalidatePantry } from "./data";
-import { categoryOptions, keyFromLabel, newCategoryProblem, renameProblem } from "./category-labels";
+import {
+  categoryOptions,
+  keyFromLabel,
+  newCategoryProblem,
+  renameProblem,
+} from "./category-labels";
 
 /** Rename the categories and add your own. Items keep their category when it is renamed. */
 export function CategoriesSetting() {
@@ -45,7 +50,12 @@ export function CategoriesSetting() {
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && !renameIssue && void save(o.value, text)}
                 />
-                <Button aria-label="Save name" className="h-11 w-11 px-0" disabled={!!renameIssue} onClick={() => save(o.value, text)}>
+                <Button
+                  aria-label="Save name"
+                  className="h-11 w-11 px-0"
+                  disabled={!!renameIssue}
+                  onClick={() => save(o.value, text)}
+                >
                   <Check className="h-4 w-4" />
                 </Button>
               </>
@@ -77,11 +87,17 @@ export function CategoriesSetting() {
             value={fresh}
             onChange={(e) => setFresh(e.target.value)}
           />
-          <Button className="h-11" disabled={!fresh || !!addProblem} onClick={() => save(keyFromLabel(fresh), fresh)}>
+          <Button
+            className="h-11"
+            disabled={!fresh || !!addProblem}
+            onClick={() => save(keyFromLabel(fresh), fresh)}
+          >
             <Plus className="mr-1 h-4 w-4" /> Add
           </Button>
         </div>
-        {(addProblem && fresh) || renameIssue ? <p className="text-xs text-destructive">{addProblem ?? renameIssue}</p> : null}
+        {(addProblem && fresh) || renameIssue ? (
+          <p className="text-xs text-destructive">{addProblem ?? renameIssue}</p>
+        ) : null}
       </div>
     </div>
   );

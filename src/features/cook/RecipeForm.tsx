@@ -28,7 +28,12 @@ export function RecipeForm({ initial, recipeId, items, onSaved, onCancel }: Prop
   const [servings, setServings] = useState(String(initial.servings));
   const [stepsText, setStepsText] = useState(initial.steps);
   const [rows, setRows] = useState<Row[]>(
-    initial.ingredients.map((i) => ({ name: i.name, quantity: String(i.quantity), unit: i.unit, pantry_item_id: i.pantry_item_id ?? null })),
+    initial.ingredients.map((i) => ({
+      name: i.name,
+      quantity: String(i.quantity),
+      unit: i.unit,
+      pantry_item_id: i.pantry_item_id ?? null,
+    })),
   );
   const [busy, setBusy] = useState(false);
   const [showProblems, setShowProblems] = useState(false);
@@ -47,7 +52,8 @@ export function RecipeForm({ initial, recipeId, items, onSaved, onCancel }: Prop
   };
   const problems = draftProblems(draft);
 
-  const setRow = (i: number, patch: Partial<Row>) => setRows((all) => all.map((r, k) => (k === i ? { ...r, ...patch } : r)));
+  const setRow = (i: number, patch: Partial<Row>) =>
+    setRows((all) => all.map((r, k) => (k === i ? { ...r, ...patch } : r)));
 
   async function save() {
     if (problems.length) {
@@ -56,7 +62,10 @@ export function RecipeForm({ initial, recipeId, items, onSaved, onCancel }: Prop
     }
     setBusy(true);
     try {
-      await cook.saveRecipe({ ...draft, ingredients: linkIngredients(cleanIngredients(draft.ingredients), items) }, recipeId);
+      await cook.saveRecipe(
+        { ...draft, ingredients: linkIngredients(cleanIngredients(draft.ingredients), items) },
+        recipeId,
+      );
       await invalidate();
       onSaved();
     } catch (e) {
@@ -67,7 +76,13 @@ export function RecipeForm({ initial, recipeId, items, onSaved, onCancel }: Prop
 
   return (
     <div className="space-y-4">
-      <Input aria-label="Recipe name" placeholder="Recipe name" className="h-12 text-base sm:text-sm" value={title} onChange={(e) => setTitle(e.target.value)} />
+      <Input
+        aria-label="Recipe name"
+        placeholder="Recipe name"
+        className="h-12 text-base sm:text-sm"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
       <label className="flex min-h-11 items-center justify-between gap-3 tile px-4 text-sm">
         Servings
         <Input
@@ -121,7 +136,13 @@ export function RecipeForm({ initial, recipeId, items, onSaved, onCancel }: Prop
                 value={r.quantity}
                 onChange={(e) => setRow(i, { quantity: e.target.value })}
               />
-              <Choice className="w-28" label={`Unit ${i + 1}`} value={r.unit} onChange={(unit) => setRow(i, { unit })} options={asOptions(UNITS)} />
+              <Choice
+                className="w-28"
+                label={`Unit ${i + 1}`}
+                value={r.unit}
+                onChange={(unit) => setRow(i, { unit })}
+                options={asOptions(UNITS)}
+              />
             </div>
           </li>
         ))}
@@ -130,7 +151,9 @@ export function RecipeForm({ initial, recipeId, items, onSaved, onCancel }: Prop
         type="button"
         variant="outline"
         className="h-11 w-full"
-        onClick={() => setRows((all) => [...all, { name: "", quantity: "1", unit: "g", pantry_item_id: null }])}
+        onClick={() =>
+          setRows((all) => [...all, { name: "", quantity: "1", unit: "g", pantry_item_id: null }])
+        }
       >
         <Plus className="mr-1 h-4 w-4" /> Add ingredient
       </Button>

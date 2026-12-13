@@ -27,12 +27,16 @@ describe("draftFromCorrection", () => {
   });
 
   it("remembers the quantity per item bought", () => {
-    expect(draftFromCorrection({ ...base, quantity: 20, count: 2, unit: "pieces" })?.default_quantity).toBe(10);
+    expect(
+      draftFromCorrection({ ...base, quantity: 20, count: 2, unit: "pieces" })?.default_quantity,
+    ).toBe(10);
     expect(draftFromCorrection({ ...base, quantity: 3, count: 1 })?.default_quantity).toBe(3);
   });
 
   it("does not remember a weighed amount", () => {
-    expect(draftFromCorrection({ ...base, quantity: 0.532, count: 1, unit: "kg", weighed: true })).toMatchObject({
+    expect(
+      draftFromCorrection({ ...base, quantity: 0.532, count: 1, unit: "kg", weighed: true }),
+    ).toMatchObject({
       default_unit: "kg",
       default_quantity: null,
     });

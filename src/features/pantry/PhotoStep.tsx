@@ -29,8 +29,14 @@ export function PhotoStep({ onRead, onCancel, busy }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
 
-  const prepared = useMemo(() => (photo ? prepareReceipt(photo.gray, photo.source, { blackWhite }) : null), [photo, blackWhite]);
-  const processedCanvas = useMemo(() => (prepared ? grayCanvas(prepared.processed) : null), [prepared]);
+  const prepared = useMemo(
+    () => (photo ? prepareReceipt(photo.gray, photo.source, { blackWhite }) : null),
+    [photo, blackWhite],
+  );
+  const processedCanvas = useMemo(
+    () => (prepared ? grayCanvas(prepared.processed) : null),
+    [prepared],
+  );
   const originalUrl = useCanvasUrl(photo?.canvas ?? null);
   const processedUrl = useCanvasUrl(processedCanvas);
   const issue = prepared?.quality.issue ?? null;
@@ -111,13 +117,27 @@ export function PhotoStep({ onRead, onCancel, busy }: Props) {
         </div>
         <label className="flex min-h-11 items-center justify-between tile px-4 text-sm">
           Use original
-          <Switch checked={useOriginal} onCheckedChange={setUseOriginal} disabled={busy} aria-label="Use original" />
+          <Switch
+            checked={useOriginal}
+            onCheckedChange={setUseOriginal}
+            disabled={busy}
+            aria-label="Use original"
+          />
         </label>
         <label className="flex min-h-11 items-center justify-between tile px-4 text-sm">
           Black and white
-          <Switch checked={blackWhite} onCheckedChange={setBlackWhite} disabled={busy || useOriginal} aria-label="Black and white" />
+          <Switch
+            checked={blackWhite}
+            onCheckedChange={setBlackWhite}
+            disabled={busy || useOriginal}
+            aria-label="Black and white"
+          />
         </label>
-        <Button className="h-12 w-full" disabled={busy} onClick={() => onRead(useOriginal ? photo.canvas : processedCanvas)}>
+        <Button
+          className="h-12 w-full"
+          disabled={busy}
+          onClick={() => onRead(useOriginal ? photo.canvas : processedCanvas)}
+        >
           Read receipt
         </Button>
         <Button variant="outline" className="h-12 w-full" disabled={busy} onClick={retake}>
@@ -147,7 +167,10 @@ export function PhotoStep({ onRead, onCancel, busy }: Props) {
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={drop}
-        className={cn("rounded-2xl border-2 border-dashed p-4 text-center", dragging && "border-primary bg-primary/5")}
+        className={cn(
+          "rounded-2xl border-2 border-dashed p-4 text-center",
+          dragging && "border-primary bg-primary/5",
+        )}
       >
         <Button variant="outline" className="h-12 w-full" onClick={() => fileRef.current?.click()}>
           <Upload className="mr-1 h-4 w-4" /> Choose a photo

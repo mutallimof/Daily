@@ -25,7 +25,13 @@ export function AppearanceSetting() {
                 on && "border-primary-ink ring-1 ring-primary-ink",
               )}
             >
-              <span data-theme={t.id} className={cn("flex h-14 w-20 shrink-0 items-end gap-1.5 rounded-lg border bg-background p-2 sm:h-20 sm:w-full", dark && "dark")}>
+              <span
+                data-theme={t.id}
+                className={cn(
+                  "flex h-14 w-20 shrink-0 items-end gap-1.5 rounded-lg border bg-background p-2 sm:h-20 sm:w-full",
+                  dark && "dark",
+                )}
+              >
                 <span className="h-full flex-1 rounded-md border bg-card" />
                 <span className="h-2/3 w-4 rounded-full bg-primary" />
                 <span className="h-1/3 w-4 rounded-full bg-foreground" />
@@ -45,7 +51,15 @@ export function AppearanceSetting() {
         {MODES.map((m) => {
           const Icon = MODE_ICON[m];
           return (
-            <button key={m} type="button" role="radio" aria-checked={m === mode} data-on={m === mode} onClick={() => setAppearance({ mode: m })} className="seg-item gap-2">
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={m === mode}
+              data-on={m === mode}
+              onClick={() => setAppearance({ mode: m })}
+              className="seg-item gap-2"
+            >
               <Icon className="h-4 w-4" aria-hidden="true" /> {MODE_LABEL[m]}
             </button>
           );

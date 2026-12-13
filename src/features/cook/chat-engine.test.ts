@@ -19,7 +19,11 @@ const toolReply = (...toolCalls: ToolCall[]): ModelReply => ({
   text: "",
   toolCalls,
 });
-const textReply = (text: string): ModelReply => ({ message: { role: "assistant", content: text }, text, toolCalls: [] });
+const textReply = (text: string): ModelReply => ({
+  message: { role: "assistant", content: text },
+  text,
+  toolCalls: [],
+});
 
 function setup(replies: (ModelReply | Error)[], over: Partial<ChatDeps> = {}) {
   const queue = [...replies];
@@ -41,7 +45,9 @@ function setup(replies: (ModelReply | Error)[], over: Partial<ChatDeps> = {}) {
 }
 const ask = [{ role: "user" as const, content: "what can I cook" }];
 const toolResults = (messages: ChatMessage[]) =>
-  messages.filter((m) => m.role === "tool").map((m) => JSON.parse((m as { content: string }).content) as Record<string, unknown>);
+  messages
+    .filter((m) => m.role === "tool")
+    .map((m) => JSON.parse((m as { content: string }).content) as Record<string, unknown>);
 
 describe("runChat", () => {
   it("sends the summary and the saved titles, never more", async () => {
@@ -56,7 +62,10 @@ describe("runChat", () => {
   });
 
   it("turns suggest_recipes into cards and ends with the model's text", async () => {
-    const { deps } = setup([toolReply(call("suggest_recipes", { recipes: [recipe] })), textReply("Here you go")]);
+    const { deps } = setup([
+      toolReply(call("suggest_recipes", { recipes: [recipe] })),
+      textReply("Here you go"),
+    ]);
     const out = await runChat(deps, ask);
     expect(out.cards).toHaveLength(1);
     expect(out.cards[0]?.title).toBe("Chicken and potatoes");
@@ -64,10 +73,15 @@ describe("runChat", () => {
   });
 
   it("answers search_pantry from the summary", async () => {
-    const { deps, seen } = setup([toolReply(call("search_pantry", { query: "chicken" })), textReply("You have chicken.")]);
+    const { deps, seen } = setup([
+      toolReply(call("search_pantry", { query: "chicken" })),
+      textReply("You have chicken."),
+    ]);
     const out = await runChat(deps, ask);
     expect(out.reply).toBe("You have chicken.");
-    expect(toolResults(seen[1] ?? [])[0]).toEqual({ items: [{ name: "Chicken breast", quantity: 500, unit: "g" }] });
+    expect(toolResults(seen[1] ?? [])[0]).toEqual({
+      items: [{ name: "Chicken breast", quantity: 500, unit: "g" }],
+    });
   });
 
   it("saves a recipe through a valid call", async () => {
@@ -79,7 +93,9 @@ describe("runChat", () => {
 
   it("cannot touch the shopping list: a call to add_to_shopping_list is an unknown tool and changes nothing", async () => {
     const { deps, seen } = setup([
-      toolReply(call("add_to_shopping_list", { items: [{ name: "Lachsfilet" }, { name: "Dill" }] }, "a")),
+      toolReply(
+        call("add_to_shopping_list", { items: [{ name: "Lachsfilet" }, { name: "Dill" }] }, "a"),
+      ),
       textReply("I can only suggest; the list is yours."),
     ]);
     const out = await runChat(deps, ask);
@@ -89,7 +105,10 @@ describe("runChat", () => {
   });
 
   it("only opens the confirmation for cook_recipe; nothing is removed", async () => {
-    const { deps } = setup([toolReply(call("cook_recipe", { recipe_id: "r1" })), textReply("Check the amounts.")]);
+    const { deps } = setup([
+      toolReply(call("cook_recipe", { recipe_id: "r1" })),
+      textReply("Check the amounts."),
+    ]);
     const out = await runChat(deps, ask);
     expect(out.cook).toBe("r1");
     // the engine has no way to change the pantry at all
@@ -97,20 +116,31 @@ describe("runChat", () => {
   });
 
   it("refuses cook_recipe for an id it does not know", async () => {
-    const { deps, seen } = setup([toolReply(call("cook_recipe", { recipe_id: "someone-elses" })), textReply("Sorry")]);
+    const { deps, seen } = setup([
+      toolReply(call("cook_recipe", { recipe_id: "someone-elses" })),
+      textReply("Sorry"),
+    ]);
     const out = await runChat(deps, ask);
     expect(out.cook).toBeNull();
     expect(toolResults(seen[1] ?? [])[0]).toHaveProperty("error");
   });
 
   it("can cook a recipe it just saved", async () => {
-    const { deps } = setup([toolReply(call("save_recipe", { recipe }, "a")), toolReply(call("cook_recipe", { recipe_id: "new-id" }, "b")), textReply("")]);
+    const { deps } = setup([
+      toolReply(call("save_recipe", { recipe }, "a")),
+      toolReply(call("cook_recipe", { recipe_id: "new-id" }, "b")),
+      textReply(""),
+    ]);
     expect((await runChat(deps, ask)).cook).toBe("new-id");
   });
 
   describe("malformed model output", () => {
     it("tells the model about broken arguments and carries on", async () => {
-      const { deps, seen } = setup([toolReply(call("suggest_recipes", "{not json")), toolReply(call("suggest_recipes", { recipes: [recipe] })), textReply("ok")]);
+      const { deps, seen } = setup([
+        toolReply(call("suggest_recipes", "{not json")),
+        toolReply(call("suggest_recipes", { recipes: [recipe] })),
+        textReply("ok"),
+      ]);
       const out = await runChat(deps, ask);
       expect(toolResults(seen[1] ?? [])[0]).toHaveProperty("error");
       expect(out.cards).toHaveLength(1);
@@ -118,7 +148,10 @@ describe("runChat", () => {
 
     it("does not save or add anything for invalid calls", async () => {
       const { deps } = setup([
-        toolReply(call("save_recipe", { recipe: { title: "x" } }, "a"), call("delete_everything", {}, "c")),
+        toolReply(
+          call("save_recipe", { recipe: { title: "x" } }, "a"),
+          call("delete_everything", {}, "c"),
+        ),
         textReply("sorry"),
       ]);
       const out = await runChat(deps, ask);
@@ -128,7 +161,9 @@ describe("runChat", () => {
     });
 
     it("gives up politely after repeated bad calls", async () => {
-      const { deps } = setup(Array.from({ length: 10 }, () => toolReply(call("suggest_recipes", "[[["))));
+      const { deps } = setup(
+        Array.from({ length: 10 }, () => toolReply(call("suggest_recipes", "[[["))),
+      );
       const out = await runChat(deps, ask);
       expect(out.cards).toEqual([]);
       expect(out.reply).toMatch(/couldn't understand/i);
@@ -136,14 +171,18 @@ describe("runChat", () => {
     });
 
     it("stops after a fixed number of steps even when the model keeps calling tools", async () => {
-      const { deps } = setup(Array.from({ length: 20 }, (_, i) => toolReply(call("search_pantry", {}, `s${i}`))));
+      const { deps } = setup(
+        Array.from({ length: 20 }, (_, i) => toolReply(call("search_pantry", {}, `s${i}`))),
+      );
       const out = await runChat(deps, ask);
       expect(vi.mocked(deps.complete).mock.calls.length).toBe(MAX_STEPS);
       expect(out.reply).not.toBe("");
     });
 
     it("accepts recipes written as JSON text instead of a tool call", async () => {
-      const { deps } = setup([textReply("```json\n" + JSON.stringify({ recipes: [recipe] }) + "\n```")]);
+      const { deps } = setup([
+        textReply("```json\n" + JSON.stringify({ recipes: [recipe] }) + "\n```"),
+      ]);
       const out = await runChat(deps, ask);
       expect(out.cards).toHaveLength(1);
       expect(out.reply).toBe("Here is an idea.");
@@ -159,11 +198,14 @@ describe("runChat", () => {
     });
 
     it("survives a failing save and tells the model", async () => {
-      const { deps, seen } = setup([toolReply(call("save_recipe", { recipe })), textReply("Could not save")], {
-        saveRecipe: vi.fn(async () => {
-          throw new Error("db down");
-        }),
-      });
+      const { deps, seen } = setup(
+        [toolReply(call("save_recipe", { recipe })), textReply("Could not save")],
+        {
+          saveRecipe: vi.fn(async () => {
+            throw new Error("db down");
+          }),
+        },
+      );
       vi.spyOn(console, "error").mockImplementation(() => {});
       const out = await runChat(deps, ask);
       expect(out.saved).toEqual([]);
@@ -175,7 +217,13 @@ describe("runChat", () => {
     const many = Array.from({ length: 4 }, (_, i) => ({ ...recipe, title: `R${i}` }));
     const { deps } = setup([
       toolReply(call("suggest_recipes", { recipes: many }, "a")),
-      toolReply(call("suggest_recipes", { recipes: [recipe, many[0], { ...recipe, title: "R5" }, { ...recipe, title: "R6" }] }, "b")),
+      toolReply(
+        call(
+          "suggest_recipes",
+          { recipes: [recipe, many[0], { ...recipe, title: "R5" }, { ...recipe, title: "R6" }] },
+          "b",
+        ),
+      ),
       textReply("x"),
     ]);
     const out = await runChat(deps, ask);
@@ -184,7 +232,14 @@ describe("runChat", () => {
 
   // the rule from suggestions.ts, end to end: the stock is 500 g chicken breast
   const fine = (n: number) => ({ ...recipe, title: `Fine ${n}` }); // 400 g chicken: cookable
-  const needs = (n: number, ...extra: string[]) => ({ ...recipe, title: `Needs ${n}`, ingredients: [...recipe.ingredients, ...extra.map((name) => ({ name, quantity: 1, unit: "pieces" as const }))] });
+  const needs = (n: number, ...extra: string[]) => ({
+    ...recipe,
+    title: `Needs ${n}`,
+    ingredients: [
+      ...recipe.ingredients,
+      ...extra.map((name) => ({ name, quantity: 1, unit: "pieces" as const })),
+    ],
+  });
 
   it("sends a set with too few cookable recipes back to the model, and shows the corrected set", async () => {
     const bad = [fine(1), needs(1, "Lemon"), needs(2, "Dill"), needs(3, "Cream"), needs(4, "Leek")];
@@ -197,7 +252,13 @@ describe("runChat", () => {
     const first = toolResults(seen[1] ?? [])[0];
     expect(first).toHaveProperty("error");
     expect(String(first?.["error"])).toMatch(/Only 1 of the 5 recipes can be cooked/);
-    expect(out.cards.map((c) => c.title)).toEqual(["Fine 1", "Fine 2", "Fine 3", "Needs 1", "Needs 2"]);
+    expect(out.cards.map((c) => c.title)).toEqual([
+      "Fine 1",
+      "Fine 2",
+      "Fine 3",
+      "Needs 1",
+      "Needs 2",
+    ]);
     expect(out.reply).toBe("Here you go");
   });
 
@@ -217,23 +278,31 @@ describe("runChat", () => {
 
   it("drops a recipe that misses more than two products", async () => {
     const set = [fine(1), fine(2), fine(3), needs(1, "A1", "A2", "A3"), needs(2, "Lemon")];
-    const { deps } = setup([toolReply(call("suggest_recipes", { recipes: set }, "a")), textReply("ok")]);
+    const { deps } = setup([
+      toolReply(call("suggest_recipes", { recipes: set }, "a")),
+      textReply("ok"),
+    ]);
     const out = await runChat(deps, ask);
     expect(out.cards.map((c) => c.title)).toEqual(["Fine 1", "Fine 2", "Fine 3", "Needs 2"]);
   });
 
   it("checks against the whole stock, not only the part the model was shown", async () => {
     const set = [fine(1), fine(2), fine(3), needs(1, "Lemon"), needs(2, "Dill")];
-    const { deps } = setup([toolReply(call("suggest_recipes", { recipes: set }, "a")), textReply("ok")], {
-      pantry: [],
-      stock: [{ name: "Chicken breast", quantity: 500, unit: "g" }],
-    });
+    const { deps } = setup(
+      [toolReply(call("suggest_recipes", { recipes: set }, "a")), textReply("ok")],
+      {
+        pantry: [],
+        stock: [{ name: "Chicken breast", quantity: 500, unit: "g" }],
+      },
+    );
     const out = await runChat(deps, ask);
     expect(out.cards).toHaveLength(5);
   });
 
   it("applies the rule to recipes found in a plain text reply too", async () => {
-    const json = JSON.stringify({ recipes: [fine(1), fine(2), fine(3), needs(1, "A1", "A2", "A3"), needs(2, "Lemon")] });
+    const json = JSON.stringify({
+      recipes: [fine(1), fine(2), fine(3), needs(1, "A1", "A2", "A3"), needs(2, "Lemon")],
+    });
     const { deps } = setup([textReply(json)]);
     const out = await runChat(deps, ask);
     expect(out.cards.map((c) => c.title)).toEqual(["Fine 1", "Fine 2", "Fine 3", "Needs 2"]);
@@ -267,7 +336,10 @@ describe("streaming", () => {
   });
 
   it("streams the words said before a tool call too", async () => {
-    const deps = streamingDeps([["Let me look."], ["Found it."]], [toolReply(call("search_pantry", {})), textReply("Found it.")]);
+    const deps = streamingDeps(
+      [["Let me look."], ["Found it."]],
+      [toolReply(call("search_pantry", {})), textReply("Found it.")],
+    );
     const got: string[] = [];
     await runChat(deps, ask, (d) => got.push(d));
     expect(got.join("")).toBe("Let me look.Found it.");
@@ -276,7 +348,10 @@ describe("streaming", () => {
   it("does not stream a reply that is only JSON or a code fence", async () => {
     for (const first of ["{", "```json\n", "  {"]) {
       const json = JSON.stringify({ recipes: [recipe] });
-      const deps = streamingDeps([[first, json.slice(1)]], [textReply(first.trim().startsWith("{") ? json : "```json\n" + json + "\n```")]);
+      const deps = streamingDeps(
+        [[first, json.slice(1)]],
+        [textReply(first.trim().startsWith("{") ? json : "```json\n" + json + "\n```")],
+      );
       const got: string[] = [];
       const out = await runChat(deps, ask, (d) => got.push(d));
       expect(got).toEqual([]);

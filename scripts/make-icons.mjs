@@ -6,7 +6,8 @@ import { mkdirSync, readFileSync } from "node:fs";
 import puppeteer from "puppeteer-core";
 
 const TOMATO = "#C8391B";
-const edge = process.env.EDGE_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+const edge =
+  process.env.EDGE_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 
 // Everything after the tile in favicon.svg is the mark.
 const favicon = readFileSync("public/favicon.svg", "utf8");
@@ -31,8 +32,14 @@ try {
   for (const [name, size, opts] of OUT) {
     const page = await browser.newPage();
     await page.setViewport({ width: size, height: size, deviceScaleFactor: 1 });
-    await page.setContent(`<body style="margin:0;background:transparent">${svg(size, opts)}</body>`);
-    await page.screenshot({ path: `public/icons/${name}`, omitBackground: true, clip: { x: 0, y: 0, width: size, height: size } });
+    await page.setContent(
+      `<body style="margin:0;background:transparent">${svg(size, opts)}</body>`,
+    );
+    await page.screenshot({
+      path: `public/icons/${name}`,
+      omitBackground: true,
+      clip: { x: 0, y: 0, width: size, height: size },
+    });
     await page.close();
   }
 } finally {

@@ -20,7 +20,12 @@ export function pantrySummary(items: readonly PantryItem[]): PantryLine[] {
     const key = `${ingredientKey(i.name)}|${i.unit}`;
     const line = merged.get(key);
     if (line) line.quantity = Math.round((line.quantity + i.quantity) * 1000) / 1000;
-    else merged.set(key, { name: i.name.trim().slice(0, 80), quantity: i.quantity, unit: i.unit as Unit });
+    else
+      merged.set(key, {
+        name: i.name.trim().slice(0, 80),
+        quantity: i.quantity,
+        unit: i.unit as Unit,
+      });
   }
   return [...merged.values()].slice(0, MAX_PANTRY_LINES);
 }
@@ -32,7 +37,8 @@ export const SYSTEM_PROMPT =
   "Do not give nutrition numbers. " +
   'Reply with ONLY a JSON object: {"recipes":[{"title":"...","servings":2,"ingredients":[{"name":"...","quantity":200,"unit":"g"}],"steps":["..."]}]}.';
 
-export const userPrompt = (lines: readonly PantryLine[]) => `Ingredients I have:\n${JSON.stringify(lines)}`;
+export const userPrompt = (lines: readonly PantryLine[]) =>
+  `Ingredients I have:\n${JSON.stringify(lines)}`;
 
 export const recipeSchema = z.object({
   title: z.string().trim().min(1).max(120),

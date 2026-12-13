@@ -38,9 +38,16 @@ export function planShoppingAdd(
     if (!name) continue;
     const now = lineStatus(line.need, stock);
     if (now.state === "ok") skipped.push({ name, reason: "in-stock" });
-    else if (list.some((e) => !e.done && sameIngredient(e.name, name))) skipped.push({ name, reason: "on-list" });
-    else if (add.some((a) => sameIngredient(a.name, name))) skipped.push({ name, reason: "duplicate" });
-    else add.push({ name, quantity: round(now.state === "short" ? now.short : line.need.quantity), unit: line.need.unit });
+    else if (list.some((e) => !e.done && sameIngredient(e.name, name)))
+      skipped.push({ name, reason: "on-list" });
+    else if (add.some((a) => sameIngredient(a.name, name)))
+      skipped.push({ name, reason: "duplicate" });
+    else
+      add.push({
+        name,
+        quantity: round(now.state === "short" ? now.short : line.need.quantity),
+        unit: line.need.unit,
+      });
   }
   return { add, skipped };
 }

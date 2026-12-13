@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { AiRecipe } from "./ai-recipes";
-import { MAX_NEAR, MIN_COOKABLE, SUGGESTION_COUNT, feedbackFor, isStaple, missingFor, selectSuggestions, shortfallNote, type StockLine } from "./suggestions";
+import {
+  MAX_NEAR,
+  MIN_COOKABLE,
+  SUGGESTION_COUNT,
+  feedbackFor,
+  isStaple,
+  missingFor,
+  selectSuggestions,
+  shortfallNote,
+  type StockLine,
+} from "./suggestions";
 
 const stock: StockLine[] = [
   { name: "Chicken breast", quantity: 500, unit: "g" },
@@ -9,32 +19,50 @@ const stock: StockLine[] = [
   { name: "Eggs", quantity: 6, unit: "pieces" },
 ];
 
-const r = (title: string, ...ing: [string, number, AiRecipe["ingredients"][number]["unit"]][]): AiRecipe => ({
+const r = (
+  title: string,
+  ...ing: [string, number, AiRecipe["ingredients"][number]["unit"]][]
+): AiRecipe => ({
   title,
   servings: 2,
   ingredients: ing.map(([name, quantity, unit]) => ({ name, quantity, unit })),
   steps: ["Cook."],
 });
 
-const cookable = (n: number) => r(`Cookable ${n}`, ["Chicken breast", 200, "g"], ["Potatoes", 300, "g"]);
-const near1 = (n: number) => r(`Near ${n}`, ["Chicken breast", 200, "g"], ["Lachsfilet", 2, "pieces"]);
-const near2 = (n: number) => r(`Near2 ${n}`, ["Eggs", 2, "pieces"], ["Mehl", 200, "g"], ["Zucker", 100, "g"]);
-const far = (n: number) => r(`Far ${n}`, ["Mehl", 200, "g"], ["Zucker", 100, "g"], ["Butter", 100, "g"], ["Milch", 1, "l"]);
+const cookable = (n: number) =>
+  r(`Cookable ${n}`, ["Chicken breast", 200, "g"], ["Potatoes", 300, "g"]);
+const near1 = (n: number) =>
+  r(`Near ${n}`, ["Chicken breast", 200, "g"], ["Lachsfilet", 2, "pieces"]);
+const near2 = (n: number) =>
+  r(`Near2 ${n}`, ["Eggs", 2, "pieces"], ["Mehl", 200, "g"], ["Zucker", 100, "g"]);
+const far = (n: number) =>
+  r(`Far ${n}`, ["Mehl", 200, "g"], ["Zucker", 100, "g"], ["Butter", 100, "g"], ["Milch", 1, "l"]);
 
 describe("which ingredients are missing", () => {
   it("counts only what the stock does not cover, by name and synonyms", () => {
-    expect(missingFor(r("x", ["Sahne", 100, "ml"], ["Lachsfilet", 1, "pieces"]), stock).map((l) => l.need.name)).toEqual(["Lachsfilet"]);
+    expect(
+      missingFor(r("x", ["Sahne", 100, "ml"], ["Lachsfilet", 1, "pieces"]), stock).map(
+        (l) => l.need.name,
+      ),
+    ).toEqual(["Lachsfilet"]);
   });
   it("counts too little as missing, and used-up stock as absent", () => {
     expect(missingFor(r("x", ["Chicken breast", 900, "g"]), stock)).toHaveLength(1);
-    expect(missingFor(r("x", ["Eggs", 1, "pieces"]), [{ name: "Eggs", quantity: 0, unit: "pieces" }])).toHaveLength(1);
+    expect(
+      missingFor(r("x", ["Eggs", 1, "pieces"]), [{ name: "Eggs", quantity: 0, unit: "pieces" }]),
+    ).toHaveLength(1);
   });
   it("assumes water, salt and pepper are at home", () => {
     expect(isStaple("Salz")).toBe(true);
     expect(isStaple("Pepper")).toBe(true);
     expect(isStaple("Water")).toBe(true);
     expect(isStaple("Sugar")).toBe(false);
-    expect(missingFor(r("x", ["Chicken breast", 100, "g"], ["Salt", 1, "g"], ["Water", 500, "ml"]), stock)).toEqual([]);
+    expect(
+      missingFor(
+        r("x", ["Chicken breast", 100, "g"], ["Salt", 1, "g"], ["Water", 500, "ml"]),
+        stock,
+      ),
+    ).toEqual([]);
   });
 });
 
@@ -72,8 +100,17 @@ describe("selectSuggestions: of 5, at least 3 cookable, at most 2 needing up to 
   });
 
   it("puts cookable ones first and the ones missing fewest products first", () => {
-    const sel = selectSuggestions([near2(1), near1(1), cookable(1), cookable(2), cookable(3)], stock);
-    expect(sel.cards.map((c) => c.title)).toEqual(["Cookable 1", "Cookable 2", "Cookable 3", "Near 1", "Near2 1"]);
+    const sel = selectSuggestions(
+      [near2(1), near1(1), cookable(1), cookable(2), cookable(3)],
+      stock,
+    );
+    expect(sel.cards.map((c) => c.title)).toEqual([
+      "Cookable 1",
+      "Cookable 2",
+      "Cookable 3",
+      "Near 1",
+      "Near2 1",
+    ]);
   });
 
   it("shows a short list as it is (the cards label what is missing)", () => {

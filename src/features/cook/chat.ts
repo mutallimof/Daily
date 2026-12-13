@@ -21,14 +21,22 @@ export type SummaryLine = { name: string; quantity: number; unit: Unit };
  * The compact stock list for the chat: name, quantity and unit, merged per name and unit. No expiry dates, places,
  * notes, ids or anything about the person. Items that are used up are left out.
  */
-export function chatSummary(items: readonly Pick<PantryItem, "name" | "quantity" | "unit">[], limit = MAX_SUMMARY_LINES): SummaryLine[] {
+export function chatSummary(
+  items: readonly Pick<PantryItem, "name" | "quantity" | "unit">[],
+  limit = MAX_SUMMARY_LINES,
+): SummaryLine[] {
   const merged = new Map<string, SummaryLine>();
   for (const i of items) {
     if (!(i.quantity > 0) || !UNITS.includes(i.unit as Unit) || !i.name.trim()) continue;
     const key = `${ingredientKey(i.name)}|${i.unit}`;
     const line = merged.get(key);
     if (line) line.quantity = Math.round((line.quantity + i.quantity) * 1000) / 1000;
-    else merged.set(key, { name: i.name.trim().slice(0, 80), quantity: Math.round(i.quantity * 1000) / 1000, unit: i.unit as Unit });
+    else
+      merged.set(key, {
+        name: i.name.trim().slice(0, 80),
+        quantity: Math.round(i.quantity * 1000) / 1000,
+        unit: i.unit as Unit,
+      });
   }
   return [...merged.values()].slice(0, limit);
 }
@@ -43,7 +51,12 @@ export function cleanTurns(value: unknown): ChatTurn[] {
   const turns: ChatTurn[] = [];
   for (const v of value) {
     const o = v as Record<string, unknown> | null;
-    if (!o || (o["role"] !== "user" && o["role"] !== "assistant") || typeof o["content"] !== "string") continue;
+    if (
+      !o ||
+      (o["role"] !== "user" && o["role"] !== "assistant") ||
+      typeof o["content"] !== "string"
+    )
+      continue;
     const content = o["content"].trim().slice(0, MAX_TURN_CHARS);
     if (content) turns.push({ role: o["role"], content });
   }
@@ -75,10 +88,18 @@ export const SYSTEM_PROMPT = [
 ].join(" ");
 
 /** The context message: the stock as one short line per item ("Chicken breast 500 g") and the saved recipes. */
-export function contextPrompt(pantry: readonly SummaryLine[], recipes: readonly SavedRecipe[]): string {
-  const stock = pantry.length ? pantry.map((l) => `${l.name} ${l.quantity} ${l.unit}`).join("; ") : "nothing";
+export function contextPrompt(
+  pantry: readonly SummaryLine[],
+  recipes: readonly SavedRecipe[],
+): string {
+  const stock = pantry.length
+    ? pantry.map((l) => `${l.name} ${l.quantity} ${l.unit}`).join("; ")
+    : "nothing";
   const lines = [`Stock: ${stock}`];
-  if (recipes.length) lines.push(`Saved recipes (id: title): ${recipes.map((r) => `${r.id}: ${r.title}`).join("; ")}`);
+  if (recipes.length)
+    lines.push(
+      `Saved recipes (id: title): ${recipes.map((r) => `${r.id}: ${r.title}`).join("; ")}`,
+    );
   return lines.join("\n");
 }
 
@@ -97,7 +118,11 @@ export type ToolCallData =
 export type Validated = { ok: true; call: ToolCallData } | { ok: false; error: string };
 
 const bad = (error: string): Validated => ({ ok: false, error });
-const why = (e: z.ZodError) => e.issues.slice(0, 3).map((i) => `${i.path.join(".") || "arguments"}: ${i.message}`).join("; ");
+const why = (e: z.ZodError) =>
+  e.issues
+    .slice(0, 3)
+    .map((i) => `${i.path.join(".") || "arguments"}: ${i.message}`)
+    .join("; ");
 
 /** Parses the argument text of a tool call: a JSON object, or null for anything else. Empty text means no arguments. */
 export function parseArguments(raw: string | undefined): Record<string, unknown> | null {
@@ -115,7 +140,9 @@ export function validateToolCall(name: string, args: Record<string, unknown>): V
   switch (name) {
     case "search_pantry": {
       const r = searchArgs.safeParse(args);
-      return r.success ? { ok: true, call: { name, query: r.data.query ?? "" } } : bad(why(r.error));
+      return r.success
+        ? { ok: true, call: { name, query: r.data.query ?? "" } }
+        : bad(why(r.error));
     }
     case "suggest_recipes": {
       const r = suggestArgs.safeParse(args);
@@ -126,7 +153,11 @@ export function validateToolCall(name: string, args: Record<string, unknown>): V
         if (one.success) recipes.push(one.data);
         if (recipes.length === MAX_PROPOSED) break;
       }
-      return recipes.length ? { ok: true, call: { name, recipes } } : bad("None of the recipes had a title, servings, ingredients with name, quantity and unit, and steps.");
+      return recipes.length
+        ? { ok: true, call: { name, recipes } }
+        : bad(
+            "None of the recipes had a title, servings, ingredients with name, quantity and unit, and steps.",
+          );
     }
     case "save_recipe": {
       const r = saveArgs.safeParse(args);
@@ -134,7 +165,9 @@ export function validateToolCall(name: string, args: Record<string, unknown>): V
     }
     case "cook_recipe": {
       const r = cookArgs.safeParse(args);
-      return r.success ? { ok: true, call: { name, recipeId: r.data.recipe_id } } : bad(why(r.error));
+      return r.success
+        ? { ok: true, call: { name, recipeId: r.data.recipe_id } }
+        : bad(why(r.error));
     }
     default:
       return bad(`Unknown tool "${name.slice(0, 40)}".`);
@@ -144,7 +177,14 @@ export function validateToolCall(name: string, args: Record<string, unknown>): V
 /** What search_pantry returns: the stock lines matching all the words. */
 export function searchSummary(lines: readonly SummaryLine[], query: string): SummaryLine[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return lines.filter((l) => words.every((w) => sameIngredient(l.name, w) || l.name.toLowerCase().includes(w) || ingredientTokens(l.name).includes(ingredientTokens(w)[0] ?? "")));
+  return lines.filter((l) =>
+    words.every(
+      (w) =>
+        sameIngredient(l.name, w) ||
+        l.name.toLowerCase().includes(w) ||
+        ingredientTokens(l.name).includes(ingredientTokens(w)[0] ?? ""),
+    ),
+  );
 }
 
 /** Recipes from the text of a model reply that ignored the tools: a JSON object with a "recipes" list, maybe in fences. */
@@ -169,7 +209,11 @@ export function recipesFromText(text: string): AiRecipe[] {
 }
 
 /** Tool definitions for the provider. */
-const obj = (properties: Record<string, unknown>, required: string[] = []) => ({ type: "object", properties, required });
+const obj = (properties: Record<string, unknown>, required: string[] = []) => ({
+  type: "object",
+  properties,
+  required,
+});
 const recipeShape = obj(
   {
     title: { type: "string" },
@@ -177,7 +221,14 @@ const recipeShape = obj(
     minutes: { type: "integer", description: "Total time in minutes" },
     ingredients: {
       type: "array",
-      items: obj({ name: { type: "string" }, quantity: { type: "number" }, unit: { type: "string", enum: [...UNITS] } }, ["name", "quantity", "unit"]),
+      items: obj(
+        {
+          name: { type: "string" },
+          quantity: { type: "number" },
+          unit: { type: "string", enum: [...UNITS] },
+        },
+        ["name", "quantity", "unit"],
+      ),
     },
     steps: { type: "array", items: { type: "string" } },
   },
@@ -192,13 +243,19 @@ export const CHAT_TOOLS = [
   },
   {
     name: "suggest_recipes",
-    description: "Show recipe ideas as cards: send 5 in one call (at least 3 must be cookable with the stock, at most 2 may need up to 2 products that are not in stock). Do not include calories or protein.",
+    description:
+      "Show recipe ideas as cards: send 5 in one call (at least 3 must be cookable with the stock, at most 2 may need up to 2 products that are not in stock). Do not include calories or protein.",
     parameters: obj({ recipes: { type: "array", items: recipeShape } }, ["recipes"]),
   },
-  { name: "save_recipe", description: "Save a recipe to the person's recipe book. Only when they ask.", parameters: obj({ recipe: recipeShape }, ["recipe"]) },
+  {
+    name: "save_recipe",
+    description: "Save a recipe to the person's recipe book. Only when they ask.",
+    parameters: obj({ recipe: recipeShape }, ["recipe"]),
+  },
   {
     name: "cook_recipe",
-    description: "Open the cooking confirmation for a saved recipe (by its id). The person confirms amounts there; nothing is removed before.",
+    description:
+      "Open the cooking confirmation for a saved recipe (by its id). The person confirms amounts there; nothing is removed before.",
     parameters: obj({ recipe_id: { type: "string" } }, ["recipe_id"]),
   },
 ].map((t) => ({ type: "function" as const, ...t }));

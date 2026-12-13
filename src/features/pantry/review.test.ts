@@ -25,9 +25,22 @@ const places = [
 ];
 
 const dict = [
-  alias("H MILCH 1.5%", "Milk (UHT) 1.5%", { default_location_kind: "shelf", default_unit: "l", default_quantity: 1 }),
-  alias("BIO EIER M", "Eggs", { default_location_kind: "fridge", default_unit: "pieces", default_quantity: 10 }),
-  alias("SPAGHETTI", "Spaghetti", { category: "dry goods", default_location_kind: "shelf", default_unit: "pack", default_quantity: 1 }),
+  alias("H MILCH 1.5%", "Milk (UHT) 1.5%", {
+    default_location_kind: "shelf",
+    default_unit: "l",
+    default_quantity: 1,
+  }),
+  alias("BIO EIER M", "Eggs", {
+    default_location_kind: "fridge",
+    default_unit: "pieces",
+    default_quantity: 10,
+  }),
+  alias("SPAGHETTI", "Spaghetti", {
+    category: "dry goods",
+    default_location_kind: "shelf",
+    default_unit: "pack",
+    default_quantity: 1,
+  }),
 ];
 
 const parsed = (p: Partial<ParsedLine> & { raw_text: string }, lineNo = 0): ParsedLine => ({
@@ -56,32 +69,69 @@ describe("buildReview", () => {
   });
 
   it("multiplies the remembered quantity by how many were bought", () => {
-    const [l] = buildReview([parsed({ raw_text: "BIO EIER M 10ER", quantity: 2 })], dict, null, places);
+    const [l] = buildReview(
+      [parsed({ raw_text: "BIO EIER M 10ER", quantity: 2 })],
+      dict,
+      null,
+      places,
+    );
     expect(l).toMatchObject({ quantity: 20, unit: "pieces", locationId: "fridge" });
   });
 
   it("uses a printed weight instead of the remembered quantity", () => {
-    const [l] = buildReview([parsed({ raw_text: "SPAGHETTI", quantity: 0.5, unit: "kg" })], dict, null, places);
+    const [l] = buildReview(
+      [parsed({ raw_text: "SPAGHETTI", quantity: 0.5, unit: "kg" })],
+      dict,
+      null,
+      places,
+    );
     expect(l).toMatchObject({ quantity: 0.5, unit: "kg", weighed: true });
   });
 
   it("shows an unknown line with a readable name and needs a look", () => {
     const [l] = buildReview([parsed({ raw_text: "KÄSE GOUDA 400G" })], dict, null, places);
-    expect(l).toMatchObject({ status: "unknown", confirmed: false, name: "Käse Gouda", category: "other", unit: "pieces", quantity: 1 });
+    expect(l).toMatchObject({
+      status: "unknown",
+      confirmed: false,
+      name: "Käse Gouda",
+      category: "other",
+      unit: "pieces",
+      quantity: 1,
+    });
   });
 
   it("marks a close spelling as uncertain and fills it from the suggestion", () => {
-    const [l] = buildReview([parsed({ raw_text: "VOLLKORNBROTT" })], [alias("VOLLKORNBROT", "Bread", { category: "bakery" })], null, places);
-    expect(l).toMatchObject({ status: "uncertain", confirmed: false, name: "Bread", category: "bakery" });
+    const [l] = buildReview(
+      [parsed({ raw_text: "VOLLKORNBROTT" })],
+      [alias("VOLLKORNBROT", "Bread", { category: "bakery" })],
+      null,
+      places,
+    );
+    expect(l).toMatchObject({
+      status: "uncertain",
+      confirmed: false,
+      name: "Bread",
+      category: "bakery",
+    });
   });
 
   it("falls back to the category's usual place when the dictionary gives none", () => {
-    const [l] = buildReview([parsed({ raw_text: "JOGHURT" })], [alias("JOGHURT", "Yogurt", { category: "dairy" })], null, places);
+    const [l] = buildReview(
+      [parsed({ raw_text: "JOGHURT" })],
+      [alias("JOGHURT", "Yogurt", { category: "dairy" })],
+      null,
+      places,
+    );
     expect(l?.locationId).toBe("fridge");
   });
 
   it("leaves the place empty when the user has no matching place", () => {
-    const [l] = buildReview([parsed({ raw_text: "JOGHURT" })], [alias("JOGHURT", "Yogurt")], null, []);
+    const [l] = buildReview(
+      [parsed({ raw_text: "JOGHURT" })],
+      [alias("JOGHURT", "Yogurt")],
+      null,
+      [],
+    );
     expect(l?.locationId).toBeNull();
   });
 
@@ -123,19 +173,35 @@ describe("OCR confidence", () => {
   });
 
   it("keeps a confident exact match confirmed", () => {
-    const [l] = buildReview([parsed({ raw_text: "SPAGHETTI" }, 4)], dict, null, places, new Map([[4, 96]]));
+    const [l] = buildReview(
+      [parsed({ raw_text: "SPAGHETTI" }, 4)],
+      dict,
+      null,
+      places,
+      new Map([[4, 96]]),
+    );
     expect(l).toMatchObject({ status: "matched", confirmed: true, confidence: 96 });
   });
 
   it("asks for a second look at a matched line the OCR was unsure of", () => {
-    const [l] = buildReview([parsed({ raw_text: "SPAGHETTI" }, 4)], dict, null, places, new Map([[4, 61]]));
+    const [l] = buildReview(
+      [parsed({ raw_text: "SPAGHETTI" }, 4)],
+      dict,
+      null,
+      places,
+      new Map([[4, 61]]),
+    );
     expect(l).toMatchObject({ status: "matched", confirmed: false, confidence: 61 });
     expect(unresolvedCount([l as ReviewLine])).toBe(1);
   });
 
   it("sorts low-confidence matches after unknown and uncertain, before confident ones", () => {
     const lines = buildReview(
-      [parsed({ raw_text: "SPAGHETTI" }, 1), parsed({ raw_text: "H MILCH 1,5%" }, 2), parsed({ raw_text: "ZZZ" }, 3)],
+      [
+        parsed({ raw_text: "SPAGHETTI" }, 1),
+        parsed({ raw_text: "H MILCH 1,5%" }, 2),
+        parsed({ raw_text: "ZZZ" }, 3),
+      ],
       dict,
       null,
       places,
@@ -156,13 +222,28 @@ describe("OCR confidence", () => {
 });
 
 describe("AI suggestions", () => {
-  const suggestion = { text: "ZZZ", name: "Chicken breast", category: "meat", kind: "fridge" } as const;
-  const [unknown, matched] = buildReview([parsed({ raw_text: "ZZZ 1,99 B" }, 1), parsed({ raw_text: "SPAGHETTI" }, 2)], dict, null, places) as [ReviewLine, ReviewLine];
+  const suggestion = {
+    text: "ZZZ",
+    name: "Chicken breast",
+    category: "meat",
+    kind: "fridge",
+  } as const;
+  const [unknown, matched] = buildReview(
+    [parsed({ raw_text: "ZZZ 1,99 B" }, 1), parsed({ raw_text: "SPAGHETTI" }, 2)],
+    dict,
+    null,
+    places,
+  ) as [ReviewLine, ReviewLine];
 
   it("attaches a suggestion to the unknown line it answers, and changes nothing else", () => {
     const [a, b] = withSuggestions([unknown, matched], [suggestion]) as [ReviewLine, ReviewLine];
     expect(a.suggestion).toEqual(suggestion);
-    expect(a).toMatchObject({ name: unknown.name, confirmed: false, edited: false, category: "other" });
+    expect(a).toMatchObject({
+      name: unknown.name,
+      confirmed: false,
+      edited: false,
+      category: "other",
+    });
     expect(b).toBe(matched);
   });
 
@@ -190,7 +271,9 @@ describe("AI suggestions", () => {
   });
 
   it("falls back to the category place when the suggestion has no place", () => {
-    const [a] = withSuggestions([unknown], [{ ...suggestion, kind: null, category: "frozen" }]) as [ReviewLine];
+    const [a] = withSuggestions([unknown], [{ ...suggestion, kind: null, category: "frozen" }]) as [
+      ReviewLine,
+    ];
     expect(applySuggestion(a, places).locationId).toBe("freezer");
   });
 
@@ -249,14 +332,30 @@ describe("saving rules", () => {
   });
 
   it("saves every line that is not skipped", () => {
-    const items = itemsToSave([editLine(unknown, { name: " Zzz ", quantity: 3 }), toggleSkip(matched)]);
-    expect(items).toEqual([{ name: "Zzz", quantity: 3, unit: "pieces", category: "other", location_id: "shelf", icon: null }]);
+    const items = itemsToSave([
+      editLine(unknown, { name: " Zzz ", quantity: 3 }),
+      toggleSkip(matched),
+    ]);
+    expect(items).toEqual([
+      {
+        name: "Zzz",
+        quantity: 3,
+        unit: "pieces",
+        category: "other",
+        location_id: "shelf",
+        icon: null,
+      },
+    ]);
   });
 });
 
 describe("aliasesToLearn", () => {
   const lines = buildReview(
-    [parsed({ raw_text: "ZZZ ONE 1,99 B" }, 1), parsed({ raw_text: "SPAGHETTI" }, 2), parsed({ raw_text: "BIO EIER M", quantity: 2 }, 3)],
+    [
+      parsed({ raw_text: "ZZZ ONE 1,99 B" }, 1),
+      parsed({ raw_text: "SPAGHETTI" }, 2),
+      parsed({ raw_text: "BIO EIER M", quantity: 2 }, 3),
+    ],
     dict,
     "rewe",
     places,
@@ -264,7 +363,11 @@ describe("aliasesToLearn", () => {
   const byRaw = (raw: string) => lines.find((l) => l.rawText === raw) as ReviewLine;
 
   it("learns an unknown line once confirmed, with the store and the chosen place kind", () => {
-    const learned = aliasesToLearn([editLine(byRaw("ZZZ ONE 1,99 B"), { name: "Zzz", locationId: "freezer", unit: "pack" })], "rewe", places);
+    const learned = aliasesToLearn(
+      [editLine(byRaw("ZZZ ONE 1,99 B"), { name: "Zzz", locationId: "freezer", unit: "pack" })],
+      "rewe",
+      places,
+    );
     expect(learned).toEqual([
       {
         raw_text: "ZZZ ONE",
@@ -284,11 +387,20 @@ describe("aliasesToLearn", () => {
 
   it("learns a matched line that was changed, with the quantity per item bought", () => {
     const changed = editLine(byRaw("BIO EIER M"), { quantity: 12 });
-    expect(aliasesToLearn([changed], null, places)[0]).toMatchObject({ raw_text: "BIO EIER M", default_quantity: 6 });
+    expect(aliasesToLearn([changed], null, places)[0]).toMatchObject({
+      raw_text: "BIO EIER M",
+      default_quantity: 6,
+    });
   });
 
   it("learns nothing from skipped lines", () => {
-    expect(aliasesToLearn([toggleSkip(editLine(byRaw("ZZZ ONE 1,99 B"), { name: "Zzz" }))], null, places)).toEqual([]);
+    expect(
+      aliasesToLearn(
+        [toggleSkip(editLine(byRaw("ZZZ ONE 1,99 B"), { name: "Zzz" }))],
+        null,
+        places,
+      ),
+    ).toEqual([]);
   });
 
   it("learns nothing when a place was not chosen: the kind stays empty", () => {

@@ -48,7 +48,7 @@ function png(gray: GrayImage): Buffer {
 
 function expectedLines(file: string): string[] {
   // Editors on Windows can add a byte order mark, which JSON.parse rejects.
-  const json: unknown = JSON.parse(readFileSync(file, "utf8").replace(/^﻿/, ""));
+  const json: unknown = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
   const list = Array.isArray(json) ? json : (json as { lines?: unknown }).lines;
   if (!Array.isArray(list) || !list.every((l) => typeof l === "string")) {
     throw new Error(`${basename(file)}: expected a list of strings, or {"lines": [...]}`);
@@ -66,7 +66,10 @@ function print(name: string, r: EvalResult) {
     console.log(`  ${mark} ${l.expected}`);
     if (l.status !== "exact") console.log(`          read: ${l.got ?? "(nothing close)"}`);
   }
-  if (r.extra.length) console.log(`  extra lines read: ${r.extra.length}${verbose ? `\n    ${r.extra.join("\n    ")}` : ""}`);
+  if (r.extra.length)
+    console.log(
+      `  extra lines read: ${r.extra.length}${verbose ? `\n    ${r.extra.join("\n    ")}` : ""}`,
+    );
   console.log(
     `  lines: ${r.exact} exact, ${r.close} close, ${r.missed} missed of ${r.lines.length}  ` +
       `(exact ${pct(r.exactRate)}, exact or close ${pct(r.closeRate)}, character errors ${pct(r.cer)})`,
@@ -76,8 +79,24 @@ function print(name: string, r: EvalResult) {
 
 type Mode = "original" | "helper";
 const MODES: readonly Mode[] = ["original", "helper"];
-type Totals = { lines: number; exact: number; close: number; edits: number; chars: number; found: number; products: number };
-const empty = (): Totals => ({ lines: 0, exact: 0, close: 0, edits: 0, chars: 0, found: 0, products: 0 });
+type Totals = {
+  lines: number;
+  exact: number;
+  close: number;
+  edits: number;
+  chars: number;
+  found: number;
+  products: number;
+};
+const empty = (): Totals => ({
+  lines: 0,
+  exact: 0,
+  close: 0,
+  edits: 0,
+  chars: 0,
+  found: 0,
+  products: 0,
+});
 
 function add(t: Totals, r: EvalResult, expected: readonly string[]) {
   const chars = expected.reduce((n, l) => n + l.replace(/\s+/g, " ").trim().length, 0);
@@ -96,17 +115,24 @@ const summary = (t: Totals) =>
 
 async function main() {
   if (!existsSync(folder)) {
-    console.error(`No folder at ${folder}.\nCreate it and add photos with matching .expected.json files (see scripts/ocr-eval/README.md).`);
+    console.error(
+      `No folder at ${folder}.\nCreate it and add photos with matching .expected.json files (see scripts/ocr-eval/README.md).`,
+    );
     process.exit(1);
   }
   const images = readdirSync(folder)
     .filter((f) => /\.(jpe?g|png)$/i.test(f))
     .sort();
   const pairs = images
-    .map((f) => ({ image: join(folder, f), expected: join(folder, `${basename(f, extname(f))}.expected.json`) }))
+    .map((f) => ({
+      image: join(folder, f),
+      expected: join(folder, `${basename(f, extname(f))}.expected.json`),
+    }))
     .filter((p) => existsSync(p.expected));
   if (!pairs.length) {
-    console.error(`Nothing to do in ${folder}.\nEach photo (name.jpg) needs name.expected.json next to it. See scripts/ocr-eval/README.md.`);
+    console.error(
+      `Nothing to do in ${folder}.\nEach photo (name.jpg) needs name.expected.json next to it. See scripts/ocr-eval/README.md.`,
+    );
     process.exit(1);
   }
 
@@ -118,8 +144,16 @@ async function main() {
   for (const p of pairs) {
     const rgba = decode(p.image);
     const size = targetSize(rgba.width, rgba.height);
-    const gray = resizeGray({ width: rgba.width, height: rgba.height, data: toGray(rgba.data) }, size.width, size.height);
-    const prepared = prepareReceipt(gray, { width: rgba.width, height: rgba.height }, { blackWhite });
+    const gray = resizeGray(
+      { width: rgba.width, height: rgba.height, data: toGray(rgba.data) },
+      size.width,
+      size.height,
+    );
+    const prepared = prepareReceipt(
+      gray,
+      { width: rgba.width, height: rgba.height },
+      { blackWhite },
+    );
     const expected = expectedLines(p.expected);
     const { cropped, tilt } = prepared.steps;
     console.log(
@@ -137,8 +171,12 @@ async function main() {
 
   console.log("\nAll images");
   for (const mode of MODES) console.log(`  ${mode.padEnd(8)} ${summary(totals[mode])}`);
-  const gain = (totals.helper.exact + totals.helper.close - totals.original.exact - totals.original.close) / (totals.helper.lines || 1);
-  const cerDelta = totals.helper.edits / (totals.helper.chars || 1) - totals.original.edits / (totals.original.chars || 1);
+  const gain =
+    (totals.helper.exact + totals.helper.close - totals.original.exact - totals.original.close) /
+    (totals.helper.lines || 1);
+  const cerDelta =
+    totals.helper.edits / (totals.helper.chars || 1) -
+    totals.original.edits / (totals.original.chars || 1);
   console.log(
     `  helper vs original: ${gain >= 0 ? "+" : ""}${(gain * 100).toFixed(1)} points of lines read, ` +
       `${cerDelta <= 0 ? "" : "+"}${(cerDelta * 100).toFixed(1)} points of character errors ` +

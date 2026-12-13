@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LOCATIONS, descendantIds, firstOfKind, locationPath, sortLocations } from "./locations";
+import {
+  DEFAULT_LOCATIONS,
+  descendantIds,
+  firstOfKind,
+  locationPath,
+  sortLocations,
+} from "./locations";
 import { loc } from "./fixtures";
 
 describe("DEFAULT_LOCATIONS", () => {

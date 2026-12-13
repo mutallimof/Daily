@@ -19,6 +19,9 @@ export function unitLabel(unit: string, quantity: number): string {
 
 /** "1 piece", "20 pieces", "1.5 kg", "250 g". Big or small amounts are shown in the nearer unit. */
 export function formatAmount(quantity: number, unit: string): string {
-  const t = unit === "g" || unit === "kg" || unit === "ml" || unit === "l" ? tidyAmount(quantity, unit) : { quantity: roundQty(quantity), unit };
+  const t =
+    unit === "g" || unit === "kg" || unit === "ml" || unit === "l"
+      ? tidyAmount(quantity, unit)
+      : { quantity: roundQty(quantity), unit };
   return `${t.quantity} ${unitLabel(t.unit, t.quantity)}`;
 }

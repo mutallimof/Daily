@@ -5,7 +5,9 @@
 export function toGray(rgba: Uint8ClampedArray): Uint8ClampedArray {
   const gray = new Uint8ClampedArray(rgba.length / 4);
   for (let i = 0, p = 0; i < rgba.length; i += 4, p++) {
-    gray[p] = Math.round(0.299 * (rgba[i] ?? 0) + 0.587 * (rgba[i + 1] ?? 0) + 0.114 * (rgba[i + 2] ?? 0));
+    gray[p] = Math.round(
+      0.299 * (rgba[i] ?? 0) + 0.587 * (rgba[i + 1] ?? 0) + 0.114 * (rgba[i + 2] ?? 0),
+    );
   }
   return gray;
 }
@@ -65,7 +67,13 @@ export function otsuThreshold(gray: Uint8ClampedArray): number {
  * across the paper does not turn into a black block. A pixel becomes black when it is clearly darker than its
  * surroundings (by `bias` grey levels).
  */
-export function adaptiveThreshold(gray: Uint8ClampedArray, width: number, height: number, window = 31, bias = 12): Uint8ClampedArray {
+export function adaptiveThreshold(
+  gray: Uint8ClampedArray,
+  width: number,
+  height: number,
+  window = 31,
+  bias = 12,
+): Uint8ClampedArray {
   // Summed-area table: the sum over any rectangle in four lookups.
   const stride = width + 1;
   const sums = new Float64Array(stride * (height + 1));
@@ -84,7 +92,11 @@ export function adaptiveThreshold(gray: Uint8ClampedArray, width: number, height
     for (let x = 0; x < width; x++) {
       const x0 = Math.max(0, x - half);
       const x1 = Math.min(width, x + half + 1);
-      const total = (sums[y1 * stride + x1] ?? 0) - (sums[y0 * stride + x1] ?? 0) - (sums[y1 * stride + x0] ?? 0) + (sums[y0 * stride + x0] ?? 0);
+      const total =
+        (sums[y1 * stride + x1] ?? 0) -
+        (sums[y0 * stride + x1] ?? 0) -
+        (sums[y1 * stride + x0] ?? 0) +
+        (sums[y0 * stride + x0] ?? 0);
       const mean = total / ((y1 - y0) * (x1 - x0));
       out[y * width + x] = (gray[y * width + x] ?? 0) < mean - bias ? 0 : 255;
     }
@@ -116,5 +128,8 @@ export function targetSize(width: number, height: number): { width: number; heig
   let scale = 1;
   if (longest > MAX_SIDE) scale = MAX_SIDE / longest;
   else if (shortest < MIN_SHORT_SIDE) scale = Math.min(MAX_UPSCALE, MIN_SHORT_SIDE / shortest);
-  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
+  return {
+    width: Math.max(1, Math.round(width * scale)),
+    height: Math.max(1, Math.round(height * scale)),
+  };
 }

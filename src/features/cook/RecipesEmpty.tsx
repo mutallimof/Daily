@@ -30,7 +30,9 @@ export function RecipesEmpty({ onAdd, onOpenSettings, aiChat }: Props) {
       for (const d of parsed.drafts) await cook.saveRecipe(d);
       await invalidate();
       const n = parsed.drafts.length;
-      toast.success(`Imported ${n} ${n === 1 ? "recipe" : "recipes"}${parsed.skipped ? `, skipped ${parsed.skipped}` : ""}`);
+      toast.success(
+        `Imported ${n} ${n === 1 ? "recipe" : "recipes"}${parsed.skipped ? `, skipped ${parsed.skipped}` : ""}`,
+      );
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not import");
     } finally {
@@ -46,15 +48,31 @@ export function RecipesEmpty({ onAdd, onOpenSettings, aiChat }: Props) {
         <Button className="h-11" onClick={onAdd}>
           <Plus className="mr-1 h-4 w-4" /> Add recipe
         </Button>
-        <Button variant="outline" className="h-11" disabled={busy} onClick={() => file.current?.click()}>
+        <Button
+          variant="outline"
+          className="h-11"
+          disabled={busy}
+          onClick={() => file.current?.click()}
+        >
           <FileUp className="mr-1 h-4 w-4" /> Import recipes (JSON)
         </Button>
-        <input ref={file} type="file" accept="application/json,.json" className="sr-only" aria-label="Recipes file" onChange={(e) => void onFile(e.target.files?.[0])} />
+        <input
+          ref={file}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          aria-label="Recipes file"
+          onChange={(e) => void onFile(e.target.files?.[0])}
+        />
       </div>
       {!aiChat && (
         <p className="text-xs text-muted-foreground">
           AI cooking chat is off.{" "}
-          <button type="button" className="min-h-11 font-semibold text-primary-ink underline underline-offset-2" onClick={onOpenSettings}>
+          <button
+            type="button"
+            className="min-h-11 font-semibold text-primary-ink underline underline-offset-2"
+            onClick={onOpenSettings}
+          >
             Turn it on in Settings
           </button>
         </p>

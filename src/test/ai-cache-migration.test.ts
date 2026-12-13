@@ -37,19 +37,33 @@ afterAll(() => db.close());
 describe("migration 0015 ai_cache", () => {
   it("keeps one row per person and key, and keeps people apart", async () => {
     await as(ALICE);
-    await db.query("insert into ai_cache (user_id, key, value) values ($1, 'k', '{\"a\":1}')", [ALICE]);
-    await db.query("insert into ai_cache (user_id, key, value) values ($1, 'k', '{\"a\":2}') on conflict (user_id, key) do update set value = excluded.value", [ALICE]);
+    await db.query("insert into ai_cache (user_id, key, value) values ($1, 'k', '{\"a\":1}')", [
+      ALICE,
+    ]);
+    await db.query(
+      "insert into ai_cache (user_id, key, value) values ($1, 'k', '{\"a\":2}') on conflict (user_id, key) do update set value = excluded.value",
+      [ALICE],
+    );
     expect((await db.query("select value from ai_cache")).rows).toEqual([{ value: { a: 2 } }]);
     await as(BOB);
     expect((await db.query("select * from ai_cache")).rows).toEqual([]);
-    await expect(db.query("insert into ai_cache (user_id, key, value) values ($1, 'x', '{}')", [ALICE])).rejects.toThrow();
+    await expect(
+      db.query("insert into ai_cache (user_id, key, value) values ($1, 'x', '{}')", [ALICE]),
+    ).rejects.toThrow();
     await db.query("delete from ai_cache");
     await as(ALICE);
     expect((await db.query("select * from ai_cache")).rows).toHaveLength(1);
   });
   it("rejects an empty or very long key", async () => {
     await as(ALICE);
-    await expect(db.query("insert into ai_cache (user_id, key, value) values ($1, '', '{}')", [ALICE])).rejects.toThrow();
-    await expect(db.query("insert into ai_cache (user_id, key, value) values ($1, $2, '{}')", [ALICE, "x".repeat(301)])).rejects.toThrow();
+    await expect(
+      db.query("insert into ai_cache (user_id, key, value) values ($1, '', '{}')", [ALICE]),
+    ).rejects.toThrow();
+    await expect(
+      db.query("insert into ai_cache (user_id, key, value) values ($1, $2, '{}')", [
+        ALICE,
+        "x".repeat(301),
+      ]),
+    ).rejects.toThrow();
   });
 });

@@ -6,7 +6,15 @@ describe("scoreLines", () => {
 
   it("scores a perfect read", () => {
     const r = scoreLines(expected, [...expected]);
-    expect(r).toMatchObject({ exact: 3, close: 0, missed: 0, exactRate: 1, closeRate: 1, cer: 0, extra: [] });
+    expect(r).toMatchObject({
+      exact: 3,
+      close: 0,
+      missed: 0,
+      exactRate: 1,
+      closeRate: 1,
+      cer: 0,
+      extra: [],
+    });
     expect(r.products).toEqual({ expected: 3, found: 3 });
   });
 
@@ -39,7 +47,10 @@ describe("scoreLines", () => {
   });
 
   it("matches lines whatever their order", () => {
-    const r = scoreLines(["A LONGER NAME 1,00 B", "ZEBRA 2,00 B"], ["ZEBRA 2,00 B", "A LONGER NAME 1,00 B"]);
+    const r = scoreLines(
+      ["A LONGER NAME 1,00 B", "ZEBRA 2,00 B"],
+      ["ZEBRA 2,00 B", "A LONGER NAME 1,00 B"],
+    );
     expect(r.exact).toBe(2);
   });
 

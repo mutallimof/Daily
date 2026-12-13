@@ -91,8 +91,12 @@
   --dock: 4.5rem;
   /* elevation, tinted with the theme's ink instead of plain black */
   --elev-1: 0 1px 2px color-mix(in oklab, var(--shade) 7%, transparent);
-  --elev-2: 0 2px 4px color-mix(in oklab, var(--shade) 6%, transparent), 0 8px 20px -6px color-mix(in oklab, var(--shade) 14%, transparent);
-  --elev-3: 0 4px 8px color-mix(in oklab, var(--shade) 8%, transparent), 0 18px 40px -10px color-mix(in oklab, var(--shade) 26%, transparent);
+  --elev-2:
+    0 2px 4px color-mix(in oklab, var(--shade) 6%, transparent),
+    0 8px 20px -6px color-mix(in oklab, var(--shade) 14%, transparent);
+  --elev-3:
+    0 4px 8px color-mix(in oklab, var(--shade) 8%, transparent),
+    0 18px 40px -10px color-mix(in oklab, var(--shade) 26%, transparent);
 
   /* the tick inside a checked box: dark on bright primaries, light on dark ones */
   --tick-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310261c' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
@@ -518,7 +522,7 @@
   display: flex;
   gap: 0.25rem;
   padding: 0.25rem;
-  border-radius: calc(infinity * 1px);
+  border-radius: calc(infinity* 1px);
   background-color: var(--secondary);
 }
 
@@ -529,7 +533,7 @@
   align-items: center;
   justify-content: center;
   height: var(--tap);
-  border-radius: calc(infinity * 1px);
+  border-radius: calc(infinity* 1px);
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--muted-foreground);
@@ -642,26 +646,53 @@
 }
 
 @keyframes pop {
-  from { transform: scale(0.6); }
-  to { transform: scale(1); }
+  from {
+    transform: scale(0.6);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 
 /* ---------- Gym blocks and shapes shared by both styles. ---------- */
 
-
-
-
-
-
 /* Cards on a dark page carry their own dark text; anything inside them reads from --card-foreground. */
 
 /* Gym blocks (kept names): soft cards now, not black and cobalt slabs. */
-.gym-block { position: relative; overflow: hidden; border-radius: 1.75rem; padding: 1.1rem 1.25rem; background: var(--card); color: var(--card-foreground); }
-.gym-block-ink, .gym-block-paper, .gym-block-cobalt, .gym-block-saffron { background: var(--card); color: var(--card-foreground); }
-.gym-big { font-family: "Figtree", ui-sans-serif, system-ui, sans-serif; font-style: normal; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
-.gym-block .eyebrow { color: inherit; opacity: 0.6; }
-.arch { border-radius: 999px 999px 1.75rem 1.75rem; overflow: hidden; }
-.photo-round { border-radius: 999px; object-fit: cover; }
+.gym-block {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  padding: 1.1rem 1.25rem;
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.gym-block-ink,
+.gym-block-paper,
+.gym-block-cobalt,
+.gym-block-saffron {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+.gym-big {
+  font-family: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+.gym-block .eyebrow {
+  color: inherit;
+  opacity: 0.6;
+}
+.arch {
+  border-radius: 999px 999px 1.75rem 1.75rem;
+  overflow: hidden;
+}
+.photo-round {
+  border-radius: 999px;
+  object-fit: cover;
+}
 
 /* ---------- Styles (src/lib/skins.ts): Widgets, Voxel, Studio. Each replaces the palette, fonts and shapes of the whole app.
    The repeated [data-skin] only raises specificity above the palette rules (html[data-pal="…"][data-theme]). ---------- */
@@ -757,7 +788,6 @@ html[data-skin="voxel"] .bg-card {
   border: 1.5px solid #3a2e6b;
 }
 
-
 /* The dock per style. */
 html[data-skin="widgets"] .dock {
   background: rgb(28 28 30 / 0.92);
@@ -770,40 +800,176 @@ html[data-skin="voxel"] .dock {
 }
 
 /* Shared motion for the style homes. */
-@keyframes skin-spin { to { transform: rotate(360deg); } }
-@keyframes skin-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-@keyframes skin-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
-@keyframes skin-fill { from { transform: scaleX(0); } }
-@keyframes skin-cloud { from { transform: translateX(-120px); } to { transform: translateX(110vw); } }
-.skin-spin { animation: skin-spin 18s linear infinite; }
-.skin-bob { animation: skin-bob 3.2s ease-in-out infinite; }
-.skin-blink { animation: skin-blink 1s steps(1) infinite; }
-.skin-fill { transform-origin: left; animation: skin-fill 1.4s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.led { font-family: "Doto", ui-monospace, monospace; font-weight: 900; }
-.ledbg { background-color: #050505; background-image: radial-gradient(circle, #1d1d1d 1.1px, transparent 1.3px); background-size: 7px 7px; }
-.px-font { font-family: "Pixelify Sans", ui-monospace, monospace; font-weight: 700; }
-.px-tag { font-family: "Silkscreen", ui-monospace, monospace; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
-@media (prefers-reduced-motion: reduce) {
-  .skin-spin, .skin-bob, .skin-blink { animation: none; }
+@keyframes skin-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
-@keyframes skin-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px) rotate(-2deg); } 75% { transform: translateX(6px) rotate(2deg); } }
-@keyframes skin-dmg { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-60px) scale(1.4); } }
+@keyframes skin-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes skin-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+@keyframes skin-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes skin-cloud {
+  from {
+    transform: translateX(-120px);
+  }
+  to {
+    transform: translateX(110vw);
+  }
+}
+.skin-spin {
+  animation: skin-spin 18s linear infinite;
+}
+.skin-bob {
+  animation: skin-bob 3.2s ease-in-out infinite;
+}
+.skin-blink {
+  animation: skin-blink 1s steps(1) infinite;
+}
+.skin-fill {
+  transform-origin: left;
+  animation: skin-fill 1.4s 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.led {
+  font-family: "Doto", ui-monospace, monospace;
+  font-weight: 900;
+}
+.ledbg {
+  background-color: #050505;
+  background-image: radial-gradient(circle, #1d1d1d 1.1px, transparent 1.3px);
+  background-size: 7px 7px;
+}
+.px-font {
+  font-family: "Pixelify Sans", ui-monospace, monospace;
+  font-weight: 700;
+}
+.px-tag {
+  font-family: "Silkscreen", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skin-spin,
+  .skin-bob,
+  .skin-blink {
+    animation: none;
+  }
+}
+@keyframes skin-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px) rotate(-2deg);
+  }
+  75% {
+    transform: translateX(6px) rotate(2deg);
+  }
+}
+@keyframes skin-dmg {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-60px) scale(1.4);
+  }
+}
 /* Workout set cards per style. */
-html[data-skin="widgets"] .gym-block { background: var(--primary); color: #0e0e0e; }
-html[data-skin="voxel"] .gym-block { background: #2e1f5e; color: #ede9ff; font-family: "Pixelify Sans", monospace; }
-html[data-skin="voxel"] .gym-big { font-family: "Pixelify Sans", monospace; font-style: normal; }
-html[data-skin="widgets"] .month-grid button > span:first-child { font-family: "Doto", monospace; font-weight: 900; font-size: 0.95rem; }
-html[data-skin="voxel"] .month-grid button > span:first-child { font-family: "Pixelify Sans", monospace; }
+html[data-skin="widgets"] .gym-block {
+  background: var(--primary);
+  color: #0e0e0e;
+}
+html[data-skin="voxel"] .gym-block {
+  background: #2e1f5e;
+  color: #ede9ff;
+  font-family: "Pixelify Sans", monospace;
+}
+html[data-skin="voxel"] .gym-big {
+  font-family: "Pixelify Sans", monospace;
+  font-style: normal;
+}
+html[data-skin="widgets"] .month-grid button > span:first-child {
+  font-family: "Doto", monospace;
+  font-weight: 900;
+  font-size: 0.95rem;
+}
+html[data-skin="voxel"] .month-grid button > span:first-child {
+  font-family: "Pixelify Sans", monospace;
+}
 
 /* The walking pet: a treat drops from above into its mouth. */
 @keyframes pet-treat {
-  0% { transform: translate(-50%, -220px) scale(1.4) rotate(-20deg); opacity: 0; }
-  20% { opacity: 1; }
-  85% { transform: translate(-50%, 10px) scale(0.7) rotate(10deg); opacity: 1; }
-  100% { transform: translate(-50%, 24px) scale(0.2); opacity: 0; }
+  0% {
+    transform: translate(-50%, -220px) scale(1.4) rotate(-20deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  85% {
+    transform: translate(-50%, 10px) scale(0.7) rotate(10deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, 24px) scale(0.2);
+    opacity: 0;
+  }
 }
 
 /* A trophy for a record from the last week: a small bounce and shine. */
-@keyframes pr-trophy { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-4px) rotate(-12deg); } 60% { transform: translateY(0) rotate(8deg); } }
-.pr-trophy { display: inline-block; animation: pr-trophy 1.6s ease-in-out infinite; filter: drop-shadow(0 0 6px rgb(245 184 46 / 0.6)); }
-@media (prefers-reduced-motion: reduce) { .pr-trophy { animation: none; } }
+@keyframes pr-trophy {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  30% {
+    transform: translateY(-4px) rotate(-12deg);
+  }
+  60% {
+    transform: translateY(0) rotate(8deg);
+  }
+}
+.pr-trophy {
+  display: inline-block;
+  animation: pr-trophy 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgb(245 184 46 / 0.6));
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-trophy {
+    animation: none;
+  }
+}
+
+/* The demo loading bar. */
+@keyframes demo-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}

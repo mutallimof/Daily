@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { levenshtein, matchAlias, similarity } from "./match";
 import { alias as makeAlias } from "./fixtures";
 
-const alias = (raw_text: string, product_name: string, store: string | null = null) => makeAlias(raw_text, product_name, { store });
+const alias = (raw_text: string, product_name: string, store: string | null = null) =>
+  makeAlias(raw_text, product_name, { store });
 
 describe("levenshtein / similarity", () => {
   it("counts edits", () => {
@@ -45,7 +46,10 @@ describe("matchAlias exact", () => {
 });
 
 describe("matchAlias fuzzy", () => {
-  const list = [alias("HAEHNCHENBRUSTFILET", "Chicken breast"), alias("VOLLMILCH 3.5%", "Whole milk")];
+  const list = [
+    alias("HAEHNCHENBRUSTFILET", "Chicken breast"),
+    alias("VOLLMILCH 3.5%", "Whole milk"),
+  ];
 
   it("marks a close spelling as uncertain, never exact", () => {
     const m = matchAlias(list, "HAEHNCHENBRUSTFILE", null);
@@ -67,12 +71,18 @@ describe("matchAlias fuzzy", () => {
   });
 
   it("gives up when two different products are equally close", () => {
-    const twins = [alias("BIO JOGHURT NATUR", "Natural yogurt"), alias("BIO JOGHURT NATUS", "Other yogurt")];
+    const twins = [
+      alias("BIO JOGHURT NATUR", "Natural yogurt"),
+      alias("BIO JOGHURT NATUS", "Other yogurt"),
+    ];
     expect(matchAlias(twins, "BIO JOGHURT NATUQ", null).kind).toBe("none");
   });
 
   it("is fine with two entries for the same product", () => {
-    const same = [alias("HAEHNCHENBRUSTFILET", "Chicken breast"), alias("HAEHNCHENBRUSTFILETS", "Chicken breast")];
+    const same = [
+      alias("HAEHNCHENBRUSTFILET", "Chicken breast"),
+      alias("HAEHNCHENBRUSTFILETS", "Chicken breast"),
+    ];
     expect(matchAlias(same, "HAEHNCHENBRUSTFILEX", null).kind).toBe("uncertain");
   });
 });

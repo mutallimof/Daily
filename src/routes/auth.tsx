@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -190,6 +190,12 @@ function AuthPage() {
               ? "Have an account? Sign in"
               : "Back to sign in"}
         </button>
+        <Link
+          to="/demo"
+          className="flex min-h-11 w-full items-center justify-center rounded-full text-sm font-medium text-primary-ink underline-offset-4 hover:underline"
+        >
+          Just looking? Try the demo, no sign-up
+        </Link>
       </div>
     </main>
   );

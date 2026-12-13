@@ -1,9 +1,19 @@
 import { placesAccepting } from "@/features/pantry/locations";
 import type { PantryItem, PantryLocation } from "@/features/pantry/model";
-import { counterEnd, LAYOUT_REV, MAX_COMPARTMENTS, WORKTOP_TOP, type Compartment, type Decor, type Layout, type Rect } from "./layout";
+import {
+  counterEnd,
+  LAYOUT_REV,
+  MAX_COMPARTMENTS,
+  WORKTOP_TOP,
+  type Compartment,
+  type Decor,
+  type Layout,
+  type Rect,
+} from "./layout";
 import { DEFAULT_LAYOUT } from "./legacy";
 
-const same = (a: string | null, b: string | null) => (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
+const same = (a: string | null, b: string | null) =>
+  (a ?? "").trim().toLowerCase() === (b ?? "").trim().toLowerCase();
 
 const overlap = (a: Rect, b: Rect) =>
   a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
@@ -77,8 +87,10 @@ export function upgradeLayout(layout: Layout): { layout: Layout; added: string[]
 /** Compartments named by position, left over from the first flat map: they say nothing about what goes in them. */
 const BY_POSITION = /^(top|middle|bottom) drawer$/i;
 const isFrozenVeg = (c: Pick<Compartment, "name" | "location">) =>
-  c.name.trim().toLowerCase() === "vegetables and fruit" || (c.location ?? "").trim().toLowerCase() === "frozen vegetables and fruit";
-const isMeatAndFish = (c: Pick<Compartment, "name">) => c.name.trim().toLowerCase() === "meat and fish";
+  c.name.trim().toLowerCase() === "vegetables and fruit" ||
+  (c.location ?? "").trim().toLowerCase() === "frozen vegetables and fruit";
+const isMeatAndFish = (c: Pick<Compartment, "name">) =>
+  c.name.trim().toLowerCase() === "meat and fish";
 
 /**
  * One-time tidy-ups of a saved layout, each by its revision (kept in the layout file, so no database change):
@@ -90,7 +102,11 @@ const isMeatAndFish = (c: Pick<Compartment, "name">) => c.name.trim().toLowerCas
  *   `stayInCabinet`, so its items go to another shelf of the freezer, never to the fridge.
  * A layout that already has the current revision comes back as the very same object.
  */
-export function tidyLayout(layout: Layout): { layout: Layout; removed: string[]; stayInCabinet: string[] } {
+export function tidyLayout(layout: Layout): {
+  layout: Layout;
+  removed: string[];
+  stayInCabinet: string[];
+} {
   if (layout.rev >= LAYOUT_REV) return { layout, removed: [], stayInCabinet: [] };
   const removed: string[] = [];
   const stayInCabinet: string[] = [];
@@ -115,12 +131,22 @@ export function tidyLayout(layout: Layout): { layout: Layout; removed: string[];
         if (c.location) removed.push(c.location);
         continue;
       }
-      compartments.push(isMeatAndFish(c) ? { ...c, kind: "drawer" } : c.kind === "drawer" ? { ...c, kind: "shelf" } : c);
+      compartments.push(
+        isMeatAndFish(c)
+          ? { ...c, kind: "drawer" }
+          : c.kind === "drawer"
+            ? { ...c, kind: "shelf" }
+            : c,
+      );
     }
     return { ...h, compartments };
   });
   const next = { ...layout, hotspots };
-  return { layout: { ...next, rev: LAYOUT_REV, decor: groundPlants(next).decor }, removed, stayInCabinet };
+  return {
+    layout: { ...next, rev: LAYOUT_REV, decor: groundPlants(next).decor },
+    removed,
+    stayInCabinet,
+  };
 }
 
 const lower = (s: string) => s.trim().toLowerCase();

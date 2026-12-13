@@ -1,7 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { addQty, expiryLabel, expiryState } from "./items";
 import { stepFor, type PantryLocation, type Unit } from "./model";
@@ -27,7 +33,10 @@ export function Choice({
   const NONE = "__none__";
   return (
     <Select value={value || NONE} onValueChange={(v) => onChange(v === NONE ? "" : v)}>
-      <SelectTrigger aria-label={label} className={cn("h-11 rounded-xl bg-background text-base sm:text-sm", className)}>
+      <SelectTrigger
+        aria-label={label}
+        className={cn("h-11 rounded-xl bg-background text-base sm:text-sm", className)}
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -45,7 +54,10 @@ export function Choice({
 export const asOptions = (values: readonly string[]) => values.map((v) => ({ value: v, label: v }));
 
 export function locationOptions(locations: readonly PantryLocation[]) {
-  return sortLocations(locations).map((l) => ({ value: l.id, label: locationPath(locations, l.id) }));
+  return sortLocations(locations).map((l) => ({
+    value: l.id,
+    label: locationPath(locations, l.id),
+  }));
 }
 
 /** Round +/- buttons around a quantity. */
@@ -65,11 +77,21 @@ export function Stepper({
     "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <div className="flex items-center gap-1">
-      <button type="button" aria-label="Less" className={btn} onClick={() => onChange(addQty(value, -step))}>
+      <button
+        type="button"
+        aria-label="Less"
+        className={btn}
+        onClick={() => onChange(addQty(value, -step))}
+      >
         <Minus className="h-4 w-4" />
       </button>
       {children}
-      <button type="button" aria-label="More" className={btn} onClick={() => onChange(addQty(value, step))}>
+      <button
+        type="button"
+        aria-label="More"
+        className={btn}
+        onClick={() => onChange(addQty(value, step))}
+      >
         <Plus className="h-4 w-4" />
       </button>
     </div>
@@ -77,7 +99,15 @@ export function Stepper({
 }
 
 /** Quantity with -/+ buttons. Typing works freely; only valid numbers are passed on. */
-export function QuantityField({ value, unit, onChange }: { value: number; unit: Unit; onChange: (next: number) => void }) {
+export function QuantityField({
+  value,
+  unit,
+  onChange,
+}: {
+  value: number;
+  unit: Unit;
+  onChange: (next: number) => void;
+}) {
   const [text, setText] = useState(String(value));
   useEffect(() => {
     setText((t) => (Number(t) === value ? t : String(value)));
@@ -110,7 +140,9 @@ export function ExpiryBadge({ expiresOn, today }: { expiresOn: string | null; to
     <span
       className={cn(
         "rounded-full px-2 py-0.5 text-xs font-medium",
-        state === "expired" ? "bg-destructive/10 text-destructive" : "bg-warning-soft text-warning-ink",
+        state === "expired"
+          ? "bg-destructive/10 text-destructive"
+          : "bg-warning-soft text-warning-ink",
       )}
     >
       {expiryLabel(expiresOn, today)}

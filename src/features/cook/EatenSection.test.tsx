@@ -38,7 +38,9 @@ const log = (p: Partial<CookedLog> = {}): CookedLog => {
 
 function show() {
   render(
-    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
       <EatenSection />
     </QueryClientProvider>,
   );
@@ -70,7 +72,9 @@ describe("EatenSection", () => {
     expect(await screen.findByText("1,200 kcal")).toBeInTheDocument(); // today
     expect(screen.getByText("2,100 kcal")).toBeInTheDocument(); // week
     expect(screen.getAllByText(/50 g protein · 130 g carbs · 30 g fat/).length).toBeGreaterThan(0);
-    expect(screen.getAllByRole("button").filter((b) => /kcal$/.test(b.getAttribute("aria-label") ?? ""))).toHaveLength(7);
+    expect(
+      screen.getAllByRole("button").filter((b) => /kcal$/.test(b.getAttribute("aria-label") ?? "")),
+    ).toHaveLength(7);
     expect(screen.getByRole("button", { name: "Tuesday 10 Mar: 1,200 kcal" })).toBeInTheDocument();
   });
 
@@ -79,7 +83,9 @@ describe("EatenSection", () => {
     show();
     await screen.findByText("Eaten");
     fireEvent.click(screen.getByRole("button", { name: "Saturday 7 Mar: 900 kcal" }));
-    expect(document.querySelector('[aria-live="polite"]')?.textContent).toMatch(/Saturday 7 Mar: 900 kcal · 40 g protein/);
+    expect(document.querySelector('[aria-live="polite"]')?.textContent).toMatch(
+      /Saturday 7 Mar: 900 kcal · 40 g protein/,
+    );
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(8); // header + 7 days
   });
@@ -101,9 +107,21 @@ describe("EatenSection", () => {
   });
 
   it("lists logged meals with the numbers of one portion", async () => {
-    logs = [log({ kcal: 600, protein_g: 24, carbs_g: 80, fat_g: 20, portions: 2, servings: 4, title: "Curry" })];
+    logs = [
+      log({
+        kcal: 600,
+        protein_g: 24,
+        carbs_g: 80,
+        fat_g: 20,
+        portions: 2,
+        servings: 4,
+        title: "Curry",
+      }),
+    ];
     show();
     expect(await screen.findByText(/2 portions/)).toBeInTheDocument();
-    expect(screen.getByText(/300 kcal · 12 g protein · 40 g carbs · 10 g fat per portion/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/300 kcal · 12 g protein · 40 g carbs · 10 g fat per portion/),
+    ).toBeInTheDocument();
   });
 });

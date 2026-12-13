@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { aliasKey, exportAliases, parseAliasFile, planAliasWrites, toDraft, type Alias } from "./aliases";
+import {
+  aliasKey,
+  exportAliases,
+  parseAliasFile,
+  planAliasWrites,
+  toDraft,
+  type Alias,
+} from "./aliases";
 import { STARTER_ALIASES } from "./starter-aliases";
 import { normalizeReceiptText } from "./normalize";
 
@@ -32,8 +39,12 @@ describe("toDraft", () => {
   });
 
   it("lowercases the store and treats blank as none", () => {
-    expect(toDraft({ raw_text: "A", product_name: "A", store: " REWE " })).toMatchObject({ store: "rewe" });
-    expect(toDraft({ raw_text: "A", product_name: "A", store: "  " })).toMatchObject({ store: null });
+    expect(toDraft({ raw_text: "A", product_name: "A", store: " REWE " })).toMatchObject({
+      store: "rewe",
+    });
+    expect(toDraft({ raw_text: "A", product_name: "A", store: "  " })).toMatchObject({
+      store: null,
+    });
   });
 
   it.each([
@@ -42,10 +53,19 @@ describe("toDraft", () => {
     [{ raw_text: "1,99", product_name: "x" }, "raw_text is empty"],
     [{ raw_text: "a" }, "product_name is empty"],
     [{ raw_text: "a", product_name: "x", category: "Candy!" }, 'unknown category "Candy!"'],
-    [{ raw_text: "a", product_name: "x", default_location_kind: "attic" }, 'unknown default_location_kind "attic"'],
+    [
+      { raw_text: "a", product_name: "x", default_location_kind: "attic" },
+      'unknown default_location_kind "attic"',
+    ],
     [{ raw_text: "a", product_name: "x", default_unit: "oz" }, 'unknown default_unit "oz"'],
-    [{ raw_text: "a", product_name: "x", default_quantity: 0 }, "default_quantity must be a number above 0"],
-    [{ raw_text: "a", product_name: "x", default_quantity: "2" }, "default_quantity must be a number above 0"],
+    [
+      { raw_text: "a", product_name: "x", default_quantity: 0 },
+      "default_quantity must be a number above 0",
+    ],
+    [
+      { raw_text: "a", product_name: "x", default_quantity: "2" },
+      "default_quantity must be a number above 0",
+    ],
   ])("rejects %j", (input, reason) => {
     expect(toDraft(input)).toBe(reason);
   });
@@ -59,7 +79,9 @@ describe("parseAliasFile", () => {
   });
 
   it("keeps good entries and reports bad ones", () => {
-    const res = parseAliasFile(JSON.stringify([{ raw_text: "Butter", product_name: "Butter" }, { raw_text: "x" }, 5]));
+    const res = parseAliasFile(
+      JSON.stringify([{ raw_text: "Butter", product_name: "Butter" }, { raw_text: "x" }, 5]),
+    );
     expect(res.drafts).toHaveLength(1);
     expect(res.errors).toEqual(["Entry 2: product_name is empty", "Entry 3: not an object"]);
   });
@@ -83,7 +105,10 @@ describe("parseAliasFile", () => {
 
 describe("exportAliases", () => {
   it("round-trips through parseAliasFile", () => {
-    const aliases = [row({ id: "b", raw_text: "ZUCKER", store: "rewe", product_name: "Sugar" }), row()];
+    const aliases = [
+      row({ id: "b", raw_text: "ZUCKER", store: "rewe", product_name: "Sugar" }),
+      row(),
+    ];
     const back = parseAliasFile(exportAliases(aliases));
     expect(back.errors).toEqual([]);
     expect(back.drafts.map(aliasKey).sort()).toEqual(aliases.map(aliasKey).sort());
@@ -97,10 +122,11 @@ describe("exportAliases", () => {
 });
 
 describe("planAliasWrites", () => {
-  const draft = (p: Partial<ReturnType<typeof toDraft> & object> = {}) => ({
-    ...(toDraft({ raw_text: "Butter", product_name: "Butter" }) as object),
-    ...p,
-  }) as NonNullable<ReturnType<typeof toDraft> & object>;
+  const draft = (p: Partial<ReturnType<typeof toDraft> & object> = {}) =>
+    ({
+      ...(toDraft({ raw_text: "Butter", product_name: "Butter" }) as object),
+      ...p,
+    }) as NonNullable<ReturnType<typeof toDraft> & object>;
 
   it("inserts new keys and updates existing ones", () => {
     const existing = [row({ id: "x", raw_text: "BUTTER" })];
@@ -110,7 +136,10 @@ describe("planAliasWrites", () => {
   });
 
   it("treats the same text in another store as a different alias", () => {
-    const plan = planAliasWrites([row({ id: "x", raw_text: "BUTTER", store: null })], [draft({ store: "lidl" })]);
+    const plan = planAliasWrites(
+      [row({ id: "x", raw_text: "BUTTER", store: null })],
+      [draft({ store: "lidl" })],
+    );
     expect(plan.updates).toEqual([]);
     expect(plan.inserts).toHaveLength(1);
   });

@@ -28,7 +28,8 @@ export function linesFromBlocks(blocks: readonly BlockLike[] | null | undefined)
 export const ocrText = (lines: readonly OcrLine[]) => lines.map((l) => l.text).join("\n");
 
 /** Confidence per line number of `ocrText(lines)`. */
-export const confidenceByLine = (lines: readonly OcrLine[]) => new Map(lines.map((l, i) => [i, l.confidence]));
+export const confidenceByLine = (lines: readonly OcrLine[]) =>
+  new Map(lines.map((l, i) => [i, l.confidence]));
 
 export type OcrProgress = { label: string; progress: number };
 
@@ -53,7 +54,10 @@ export async function recognize(
   });
   try {
     // One text column; keep the wide gaps between name and price.
-    await worker.setParameters({ tessedit_pageseg_mode: PSM.SINGLE_BLOCK, preserve_interword_spaces: "1" });
+    await worker.setParameters({
+      tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
+      preserve_interword_spaces: "1",
+    });
     const { data } = await worker.recognize(image, {}, { blocks: true });
     return linesFromBlocks(data.blocks);
   } finally {

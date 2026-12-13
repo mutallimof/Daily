@@ -37,7 +37,8 @@ Everything you need to run your own copy: a Supabase project (database and sign-
 | `0016_meal_plan.sql` | `meal_plan` | Cook > Plan (meal calendar) |
 | `0017_recipe_photos.sql` | `recipes` (photo columns) | Cook > recipe and meal photos |
 | `0018_avatars.sql` | `profiles` (avatar columns) | Profile > avatar, kept per account |
-| `0019_pet_and_waste.sql` | `profiles.birthday`, `pantry_log` | Pet party hat, Pantry waste tracker |
+| `0019_pet_and_waste.sql` | `profiles.birthday`, `pantry_log` | Avatar party hat, Pantry waste tracker |
+| `0020_ai_limits_and_demo.sql` | `ai_usage`, `use_ai()`, `cleanup_demo_users()` | Daily AI limits per account, demo clean-up |
 | `0015_ai_cache.sql` | `ai_cache` | Cached AI answers for receipt lines |
 
 Numbers 0013 and 0014 are intentionally missing: they belonged to a removed feature. Until a file is run, the screen that needs it shows "Could not load this". The rest of the app keeps working.
@@ -51,8 +52,15 @@ In Supabase > **Authentication > URL Configuration**:
 
 **Password reset:** Authentication > Email Templates > Reset Password must use `{{ .ConfirmationURL }}` (the default does). The built-in mail sender allows only a few emails an hour; add your own SMTP under Authentication > SMTP for more.
 
-## 4b. Recipe photos (optional)
-Free photos from [Unsplash](https://unsplash.com/developers). Create a free developer account and an app, copy its Access Key, and add it as `UNSPLASH_ACCESS_KEY` in Vercel (server only: no `VITE_` prefix, never in code or GitHub). Without it the app shows a plain coloured block with the first letter. Each photo shows a small credit link to Unsplash, as their terms ask.
+## 4a. "Try the demo" (optional)
+The landing page has a **Try the demo** button: each visitor gets a throwaway account filled with sample data.
+1. Supabase → **Authentication → Sign In / Providers → Allow anonymous sign-ins**: on.
+2. Run `migrations/0020_ai_limits_and_demo.sql` (demo visitors get a small daily AI allowance).
+3. Clean-up of demo accounts older than 3 days: turn on **Database → Extensions → pg_cron**, then run migration 0020 again (it schedules a nightly job). Without pg_cron, run `select public.cleanup_demo_users();` now and then.
+4. Optional: set `VITE_SITE_URL` on the host to your public address, so link previews (LinkedIn, WhatsApp) show the share image `public/og.png`.
+
+## 4b. Recipe pictures
+Nothing to set up: recipes show drawn dishes (clay or voxel) matched from the title. The old Unsplash photo search is no longer used, so `UNSPLASH_ACCESS_KEY` can be removed from the host.
 
 ## 5. AI (optional)
 The app works without AI. With a key, you get the gym coach, plan generation, the cooking chat and the AI check on receipt lines. All calls go through the server (`src/features/gym/ai-provider.server.ts`); keys never reach the browser. Do not use a `VITE_` prefix for AI keys.

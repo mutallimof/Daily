@@ -6,12 +6,20 @@ describe("parseAppearance", () => {
     expect(parseAppearance(null)).toEqual(DEFAULT_APPEARANCE);
     expect(parseAppearance("not json")).toEqual(DEFAULT_APPEARANCE);
     expect(parseAppearance("null")).toEqual(DEFAULT_APPEARANCE);
-    expect(parseAppearance(JSON.stringify({ theme: "neon", mode: "dim" }))).toEqual(DEFAULT_APPEARANCE);
+    expect(parseAppearance(JSON.stringify({ theme: "neon", mode: "dim" }))).toEqual(
+      DEFAULT_APPEARANCE,
+    );
   });
 
   it("keeps a known theme and mode", () => {
-    expect(parseAppearance(JSON.stringify({ theme: "clay", mode: "dark" }))).toEqual({ theme: "clay", mode: "dark" });
-    expect(parseAppearance(JSON.stringify({ theme: "tide" }))).toEqual({ theme: "tide", mode: "system" });
+    expect(parseAppearance(JSON.stringify({ theme: "clay", mode: "dark" }))).toEqual({
+      theme: "clay",
+      mode: "dark",
+    });
+    expect(parseAppearance(JSON.stringify({ theme: "tide" }))).toEqual({
+      theme: "tide",
+      mode: "system",
+    });
   });
 });
 

@@ -4,19 +4,32 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Loading, QueryError } from "@/components/states";
 import { cn } from "@/lib/utils";
-import { canUndo, lastDays, perPortion, portionsOf, recentMeals, weekSummary, type CookedLog, type DayBar, type Totals } from "./cooked";
+import {
+  canUndo,
+  lastDays,
+  perPortion,
+  portionsOf,
+  recentMeals,
+  weekSummary,
+  type CookedLog,
+  type DayBar,
+  type Totals,
+} from "./cooked";
 import { cook, cookedQuery, useInvalidateCook } from "./data";
 import { approxLabel, formatAmounts } from "./nutrition";
 
 /** The app is in English, so dates and numbers are too (the same on every computer). */
 const LOCALE = "en-GB";
 const dayName = (d: Date) => d.toLocaleDateString(LOCALE, { weekday: "short" });
-const dayLong = (d: Date) => d.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "short" });
+const dayLong = (d: Date) =>
+  d.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "short" });
 const kcalText = (n: number) => `${Math.round(n).toLocaleString(LOCALE)} kcal`;
-const portionText = (n: number) => `${Math.round(n * 100) / 100} ${n === 1 ? "portion" : "portions"}`;
+const portionText = (n: number) =>
+  `${Math.round(n * 100) / 100} ${n === 1 ? "portion" : "portions"}`;
 
 /** "1,240 kcal · 62 g protein · 150 g carbs · 40 g fat": carbs and fat only when the table has them. */
-export const totalsText = (t: Pick<Totals, "kcal" | "protein_g" | "carbs_g" | "fat_g">) => formatAmounts(t);
+export const totalsText = (t: Pick<Totals, "kcal" | "protein_g" | "carbs_g" | "fat_g">) =>
+  formatAmounts(t);
 
 /**
  * What you ate, from the meals you cooked and logged: today, the last 7 days as a bar chart (with a table of the same
@@ -41,18 +54,28 @@ export function EatenSection() {
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="tile p-4">
           <p className="eyebrow">Today</p>
-          <p className="text-3xl font-semibold tabular-nums tracking-tight">{kcalText(today.kcal)}</p>
+          <p className="text-3xl font-semibold tabular-nums tracking-tight">
+            {kcalText(today.kcal)}
+          </p>
           {today.meals > 0 ? (
             <p className="text-sm text-muted-foreground">
-              {totalsText({ ...today, kcal: today.kcal }).split(" · ").slice(1).join(" · ")} ({approxLabel(today.missing)})
+              {totalsText({ ...today, kcal: today.kcal })
+                .split(" · ")
+                .slice(1)
+                .join(" · ")}{" "}
+              ({approxLabel(today.missing)})
             </p>
           ) : (
-            <p className="text-sm text-muted-foreground">Nothing logged yet. Cook a recipe to log it.</p>
+            <p className="text-sm text-muted-foreground">
+              Nothing logged yet. Cook a recipe to log it.
+            </p>
           )}
         </div>
         <div className="tile p-4">
           <p className="eyebrow">Last 7 days</p>
-          <p className="text-3xl font-semibold tabular-nums tracking-tight">{kcalText(week.total.kcal)}</p>
+          <p className="text-3xl font-semibold tabular-nums tracking-tight">
+            {kcalText(week.total.kcal)}
+          </p>
           <p className="text-sm text-muted-foreground">
             {week.activeDays > 0
               ? `${totalsText(week.total).split(" · ").slice(1).join(" · ")} · about ${kcalText(week.averageKcal)} a day`
@@ -81,7 +104,12 @@ function WeekChart({ days }: { days: readonly DayBar[] }) {
 
   return (
     <div className="space-y-2 tile p-4">
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="group" aria-label="Energy eaten on each of the last 7 days">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="h-auto w-full"
+        role="group"
+        aria-label="Energy eaten on each of the last 7 days"
+      >
         <line x1={0} x2={W} y1={BASE} y2={BASE} className="stroke-border" strokeWidth={1} />
         {days.map((d, i) => {
           const h = d.kcal > 0 ? Math.max(3, (d.kcal / max) * (BASE - TOP)) : 0;
@@ -102,22 +130,63 @@ function WeekChart({ days }: { days: readonly DayBar[] }) {
               onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setActive(i)}
             >
               {/* a hit area wider and taller than the bar */}
-              <rect data-hit x={i * slot} y={0} width={slot} height={H} fill="transparent" strokeWidth={1.5} rx={4} />
+              <rect
+                data-hit
+                x={i * slot}
+                y={0}
+                width={slot}
+                height={H}
+                fill="transparent"
+                strokeWidth={1.5}
+                rx={4}
+              />
               {h > 0 ? (
                 <>
-                  <rect x={x} y={BASE - h} width={bar} height={h} rx={6} className={selected ? "fill-primary" : "fill-primary-soft"} />
+                  <rect
+                    x={x}
+                    y={BASE - h}
+                    width={bar}
+                    height={h}
+                    rx={6}
+                    className={selected ? "fill-primary" : "fill-primary-soft"}
+                  />
                   {/* square off the bottom so the bar sits flat on the baseline */}
-                  <rect x={x} y={BASE - Math.min(6, h)} width={bar} height={Math.min(6, h)} className={selected ? "fill-primary" : "fill-primary-soft"} />
+                  <rect
+                    x={x}
+                    y={BASE - Math.min(6, h)}
+                    width={bar}
+                    height={Math.min(6, h)}
+                    className={selected ? "fill-primary" : "fill-primary-soft"}
+                  />
                 </>
               ) : (
-                <rect x={x} y={BASE - 2} width={bar} height={2} className="fill-muted-foreground opacity-40" />
+                <rect
+                  x={x}
+                  y={BASE - 2}
+                  width={bar}
+                  height={2}
+                  className="fill-muted-foreground opacity-40"
+                />
               )}
               {(selected || d.kcal === max) && d.kcal > 0 && (
-                <text x={x + bar / 2} y={BASE - h - 5} textAnchor="middle" className="fill-foreground text-[10px] font-medium">
+                <text
+                  x={x + bar / 2}
+                  y={BASE - h - 5}
+                  textAnchor="middle"
+                  className="fill-foreground text-[10px] font-medium"
+                >
                   {Math.round(d.kcal).toLocaleString(LOCALE)}
                 </text>
               )}
-              <text x={x + bar / 2} y={H - 6} textAnchor="middle" className={cn("text-[10px]", isToday ? "fill-foreground font-semibold" : "fill-muted-foreground")}>
+              <text
+                x={x + bar / 2}
+                y={H - 6}
+                textAnchor="middle"
+                className={cn(
+                  "text-[10px]",
+                  isToday ? "fill-foreground font-semibold" : "fill-muted-foreground",
+                )}
+              >
                 {dayName(d.date)}
               </text>
             </g>
@@ -127,7 +196,9 @@ function WeekChart({ days }: { days: readonly DayBar[] }) {
       {shown && (
         <p className="text-sm" aria-live="polite">
           <span className="font-medium">{dayLong(shown.date)}</span>
-          {shown.meals > 0 ? `: ${totalsText(shown)} (${approxLabel(shown.missing)})` : ": nothing logged"}
+          {shown.meals > 0
+            ? `: ${totalsText(shown)} (${approxLabel(shown.missing)})`
+            : ": nothing logged"}
         </p>
       )}
       <details className="text-sm">
@@ -187,16 +258,35 @@ function MealLog({ meals, now }: { meals: readonly CookedLog[]; now: Date }) {
               <span className="min-w-0">
                 <span className="block truncate font-medium">{m.title}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {new Date(m.cooked_at).toLocaleString(LOCALE, { weekday: "short", hour: "2-digit", minute: "2-digit" })} · {portionText(portionsOf(m))}
+                  {new Date(m.cooked_at).toLocaleString(LOCALE, {
+                    weekday: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}{" "}
+                  · {portionText(portionsOf(m))}
                 </span>
-                <span className="block text-xs text-muted-foreground">{formatAmounts(perPortion(m))} per portion</span>
+                <span className="block text-xs text-muted-foreground">
+                  {formatAmounts(perPortion(m))} per portion
+                </span>
               </span>
               <Button
                 variant="outline"
                 className="h-11 shrink-0"
                 disabled={busy === m.id}
                 aria-label={`${recent ? "Undo" : "Remove"} ${m.title}`}
-                onClick={() => void (recent ? run(m.id, () => cook.undoCook(m.id), "Undone. The food is back in your pantry.") : run(m.id, () => cook.removeFromLog(m.id), "Removed from the log. Your pantry was not changed."))}
+                onClick={() =>
+                  void (recent
+                    ? run(
+                        m.id,
+                        () => cook.undoCook(m.id),
+                        "Undone. The food is back in your pantry.",
+                      )
+                    : run(
+                        m.id,
+                        () => cook.removeFromLog(m.id),
+                        "Removed from the log. Your pantry was not changed.",
+                      ))
+                }
               >
                 {recent ? "Undo" : "Remove"}
               </Button>

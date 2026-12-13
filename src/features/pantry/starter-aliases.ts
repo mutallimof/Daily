@@ -7,7 +7,14 @@ import storeSeed from "./receipt-data.json";
 // printed and normalized when loaded. Sizes are left out on purpose (the weight in the text is stripped), so
 // packaged goods default to one "pack". Extend it on the Dictionary page or by importing JSON.
 
-type Row = readonly [text: string, name: string, category: Category, place: LocationKind, unit: Unit, qty: number | null];
+type Row = readonly [
+  text: string,
+  name: string,
+  category: Category,
+  place: LocationKind,
+  unit: Unit,
+  qty: number | null,
+];
 
 const ROWS: readonly Row[] = [
   // Milk, eggs, dairy
@@ -73,33 +80,40 @@ const ROWS: readonly Row[] = [
 ];
 
 /** Version 1 of the starter dictionary: general German supermarket names. */
-export const STARTER_ALIASES: readonly AliasDraft[] = ROWS.map(([text, name, category, place, unit, qty]) => ({
-  raw_text: normalizeReceiptText(text),
-  store: null,
-  product_name: name,
-  category,
-  default_location_kind: place,
-  default_unit: unit,
-  default_quantity: qty,
-}));
+export const STARTER_ALIASES: readonly AliasDraft[] = ROWS.map(
+  ([text, name, category, place, unit, qty]) => ({
+    raw_text: normalizeReceiptText(text),
+    store: null,
+    product_name: name,
+    category,
+    default_location_kind: place,
+    default_unit: unit,
+    default_quantity: qty,
+  }),
+);
 
-type StoreAlias = { raw_text: string; product_name: string; category: Category; place: LocationKind; unit: Unit; quantity: number | null };
+type StoreAlias = {
+  raw_text: string;
+  product_name: string;
+  category: Category;
+  place: LocationKind;
+  unit: Unit;
+  quantity: number | null;
+};
 
 /** Version 2: store-specific entries from `receipt-data.json` (only ones whose meaning is certain). */
 export const STORE_ALIASES: readonly AliasDraft[] = Object.entries(
   (storeSeed.stores ?? {}) as Record<string, { aliases?: StoreAlias[] }>,
 ).flatMap(([store, d]) =>
-  (d.aliases ?? []).map(
-    (a): AliasDraft => ({
-      raw_text: normalizeReceiptText(a.raw_text),
-      store,
-      product_name: a.product_name,
-      category: a.category,
-      default_location_kind: a.place,
-      default_unit: a.unit,
-      default_quantity: a.quantity,
-    }),
-  ),
+  (d.aliases ?? []).map((a): AliasDraft => ({
+    raw_text: normalizeReceiptText(a.raw_text),
+    store,
+    product_name: a.product_name,
+    category: a.category,
+    default_location_kind: a.place,
+    default_unit: a.unit,
+    default_quantity: a.quantity,
+  })),
 );
 
 /** What to add for a user whose dictionary was filled up to `seeded` (0 means never). Entries they deleted in earlier versions stay deleted. */

@@ -10,7 +10,12 @@ const MAX_KEY = 300;
 const clip = (key: string) => key.slice(0, MAX_KEY);
 
 /** The cached values for these keys that are younger than `ttlMs`, by (clipped) key. */
-export async function cacheGet(supabase: Db, userId: string, keys: readonly string[], ttlMs: number): Promise<Map<string, Json>> {
+export async function cacheGet(
+  supabase: Db,
+  userId: string,
+  keys: readonly string[],
+  ttlMs: number,
+): Promise<Map<string, Json>> {
   const out = new Map<string, Json>();
   if (!keys.length) return out;
   try {
@@ -33,13 +38,18 @@ export async function cacheGet(supabase: Db, userId: string, keys: readonly stri
 }
 
 /** Stores values (replacing older ones with the same key). */
-export async function cachePut(supabase: Db, userId: string, entries: readonly { key: string; value: Json }[]): Promise<void> {
+export async function cachePut(
+  supabase: Db,
+  userId: string,
+  entries: readonly { key: string; value: Json }[],
+): Promise<void> {
   if (!entries.length) return;
   try {
     const now = new Date().toISOString();
-    const { error } = await supabase
-      .from("ai_cache")
-      .upsert(entries.map((e) => ({ user_id: userId, key: clip(e.key), value: e.value, created_at: now })), { onConflict: "user_id,key" });
+    const { error } = await supabase.from("ai_cache").upsert(
+      entries.map((e) => ({ user_id: userId, key: clip(e.key), value: e.value, created_at: now })),
+      { onConflict: "user_id,key" },
+    );
     if (error) console.warn("AI cache write failed:", error.message);
   } catch (e) {
     console.warn("AI cache write failed:", e);

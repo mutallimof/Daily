@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { item } from "@/features/pantry/fixtures";
-import { cleanIngredients, draftProblems, emptyDraft, groupByRecipe, linkIngredients, scaleIngredients, searchRecipes, steps, toDrafts, type RecipeDraft } from "./recipes";
+import {
+  cleanIngredients,
+  draftProblems,
+  emptyDraft,
+  groupByRecipe,
+  linkIngredients,
+  scaleIngredients,
+  searchRecipes,
+  steps,
+  toDrafts,
+  type RecipeDraft,
+} from "./recipes";
 
 const good = (): RecipeDraft => ({
   title: "Rice and eggs",
@@ -19,7 +30,10 @@ describe("draftProblems", () => {
   });
 
   it("asks for a name, servings and an ingredient", () => {
-    expect(draftProblems(emptyDraft())).toEqual(["Give the recipe a name.", "Add at least one ingredient."]);
+    expect(draftProblems(emptyDraft())).toEqual([
+      "Give the recipe a name.",
+      "Add at least one ingredient.",
+    ]);
     expect(draftProblems({ ...good(), servings: 0 })).toContain("Servings must be more than 0.");
   });
 
@@ -75,7 +89,10 @@ describe("searchRecipes", () => {
 
 describe("scaleIngredients", () => {
   it("multiplies quantities", () => {
-    expect(scaleIngredients([{ quantity: 200 }, { quantity: 1 }], 1.5)).toEqual([{ quantity: 300 }, { quantity: 1.5 }]);
+    expect(scaleIngredients([{ quantity: 200 }, { quantity: 1 }], 1.5)).toEqual([
+      { quantity: 300 },
+      { quantity: 1.5 },
+    ]);
   });
 });
 
@@ -105,15 +122,27 @@ describe("linkIngredients", () => {
   const rice = item({ id: "rice", name: "Rice", unit: "kg" });
 
   it("links by name", () => {
-    expect(linkIngredients([{ name: "rice", quantity: 1, unit: "g" }], [rice])[0]?.pantry_item_id).toBe("rice");
+    expect(
+      linkIngredients([{ name: "rice", quantity: 1, unit: "g" }], [rice])[0]?.pantry_item_id,
+    ).toBe("rice");
   });
 
   it("clears a link when the name changed", () => {
-    expect(linkIngredients([{ name: "Flour", quantity: 1, unit: "g", pantry_item_id: "rice" }], [rice])[0]?.pantry_item_id).toBeNull();
+    expect(
+      linkIngredients(
+        [{ name: "Flour", quantity: 1, unit: "g", pantry_item_id: "rice" }],
+        [rice],
+      )[0]?.pantry_item_id,
+    ).toBeNull();
   });
 
   it("keeps a link that still matches and leaves unknown foods unlinked", () => {
-    expect(linkIngredients([{ name: "Rice", quantity: 1, unit: "g", pantry_item_id: "rice" }], [rice])[0]?.pantry_item_id).toBe("rice");
-    expect(linkIngredients([{ name: "Saffron", quantity: 1, unit: "g" }], [rice])[0]?.pantry_item_id).toBeNull();
+    expect(
+      linkIngredients([{ name: "Rice", quantity: 1, unit: "g", pantry_item_id: "rice" }], [rice])[0]
+        ?.pantry_item_id,
+    ).toBe("rice");
+    expect(
+      linkIngredients([{ name: "Saffron", quantity: 1, unit: "g" }], [rice])[0]?.pantry_item_id,
+    ).toBeNull();
   });
 });

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { allowAi, LIMIT_MESSAGE } from "@/features/gym/ai-limit.server";
 import { AiError, complete, extractJson, type ChatMessage } from "./ai-provider.server";
 import { TOOL_DEFS, runTool } from "./ai-tools.server";
 
@@ -33,6 +34,7 @@ export const sendChat = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    if (!(await allowAi(supabase, "gym_chat"))) throw new Error(LIMIT_MESSAGE);
     const { error: insErr } = await supabase
       .from("chat_messages")
       .insert({ user_id: userId, role: "user", content: data.message });
@@ -122,6 +124,7 @@ export const generatePlan = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
+    if (!(await allowAi(supabase, "plan"))) throw new Error(LIMIT_MESSAGE);
     const [{ data: profile }, { data: exercises }] = await Promise.all([
       supabase.from("profiles").select("*").eq("id", userId).single(),
       supabase.from("exercises").select("id,slug,name,equipment,muscle_group,primary_muscles"),

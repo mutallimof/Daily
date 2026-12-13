@@ -1,9 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { counterEnd, LAYOUT_REV, MAX_COMPARTMENTS, readLayout, WORKTOP_TOP, type Decor, type Layout } from "./layout";
+import {
+  counterEnd,
+  LAYOUT_REV,
+  MAX_COMPARTMENTS,
+  readLayout,
+  WORKTOP_TOP,
+  type Decor,
+  type Layout,
+} from "./layout";
 import { DEFAULT_LAYOUT } from "./legacy";
 import { groundPlants, moveOutOfRemoved, tidyLayout, upgradeLayout } from "./upgrade";
 
-const withFridge = (compartments: { key: string; name: string; kind: "shelf" | "drawer" | "door"; location: string | null }[]): Layout => ({
+const withFridge = (
+  compartments: {
+    key: string;
+    name: string;
+    kind: "shelf" | "drawer" | "door";
+    location: string | null;
+  }[],
+): Layout => ({
   ...DEFAULT_LAYOUT,
   hotspots: DEFAULT_LAYOUT.hotspots.map((h) => (h.kind === "fridge" ? { ...h, compartments } : h)),
 });
@@ -42,13 +57,22 @@ describe("upgradeLayout", () => {
   });
 
   it("does not add a compartment whose place is already shown", () => {
-    const l = withFridge([{ key: "x", name: "Salad", kind: "drawer", location: "Vegetable drawer" }]);
+    const l = withFridge([
+      { key: "x", name: "Salad", kind: "drawer", location: "Vegetable drawer" },
+    ]);
     const fridge = upgradeLayout(l).layout.hotspots.find((h) => h.kind === "fridge")!;
     expect(fridge.compartments.filter((c) => c.location === "Vegetable drawer")).toHaveLength(1);
   });
 
   it("gives new compartments unused keys and never exceeds the limit", () => {
-    const full = withFridge(Array.from({ length: MAX_COMPARTMENTS - 1 }, (_, i) => ({ key: `k${i}`, name: `Part ${i}`, kind: "shelf" as const, location: `Place ${i}` })));
+    const full = withFridge(
+      Array.from({ length: MAX_COMPARTMENTS - 1 }, (_, i) => ({
+        key: `k${i}`,
+        name: `Part ${i}`,
+        kind: "shelf" as const,
+        location: `Place ${i}`,
+      })),
+    );
     const fridge = upgradeLayout(full).layout.hotspots.find((h) => h.kind === "fridge")!;
     expect(fridge.compartments).toHaveLength(MAX_COMPARTMENTS);
     expect(new Set(fridge.compartments.map((c) => c.key)).size).toBe(MAX_COMPARTMENTS);
@@ -61,7 +85,16 @@ describe("upgradeLayout", () => {
 
 describe("tidyLayout", () => {
   const loc = (id: string, name: string, parent: string | null, accepts: string[]) =>
-    ({ id, name, parent_id: parent, accepts, kind: "shelf", position: 0, user_id: "u", created_at: "" }) as unknown as import("@/features/pantry/model").PantryLocation;
+    ({
+      id,
+      name,
+      parent_id: parent,
+      accepts,
+      kind: "shelf",
+      position: 0,
+      user_id: "u",
+      created_at: "",
+    }) as unknown as import("@/features/pantry/model").PantryLocation;
 
   const old: Layout = {
     ...DEFAULT_LAYOUT,
@@ -72,11 +105,36 @@ describe("tidyLayout", () => {
             ...h,
             compartments: [
               { key: "t", name: "Top drawer", kind: "drawer" as const, location: "Top drawer" },
-              { key: "m", name: "Middle drawer", kind: "drawer" as const, location: "Middle drawer" },
-              { key: "b", name: "Bottom drawer", kind: "drawer" as const, location: "Bottom drawer" },
-              { key: "vf", name: "Vegetables and fruit", kind: "drawer" as const, location: "Frozen vegetables and fruit" },
-              { key: "mf", name: "Meat and fish", kind: "shelf" as const, location: "Frozen meat and fish" },
-              { key: "rm", name: "Ready meals", kind: "drawer" as const, location: "Frozen ready meals" },
+              {
+                key: "m",
+                name: "Middle drawer",
+                kind: "drawer" as const,
+                location: "Middle drawer",
+              },
+              {
+                key: "b",
+                name: "Bottom drawer",
+                kind: "drawer" as const,
+                location: "Bottom drawer",
+              },
+              {
+                key: "vf",
+                name: "Vegetables and fruit",
+                kind: "drawer" as const,
+                location: "Frozen vegetables and fruit",
+              },
+              {
+                key: "mf",
+                name: "Meat and fish",
+                kind: "shelf" as const,
+                location: "Frozen meat and fish",
+              },
+              {
+                key: "rm",
+                name: "Ready meals",
+                kind: "drawer" as const,
+                location: "Frozen ready meals",
+              },
             ],
           }
         : h,
@@ -90,7 +148,12 @@ describe("tidyLayout", () => {
       "Meat and fish:drawer",
       "Ready meals:shelf",
     ]);
-    expect(removed).toEqual(["Top drawer", "Middle drawer", "Bottom drawer", "Frozen vegetables and fruit"]);
+    expect(removed).toEqual([
+      "Top drawer",
+      "Middle drawer",
+      "Bottom drawer",
+      "Frozen vegetables and fruit",
+    ]);
     expect(layout.rev).toBe(LAYOUT_REV);
     expect(readLayout(layout).errors).toEqual([]);
   });
@@ -102,17 +165,30 @@ describe("tidyLayout", () => {
   });
 
   it("takes the Vegetables and fruit shelf out of the freezer once (rev 3 -> 4), and only there", () => {
-    const vf = { key: "vf", name: "Vegetables and fruit", kind: "shelf" as const, location: "Frozen vegetables and fruit" };
+    const vf = {
+      key: "vf",
+      name: "Vegetables and fruit",
+      kind: "shelf" as const,
+      location: "Frozen vegetables and fruit",
+    };
     const saved: Layout = {
       ...DEFAULT_LAYOUT,
       rev: 3,
       hotspots: DEFAULT_LAYOUT.hotspots.map((h) =>
-        h.kind === "freezer" ? { ...h, compartments: [vf, ...h.compartments] } : h.kind === "fridge" ? { ...h, compartments: [...h.compartments, { ...vf, key: "fv" }] } : h,
+        h.kind === "freezer"
+          ? { ...h, compartments: [vf, ...h.compartments] }
+          : h.kind === "fridge"
+            ? { ...h, compartments: [...h.compartments, { ...vf, key: "fv" }] }
+            : h,
       ),
     };
     const { layout, removed, stayInCabinet } = tidyLayout(saved);
-    expect(layout.hotspots.find((h) => h.kind === "freezer")!.compartments.map((c) => c.name)).toEqual(["Meat and fish", "Ready meals"]);
-    expect(layout.hotspots.find((h) => h.kind === "fridge")!.compartments.some((c) => c.key === "fv")).toBe(true);
+    expect(
+      layout.hotspots.find((h) => h.kind === "freezer")!.compartments.map((c) => c.name),
+    ).toEqual(["Meat and fish", "Ready meals"]);
+    expect(
+      layout.hotspots.find((h) => h.kind === "fridge")!.compartments.some((c) => c.key === "fv"),
+    ).toBe(true);
     expect(removed).toEqual(["Frozen vegetables and fruit"]);
     expect(stayInCabinet).toEqual(removed);
   });
@@ -125,7 +201,14 @@ describe("tidyLayout", () => {
       loc("vd", "Vegetable drawer", "fr", ["vegetables", "frozen"]),
     ];
     const items = [{ id: "1", category: "vegetables", location_id: "vf" }];
-    expect(moveOutOfRemoved(items, places, ["Frozen vegetables and fruit"], ["Frozen vegetables and fruit"])).toEqual([{ id: "1", location_id: "fz" }]);
+    expect(
+      moveOutOfRemoved(
+        items,
+        places,
+        ["Frozen vegetables and fruit"],
+        ["Frozen vegetables and fruit"],
+      ),
+    ).toEqual([{ id: "1", location_id: "fz" }]);
   });
 
   it("moves items of removed drawers to a shelf of the same cabinet that accepts them", () => {
@@ -184,7 +267,12 @@ describe("the plant", () => {
       const cooker = l.decor.find((d) => d.type === "cooker")!;
       expect(p.x + p.width <= cooker.x || p.x >= cooker.x + cooker.width).toBe(true);
       for (const h of l.hotspots)
-        expect(p.x < h.x + h.width && h.x < p.x + p.width && p.y < h.y + h.height && h.y < p.y + p.height).toBe(false);
+        expect(
+          p.x < h.x + h.width &&
+            h.x < p.x + p.width &&
+            p.y < h.y + h.height &&
+            h.y < p.y + p.height,
+        ).toBe(false);
     }
   });
 

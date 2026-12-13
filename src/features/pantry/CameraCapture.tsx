@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 /** True when the browser can open a live camera (needs https or localhost). */
-export const cameraAvailable = () => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+export const cameraAvailable = () =>
+  typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
 
 type Props = {
   onCapture: (photo: File) => void;
@@ -21,7 +22,14 @@ export function CameraCapture({ onCapture, onClose, onUnavailable }: Props) {
     let stream: MediaStream | null = null;
     let stopped = false;
     navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 2560 }, height: { ideal: 1920 } }, audio: false })
+      .getUserMedia({
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 2560 },
+          height: { ideal: 1920 },
+        },
+        audio: false,
+      })
       .then((s) => {
         if (stopped) {
           s.getTracks().forEach((t) => t.stop());
@@ -59,7 +67,13 @@ export function CameraCapture({ onCapture, onClose, onUnavailable }: Props) {
   return (
     <div className="space-y-3">
       <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-black">
-        <video ref={video} playsInline muted className="h-full w-full object-cover" aria-label="Camera" />
+        <video
+          ref={video}
+          playsInline
+          muted
+          className="h-full w-full object-cover"
+          aria-label="Camera"
+        />
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="h-[88%] w-[64%] rounded-xl border-2 border-primary shadow-[0_0_0_999px_rgba(0,0,0,0.45)]" />
         </div>

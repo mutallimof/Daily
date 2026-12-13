@@ -22,15 +22,31 @@ describe("parseGenericReceipt", () => {
   });
 
   it("reads a weight line under the item", () => {
-    expect(lines[2]).toMatchObject({ raw_text: "BANANEN", quantity: 946, unit: "g", unit_price: 1.99, total_price: 1.89 });
+    expect(lines[2]).toMatchObject({
+      raw_text: "BANANEN",
+      quantity: 946,
+      unit: "g",
+      unit_price: 1.99,
+      total_price: 1.89,
+    });
   });
 
   it("reads a count line under the item", () => {
-    expect(lines[3]).toMatchObject({ quantity: 3, unit: null, unit_price: 0.49, total_price: 1.47 });
+    expect(lines[3]).toMatchObject({
+      quantity: 3,
+      unit: null,
+      unit_price: 0.49,
+      total_price: 1.47,
+    });
   });
 
   it("reads a count and unit price on the item line", () => {
-    expect(lines[5]).toMatchObject({ raw_text: "TOMATEN", quantity: 3, unit_price: 1.29, total_price: 3.87 });
+    expect(lines[5]).toMatchObject({
+      raw_text: "TOMATEN",
+      quantity: 3,
+      unit_price: 1.29,
+      total_price: 3.87,
+    });
   });
 
   it("stops at the total, so payment and tax lines are never products", () => {
@@ -52,7 +68,10 @@ describe("parseGenericReceipt", () => {
   });
 
   it("accepts a dot as the decimal mark and a trailing EUR", () => {
-    expect(parseGenericReceipt("BUTTER 2.19 EUR B")[0]).toMatchObject({ raw_text: "BUTTER", total_price: 2.19 });
+    expect(parseGenericReceipt("BUTTER 2.19 EUR B")[0]).toMatchObject({
+      raw_text: "BUTTER",
+      total_price: 2.19,
+    });
   });
 
   it("returns nothing for text without prices", () => {
@@ -97,7 +116,19 @@ describe("parseReceipt", () => {
 
   it("uses a store parser when one is registered", () => {
     STORE_PARSERS.set("rewe", {
-      parse: () => ({ lines: [{ lineNo: 0, raw_text: "ONLY", quantity: 1, unit: null, unit_price: null, total_price: 1 }], ignored: [] }),
+      parse: () => ({
+        lines: [
+          {
+            lineNo: 0,
+            raw_text: "ONLY",
+            quantity: 1,
+            unit: null,
+            unit_price: null,
+            total_price: 1,
+          },
+        ],
+        ignored: [],
+      }),
     });
     expect(parseReceipt(SYNTHETIC_RECEIPT).lines.map((l) => l.raw_text)).toEqual(["ONLY"]);
     expect(parseReceipt("BUTTER 2,19 B").lines).toHaveLength(1);

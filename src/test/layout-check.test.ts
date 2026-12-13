@@ -9,7 +9,9 @@ describe.skipIf(!edgeAvailable())("kitchen layout check (headless browser)", () 
     const results = await runLayoutCheck();
     expect(results.length).toBeGreaterThanOrEqual(36);
     expect(results.every((r) => r.boxes > 0)).toBe(true);
-    const clashes = results.flatMap((r) => r.clashes.map((c) => `${r.size}px ${r.theme} ${r.view}: ${c}`));
+    const clashes = results.flatMap((r) =>
+      r.clashes.map((c) => `${r.size}px ${r.theme} ${r.view}: ${c}`),
+    );
     expect(clashes).toEqual([]);
   }, 240_000);
 });

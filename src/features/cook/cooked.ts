@@ -14,20 +14,32 @@ export function activeMeals(logs: readonly CookedLog[]): CookedLog[] {
 export const canUndo = (log: CookedLog, now: Date): boolean =>
   !log.undone_at && now.getTime() - new Date(log.cooked_at).getTime() < UNDO_MINUTES * 60_000;
 
-const dayKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const dayKey = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const sameDay = (iso: string, now: Date) => dayKey(new Date(iso)) === dayKey(now);
 
 /** What a log counts as eaten: the numbers saved with it. Carbs and fat are null when the table had none. */
-export const eatenOf = (l: CookedLog): Amounts => ({ kcal: l.kcal ?? 0, protein_g: l.protein_g ?? 0, carbs_g: l.carbs_g, fat_g: l.fat_g });
+export const eatenOf = (l: CookedLog): Amounts => ({
+  kcal: l.kcal ?? 0,
+  protein_g: l.protein_g ?? 0,
+  carbs_g: l.carbs_g,
+  fat_g: l.fat_g,
+});
 
 /** Portions eaten: what was entered, or (for meals logged before portions existed) everything that was cooked. */
-export const portionsOf = (l: CookedLog): number => (l.portions && l.portions > 0 ? l.portions : l.servings);
+export const portionsOf = (l: CookedLog): number =>
+  l.portions && l.portions > 0 ? l.portions : l.servings;
 
 /** The numbers of one portion of a logged meal. */
 export function perPortion(l: CookedLog): Amounts {
   const n = portionsOf(l);
   const e = eatenOf(l);
-  return { kcal: e.kcal / n, protein_g: e.protein_g / n, carbs_g: e.carbs_g === null ? null : e.carbs_g / n, fat_g: e.fat_g === null ? null : e.fat_g / n };
+  return {
+    kcal: e.kcal / n,
+    protein_g: e.protein_g / n,
+    carbs_g: e.carbs_g === null ? null : e.carbs_g / n,
+    fat_g: e.fat_g === null ? null : e.fat_g / n,
+  };
 }
 
 export type Totals = {
@@ -64,7 +76,8 @@ export function todayTotals(logs: readonly CookedLog[], now: Date): Totals {
 }
 
 /** What was eaten on one local day. */
-export const dayTotals = (logs: readonly CookedLog[], date: Date): Totals => sumMeals(activeMeals(logs).filter((l) => sameDay(l.cooked_at, date)));
+export const dayTotals = (logs: readonly CookedLog[], date: Date): Totals =>
+  sumMeals(activeMeals(logs).filter((l) => sameDay(l.cooked_at, date)));
 
 export type DayBar = Totals & { key: string; date: Date };
 
@@ -73,12 +86,20 @@ export function lastDays(logs: readonly CookedLog[], now: Date, count = 7): DayB
   const meals = activeMeals(logs);
   return Array.from({ length: count }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (count - 1 - i));
-    return { key: dayKey(date), date, ...sumMeals(meals.filter((l) => sameDay(l.cooked_at, date))) };
+    return {
+      key: dayKey(date),
+      date,
+      ...sumMeals(meals.filter((l) => sameDay(l.cooked_at, date))),
+    };
   });
 }
 
 /** Totals over the days of `lastDays`, and the average per day that has at least one meal. */
-export function weekSummary(days: readonly DayBar[]): { total: Totals; averageKcal: number; activeDays: number } {
+export function weekSummary(days: readonly DayBar[]): {
+  total: Totals;
+  averageKcal: number;
+  activeDays: number;
+} {
   const sum = (pick: (d: DayBar) => number) => days.reduce((s, d) => s + pick(d), 0);
   const known = (pick: (d: DayBar) => number | null) => {
     const vals = days.map(pick).filter((v): v is number => v !== null);
@@ -87,7 +108,14 @@ export function weekSummary(days: readonly DayBar[]): { total: Totals; averageKc
   const activeDays = days.filter((d) => d.meals > 0).length;
   const kcal = sum((d) => d.kcal);
   return {
-    total: { meals: sum((d) => d.meals), kcal, protein_g: sum((d) => d.protein_g), carbs_g: known((d) => d.carbs_g), fat_g: known((d) => d.fat_g), missing: sum((d) => d.missing) },
+    total: {
+      meals: sum((d) => d.meals),
+      kcal,
+      protein_g: sum((d) => d.protein_g),
+      carbs_g: known((d) => d.carbs_g),
+      fat_g: known((d) => d.fat_g),
+      missing: sum((d) => d.missing),
+    },
     averageKcal: activeDays ? kcal / activeDays : 0,
     activeDays,
   };

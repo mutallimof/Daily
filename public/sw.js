@@ -8,20 +8,33 @@ const SHELL = `lifeplan-shell-${VERSION}`;
 const ASSETS = `lifeplan-assets-${VERSION}`;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(["/offline.html", "/favicon.svg"])).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches
+      .open(SHELL)
+      .then((c) => c.addAll(["/offline.html", "/favicon.svg"]))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== SHELL && k !== ASSETS).map((k) => caches.delete(k))))
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k !== SHELL && k !== ASSETS).map((k) => caches.delete(k))),
+      )
       .then(() => self.clients.claim()),
   );
 });
 
-const isStatic = (p) => p.startsWith("/assets/") || p.startsWith("/icons/") || p.startsWith("/art/") || p === "/favicon.svg" || p === "/manifest.webmanifest";
-const isPage = (p) => p === "/" || p === "/home" || p === "/gym" || p.startsWith("/gym/") || p === "/profile";
+const isStatic = (p) =>
+  p.startsWith("/assets/") ||
+  p.startsWith("/icons/") ||
+  p.startsWith("/art/") ||
+  p === "/favicon.svg" ||
+  p === "/manifest.webmanifest";
+const isPage = (p) =>
+  p === "/" || p === "/home" || p === "/gym" || p.startsWith("/gym/") || p === "/profile";
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
@@ -54,7 +67,11 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(async () => {
           const cache = await caches.open(SHELL);
-          return (await cache.match(url.pathname)) || (await cache.match("/gym")) || (await cache.match("/offline.html"));
+          return (
+            (await cache.match(url.pathname)) ||
+            (await cache.match("/gym")) ||
+            (await cache.match("/offline.html"))
+          );
         }),
     );
   }

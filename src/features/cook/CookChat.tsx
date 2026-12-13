@@ -15,9 +15,16 @@ import { CookScreen } from "./CookScreen";
 import { cook, recipesQuery, useInvalidateCook } from "./data";
 import { recipeNutrition, type NutritionRow } from "./nutrition";
 import { RecipeCard } from "./RecipeCard";
-import { usePhotoFor } from "./usePhotoFor";
 import { takeId, setMessages, setBusy, useChatSession, type Message } from "./chat-session";
-import { clock, loadQueued, queueMessage, saveQueued, shouldQueue, waitMs, type Queued } from "./retry-queue";
+import {
+  clock,
+  loadQueued,
+  queueMessage,
+  saveQueued,
+  shouldQueue,
+  waitMs,
+  type Queued,
+} from "./retry-queue";
 import { isStaple } from "./suggestions";
 import { groupByRecipe, toDrafts } from "./recipes";
 
@@ -30,7 +37,11 @@ type Props = {
   onOpenSettings: () => void;
 };
 
-const EXAMPLES = ["What can I cook with what I have?", "Something high in protein, no oven", "Dinner in 20 minutes"];
+const EXAMPLES = [
+  "What can I cook with what I have?",
+  "Something high in protein, no oven",
+  "Dinner in 20 minutes",
+];
 
 /** Talk to the AI about what to cook. Off until the person turns it on in Settings. */
 export function CookChat({ settings, items, nutrition, onOpenSettings }: Props) {
@@ -67,20 +78,33 @@ export function CookChat({ settings, items, nutrition, onOpenSettings }: Props) 
     const tries = opts.tries ?? 0;
     // An automatic resend reuses the person's message and the error bubble that is already on screen.
     const lastTwo = messages.slice(-2);
-    const resend = !!opts.auto && lastTwo.length === 2 && lastTwo[0]!.role === "user" && lastTwo[0]!.text === clean && !!lastTwo[1]!.error;
+    const resend =
+      !!opts.auto &&
+      lastTwo.length === 2 &&
+      lastTwo[0]!.role === "user" &&
+      lastTwo[0]!.text === clean &&
+      !!lastTwo[1]!.error;
     const settled = messages.filter((m) => !m.error && !m.streaming);
-    const history = (resend ? settled.slice(0, -1) : settled).map((m) => ({ role: m.role, content: m.text }));
+    const history = (resend ? settled.slice(0, -1) : settled).map((m) => ({
+      role: m.role,
+      content: m.text,
+    }));
     // Take the ids here, not inside the updater: React may run an updater twice (StrictMode in dev).
     const userId = resend ? 0 : takeId();
     const answerId = takeId();
     setMessages((all) =>
       resend
         ? [...all.slice(0, -1), { id: answerId, role: "assistant", text: "", streaming: true }]
-        : [...all, { id: userId, role: "user", text: clean }, { id: answerId, role: "assistant", text: "", streaming: true }],
+        : [
+            ...all,
+            { id: userId, role: "user", text: clean },
+            { id: answerId, role: "assistant", text: "", streaming: true },
+          ],
     );
     setText("");
     setBusy(true);
-    const patch = (change: Partial<Message>) => setMessages((all) => all.map((m) => (m.id === answerId ? { ...m, ...change } : m)));
+    const patch = (change: Partial<Message>) =>
+      setMessages((all) => all.map((m) => (m.id === answerId ? { ...m, ...change } : m)));
     let last: ChatEvent | null = null;
     try {
       const res = await ask({ data: { turns: [...history, { role: "user", content: clean }] } });
@@ -105,7 +129,11 @@ export function CookChat({ settings, items, nutrition, onOpenSettings }: Props) 
         toast.error("Could not refresh your recipes.");
       }
     } else {
-      patch({ text: end?.type === "error" ? end.error : "The AI request failed — please try again.", error: true, streaming: false });
+      patch({
+        text: end?.type === "error" ? end.error : "The AI request failed — please try again.",
+        error: true,
+        streaming: false,
+      });
       // No quota right now but the server says when it is back: keep the message and send it again by itself.
       if (end?.type === "error" && shouldQueue(end.retryAt, tries)) {
         const q = queueMessage(clean, end.retryAt, tries + 1);
@@ -165,7 +193,10 @@ export function CookChat({ settings, items, nutrition, onOpenSettings }: Props) 
         onCancel={() => setCooking(null)}
         onCooked={(id, title) => {
           setCooking(null);
-          toast.success(`Cooked ${title}`, { duration: 15_000, action: { label: "Undo", onClick: () => void undo(id) } });
+          toast.success(`Cooked ${title}`, {
+            duration: 15_000,
+            action: { label: "Undo", onClick: () => void undo(id) },
+          });
         }}
       />
     );
@@ -187,7 +218,12 @@ export function CookChat({ settings, items, nutrition, onOpenSettings }: Props) 
       {!messages.length && (
         <div className="space-y-2">
           {EXAMPLES.map((e) => (
-            <button key={e} type="button" className="tile press flex min-h-13 w-full items-center gap-3 px-4 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => void send(e)}>
+            <button
+              key={e}
+              type="button"
+              className="tile press flex min-h-13 w-full items-center gap-3 px-4 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => void send(e)}
+            >
               {e}
             </button>
           ))}
@@ -197,22 +233,47 @@ export function CookChat({ settings, items, nutrition, onOpenSettings }: Props) 
         {messages.map((m) => (
           <li key={m.id} className={m.role === "user" ? "flex justify-end" : "space-y-3"}>
             {m.role === "user" ? (
-              <p className="max-w-[85%] rounded-3xl rounded-br-lg bg-primary px-4 py-2.5 text-[15px] text-primary-foreground">{m.text}</p>
+              <p className="max-w-[85%] rounded-3xl rounded-br-lg bg-primary px-4 py-2.5 text-[15px] text-primary-foreground">
+                {m.text}
+              </p>
             ) : (
               <>
                 {m.streaming && !m.text ? (
-                  <p role="status" aria-label="Thinking" className="inline-flex items-center gap-1 rounded-3xl rounded-bl-lg border bg-card px-4 py-3.5" data-typing>
+                  <p
+                    role="status"
+                    aria-label="Thinking"
+                    className="inline-flex items-center gap-1 rounded-3xl rounded-bl-lg border bg-card px-4 py-3.5"
+                    data-typing
+                  >
                     {[0, 1, 2].map((i) => (
-                      <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground/60 motion-reduce:animate-none" style={{ animationDelay: `${i * 150}ms` }} />
+                      <span
+                        key={i}
+                        className="h-2 w-2 animate-bounce rounded-full bg-muted-foreground/60 motion-reduce:animate-none"
+                        style={{ animationDelay: `${i * 150}ms` }}
+                      />
                     ))}
                   </p>
                 ) : (
-                  <p role={m.error ? "alert" : undefined} aria-busy={m.streaming || undefined} className={m.error ? "w-fit max-w-[92%] rounded-3xl rounded-bl-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-[15px] text-destructive" : "w-fit max-w-[92%] rounded-3xl rounded-bl-lg border bg-card px-4 py-2.5 text-[15px] leading-relaxed"}>
+                  <p
+                    role={m.error ? "alert" : undefined}
+                    aria-busy={m.streaming || undefined}
+                    className={
+                      m.error
+                        ? "w-fit max-w-[92%] rounded-3xl rounded-bl-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-[15px] text-destructive"
+                        : "w-fit max-w-[92%] rounded-3xl rounded-bl-lg border bg-card px-4 py-2.5 text-[15px] leading-relaxed"
+                    }
+                  >
                     {m.text}
                   </p>
                 )}
                 {m.cards?.map((card, i) => (
-                  <IdeaCard key={`${m.id}-${i}`} recipe={card} items={items} nutrition={nutrition} onCook={setCooking} />
+                  <IdeaCard
+                    key={`${m.id}-${i}`}
+                    recipe={card}
+                    items={items}
+                    nutrition={nutrition}
+                    onCook={setCooking}
+                  />
                 ))}
               </>
             )}
@@ -223,10 +284,20 @@ export function CookChat({ settings, items, nutrition, onOpenSettings }: Props) 
       {queued && (
         <div role="status" className="tile flex flex-wrap items-center gap-2 p-3 text-sm">
           <p className="min-w-[12rem] flex-1">
-            The AI can&rsquo;t answer right now. I&rsquo;ll ask again by myself at {clock(queued.at)} &mdash; keep this page open, or open it again later.{" "}
+            The AI can&rsquo;t answer right now. I&rsquo;ll ask again by myself at{" "}
+            {clock(queued.at)} &mdash; keep this page open, or open it again later.{" "}
             <span className="text-muted-foreground">&ldquo;{queued.text.slice(0, 60)}&rdquo;</span>
           </p>
-          <Button type="button" variant="outline" size="sm" onClick={() => { const q = queued; dropQueue(); void send(q.text, { auto: true, tries: q.tries }); }}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              const q = queued;
+              dropQueue();
+              void send(q.text, { auto: true, tries: q.tries });
+            }}
+          >
             Try now
           </Button>
           <Button type="button" variant="ghost" size="sm" onClick={dropQueue}>
@@ -241,8 +312,21 @@ export function CookChat({ settings, items, nutrition, onOpenSettings }: Props) 
           void send(text);
         }}
       >
-        <Input aria-label="Ask what to cook" placeholder="What can I cook in 30 minutes?" className="h-11 rounded-full border-0 bg-transparent text-base focus-visible:ring-0 sm:text-sm" value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} />
-        <Button type="submit" size="icon" className="h-11 w-11 shrink-0" aria-label="Send" disabled={busy || !text.trim()}>
+        <Input
+          aria-label="Ask what to cook"
+          placeholder="What can I cook in 30 minutes?"
+          className="h-11 rounded-full border-0 bg-transparent text-base focus-visible:ring-0 sm:text-sm"
+          value={text}
+          maxLength={1000}
+          onChange={(e) => setText(e.target.value)}
+        />
+        <Button
+          type="submit"
+          size="icon"
+          className="h-11 w-11 shrink-0"
+          aria-label="Send"
+          disabled={busy || !text.trim()}
+        >
           <Send className="h-4 w-4" />
         </Button>
       </form>
@@ -250,7 +334,12 @@ export function CookChat({ settings, items, nutrition, onOpenSettings }: Props) 
   );
 }
 
-type CardProps = { recipe: AiRecipe; items: readonly PantryItem[]; nutrition: readonly NutritionRow[]; onCook: (c: Cooking) => void };
+type CardProps = {
+  recipe: AiRecipe;
+  items: readonly PantryItem[];
+  nutrition: readonly NutritionRow[];
+  onCook: (c: Cooking) => void;
+};
 
 /** One recipe idea. Calories and protein come from the nutrition table; ingredients without a row are labeled as missing. */
 function IdeaCard({ recipe, items, nutrition, onCook }: CardProps) {
@@ -259,7 +348,6 @@ function IdeaCard({ recipe, items, nutrition, onCook }: CardProps) {
   const lines = useMemo(() => draft.ingredients.map((i) => lineStatus(i, items)), [draft, items]);
   // water, salt and pepper are assumed to be at home (the same rule the check in suggestions.ts uses)
   const missing = lines.filter((l) => l.state !== "ok" && !isStaple(l.need.name));
-  const photo = usePhotoFor(recipe.title);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -285,7 +373,6 @@ function IdeaCard({ recipe, items, nutrition, onCook }: CardProps) {
       title={recipe.title}
       servings={recipe.servings}
       facts={recipeNutrition(draft.ingredients, nutrition, recipe.servings)}
-      photo={photo}
       lines={lines}
       missing={missing}
       steps={recipe.steps}
@@ -297,12 +384,21 @@ function IdeaCard({ recipe, items, nutrition, onCook }: CardProps) {
             disabled={busy}
             onClick={async () => {
               const id = await save();
-              if (id) onCook({ recipe: { id, title: recipe.title, servings: recipe.servings }, needs: draft.ingredients });
+              if (id)
+                onCook({
+                  recipe: { id, title: recipe.title, servings: recipe.servings },
+                  needs: draft.ingredients,
+                });
             }}
           >
             Cook this
           </Button>
-          <Button variant="outline" className="h-11" disabled={busy || !!savedId} onClick={() => void save()}>
+          <Button
+            variant="outline"
+            className="h-11"
+            disabled={busy || !!savedId}
+            onClick={() => void save()}
+          >
             {savedId ? "Saved" : "Save recipe"}
           </Button>
         </>

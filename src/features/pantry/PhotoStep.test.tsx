@@ -25,7 +25,9 @@ const photo = (gray = receiptImage({ width: 400, height: 500 })): LoadedPhoto =>
 
 function choose() {
   const input = screen.getByLabelText("Photo file");
-  fireEvent.change(input, { target: { files: [new File(["x"], "r.jpg", { type: "image/jpeg" })] } });
+  fireEvent.change(input, {
+    target: { files: [new File(["x"], "r.jpg", { type: "image/jpeg" })] },
+  });
 }
 
 function setup() {
@@ -94,7 +96,9 @@ describe("PhotoStep", () => {
     next = new Error("Could not open that image.");
     setup();
     choose();
-    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Could not open that image."));
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent("Could not open that image."),
+    );
     expect(screen.getByRole("button", { name: /choose a photo/i })).toBeInTheDocument();
   });
 

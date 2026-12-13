@@ -12,18 +12,15 @@ export function ingredientKey(name: string): string {
     .replace(/\s+/g, " ")
     .toLowerCase();
   if (folded.length > 4 && folded.endsWith("oes")) return folded.slice(0, -2);
-  if (folded.length > 3 && folded.endsWith("s") && !folded.endsWith("ss")) return folded.slice(0, -1);
+  if (folded.length > 3 && folded.endsWith("s") && !folded.endsWith("ss"))
+    return folded.slice(0, -1);
   return folded;
 }
 
 // ---------- matching names that mean the same food ----------
 
 const fold = (text: string): string =>
-  text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/ß/g, "ss")
-    .toLowerCase();
+  text.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss").toLowerCase();
 
 /** A word without its plural ending, German and English: Zitronen and Zitrone both give "zitron", Tomatoes "tomato". */
 function stemOf(word: string): string {
@@ -54,7 +51,9 @@ const ABBREVIATION_RATIO = 0.7;
 
 /** A cut-off word (receipt abbreviation) that is the start of a longer one: at least 6 letters and 70% of it. */
 const isPrefixOf = (short: string, long: string): boolean =>
-  short.length >= ABBREVIATION_MIN && short.length / long.length >= ABBREVIATION_RATIO && long.startsWith(short);
+  short.length >= ABBREVIATION_MIN &&
+  short.length / long.length >= ABBREVIATION_RATIO &&
+  long.startsWith(short);
 
 function canonical(word: string): string {
   const direct = SYNONYM_OF.get(word) ?? SYNONYM_OF.get(stemOf(word));
@@ -87,7 +86,10 @@ function distanceAtMostOne(a: string, b: string): boolean {
 
 /** Same word, allowing one typo or a cut-off ending in longer words. */
 const sameWord = (a: string, b: string): boolean =>
-  a === b || (Math.min(a.length, b.length) >= ABBREVIATION_MIN && distanceAtMostOne(a, b)) || isPrefixOf(a, b) || isPrefixOf(b, a);
+  a === b ||
+  (Math.min(a.length, b.length) >= ABBREVIATION_MIN && distanceAtMostOne(a, b)) ||
+  isPrefixOf(a, b) ||
+  isPrefixOf(b, a);
 
 /**
  * Do two names mean the same food? Words are compared after dropping noise, plural endings and synonyms, so

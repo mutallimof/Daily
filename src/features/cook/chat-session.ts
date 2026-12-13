@@ -1,7 +1,14 @@
 import { useSyncExternalStore } from "react";
 import type { AiRecipe } from "./ai-recipes";
 
-export type Message = { id: number; role: "user" | "assistant"; text: string; cards?: AiRecipe[]; error?: boolean; streaming?: boolean };
+export type Message = {
+  id: number;
+  role: "user" | "assistant";
+  text: string;
+  cards?: AiRecipe[];
+  error?: boolean;
+  streaming?: boolean;
+};
 
 type State = { messages: Message[]; busy: boolean };
 
@@ -40,4 +47,9 @@ export function resetChatSession() {
   emit();
 }
 
-export const useChatSession = () => useSyncExternalStore(subscribe, () => state, () => state);
+export const useChatSession = () =>
+  useSyncExternalStore(
+    subscribe,
+    () => state,
+    () => state,
+  );

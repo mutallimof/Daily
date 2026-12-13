@@ -31,9 +31,15 @@ describe("plan cache", () => {
   });
   it("survives a storage that throws", () => {
     const broken = {
-      getItem: () => { throw new Error("blocked"); },
-      setItem: () => { throw new Error("blocked"); },
-      removeItem: () => { throw new Error("blocked"); },
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("blocked");
+      },
+      removeItem: () => {
+        throw new Error("blocked");
+      },
     };
     expect(() => writePlanCache(broken, "u1", [])).not.toThrow();
     expect(readPlanCache(broken, "u1")).toBeNull();

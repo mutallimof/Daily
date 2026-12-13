@@ -7,7 +7,11 @@ export function levenshtein(a: string, b: string): number {
   for (let i = 1; i <= a.length; i++) {
     const cur = [i];
     for (let j = 1; j <= b.length; j++) {
-      cur[j] = Math.min((prev[j] ?? 0) + 1, (cur[j - 1] ?? 0) + 1, (prev[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1));
+      cur[j] = Math.min(
+        (prev[j] ?? 0) + 1,
+        (cur[j - 1] ?? 0) + 1,
+        (prev[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
     }
     prev = cur;
   }
@@ -41,7 +45,11 @@ const numbers = (s: string) => (s.match(/\d+(?:\.\d+)?%?/g) ?? []).join(" ");
  *   so "MILCH 1.5%" never matches "MILCH 3.5%";
  * - none: nothing close enough, or two different products are equally close.
  */
-export function matchAlias(aliases: readonly Alias[], rawText: string, store: string | null): Match {
+export function matchAlias(
+  aliases: readonly Alias[],
+  rawText: string,
+  store: string | null,
+): Match {
   const text = normalizeReceiptText(rawText);
   if (!text) return { kind: "none" };
   const usable = aliases.filter((a) => a.store === null || a.store === store);

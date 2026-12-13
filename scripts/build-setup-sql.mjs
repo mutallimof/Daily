@@ -14,7 +14,10 @@ const migrations = readdirSync(join(root, "drizzle/migrations"))
   .filter((f) => f.endsWith(".sql"))
   .sort();
 // The import file wraps itself in BEGIN/COMMIT; here the whole script is one transaction instead.
-const importSql = read("scripts/exercise-import/sql/exercises-import.sql").replace(/^BEGIN;\s*$/m, "").replace(/^COMMIT;\s*$/m, "").trim();
+const importSql = read("scripts/exercise-import/sql/exercises-import.sql")
+  .replace(/^BEGIN;\s*$/m, "")
+  .replace(/^COMMIT;\s*$/m, "")
+  .trim();
 
 const parts = [
   `-- Lifeplan: full database setup for a NEW, EMPTY Supabase project.
@@ -27,7 +30,9 @@ const parts = [
 
 BEGIN;
 `,
-  ...migrations.map((f) => `-- ===== migration: ${f} =====\n\n${read(`drizzle/migrations/${f}`)}\n`),
+  ...migrations.map(
+    (f) => `-- ===== migration: ${f} =====\n\n${read(`drizzle/migrations/${f}`)}\n`,
+  ),
   `-- ===== exercise import (free-exercise-db, Unlicense) =====\n\n${importSql}\n`,
   "COMMIT;\n",
 ];

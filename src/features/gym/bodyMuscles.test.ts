@@ -28,7 +28,25 @@ describe("highlightData", () => {
   });
 
   it("covers every muscle id used by the exercise data", () => {
-    for (const id of ["chest","shoulders-front","shoulders-side","shoulders-rear","biceps","triceps","forearms","abs","obliques","lats","upper-back","traps","lower-back","glutes","quads","hamstrings","calves"]) {
+    for (const id of [
+      "chest",
+      "shoulders-front",
+      "shoulders-side",
+      "shoulders-rear",
+      "biceps",
+      "triceps",
+      "forearms",
+      "abs",
+      "obliques",
+      "lats",
+      "upper-back",
+      "traps",
+      "lower-back",
+      "glutes",
+      "quads",
+      "hamstrings",
+      "calves",
+    ]) {
       expect(MUSCLE_TO_PACKAGE[id]?.length).toBeGreaterThan(0);
     }
   });
@@ -47,6 +65,7 @@ describe("region filter", () => {
     expect(matchesRegion(["chest"], "neck")).toBe(false);
   });
   it("only points at muscle ids that the forward mapping knows", () => {
-    for (const ids of Object.values(PACKAGE_TO_MUSCLES)) for (const id of ids!) expect(MUSCLE_TO_PACKAGE[id]).toBeDefined();
+    for (const ids of Object.values(PACKAGE_TO_MUSCLES))
+      for (const id of ids!) expect(MUSCLE_TO_PACKAGE[id]).toBeDefined();
   });
 });

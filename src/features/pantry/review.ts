@@ -5,7 +5,15 @@ import { defaultAmount, isNonFood, kindForCategory, legacyCategory } from "./cat
 import { accepts, pickPlace } from "./locations";
 import { draftFromCorrection } from "./learn";
 import { matchAlias, type Match } from "./match";
-import { isCategory, isLocationKind, isUnit, type Category, type LocationKind, type PantryLocation, type Unit } from "./model";
+import {
+  isCategory,
+  isLocationKind,
+  isUnit,
+  type Category,
+  type LocationKind,
+  type PantryLocation,
+  type Unit,
+} from "./model";
 import { displayName, normalizeReceiptText } from "./normalize";
 import type { Suggestion } from "./ai-suggest";
 import type { IgnoredLine, ParsedLine } from "./receipt";
@@ -47,9 +55,14 @@ export type ReviewLine = {
 
 type Fields = Pick<ReviewLine, "name" | "quantity" | "unit" | "category" | "locationId" | "icon">;
 
-function fieldsFor(line: ParsedLine, alias: Alias | null, locations: readonly PantryLocation[]): Fields {
+function fieldsFor(
+  line: ParsedLine,
+  alias: Alias | null,
+  locations: readonly PantryLocation[],
+): Fields {
   const text = line.text ?? line.raw_text;
-  const category = alias && isCategory(alias.category) ? legacyCategory(alias.category) : (line.guess ?? "other");
+  const category =
+    alias && isCategory(alias.category) ? legacyCategory(alias.category) : (line.guess ?? "other");
   const name = alias?.product_name ?? (displayName(text) || text);
   let unit: Unit;
   let quantity: number;
@@ -65,7 +78,8 @@ function fieldsFor(line: ParsedLine, alias: Alias | null, locations: readonly Pa
     unit = d.unit;
     quantity = roundQty(d.quantity * line.quantity);
   }
-  const wanted = alias && isLocationKind(alias.default_location_kind) ? alias.default_location_kind : null;
+  const wanted =
+    alias && isLocationKind(alias.default_location_kind) ? alias.default_location_kind : null;
   return {
     name,
     unit,
@@ -91,7 +105,8 @@ export function matchLine(aliases: readonly Alias[], p: ParsedLine, store: strin
 }
 
 /** The OCR was unsure about this line, so its text (and with it the match) may be wrong. */
-export const isLowConfidence = (l: Pick<ReviewLine, "confidence">) => l.confidence !== null && l.confidence < LOW_CONFIDENCE;
+export const isLowConfidence = (l: Pick<ReviewLine, "confidence">) =>
+  l.confidence !== null && l.confidence < LOW_CONFIDENCE;
 
 /**
  * Review lines for a parsed receipt: unknown lines first, then uncertain, then low-confidence ones, then the
@@ -126,7 +141,8 @@ export function buildReview(
       ...fields,
     };
   });
-  const rank = (l: ReviewLine) => (l.status === "unknown" ? 0 : l.status === "uncertain" ? 1 : l.confirmed ? 3 : 2);
+  const rank = (l: ReviewLine) =>
+    l.status === "unknown" ? 0 : l.status === "uncertain" ? 1 : l.confirmed ? 3 : 2;
   return lines
     .map((l, i) => ({ l, i }))
     .sort((a, b) => rank(a.l) - rank(b.l) || a.i - b.i)
@@ -134,10 +150,20 @@ export function buildReview(
 }
 
 /** Changes fields by hand. Editing counts as confirming. */
-export function editLine(l: ReviewLine, patch: Partial<Fields>, locations?: readonly PantryLocation[]): ReviewLine {
+export function editLine(
+  l: ReviewLine,
+  patch: Partial<Fields>,
+  locations?: readonly PantryLocation[],
+): ReviewLine {
   // A different name is a different product, so the matched entry's picture no longer fits.
   const renamed = patch.name !== undefined && patch.name !== l.name;
-  const next: ReviewLine = { ...l, ...(renamed ? { icon: null } : {}), ...patch, edited: true, confirmed: true };
+  const next: ReviewLine = {
+    ...l,
+    ...(renamed ? { icon: null } : {}),
+    ...patch,
+    edited: true,
+    confirmed: true,
+  };
   if (patch.category !== undefined && patch.category !== l.category) {
     // Another category: leave "not food" behind, and move to a place that takes the new category.
     if (l.autoSkip && !isNonFood(patch.category)) {
@@ -146,7 +172,9 @@ export function editLine(l: ReviewLine, patch: Partial<Fields>, locations?: read
     }
     if (patch.locationId === undefined && locations) {
       const here = locations.find((p) => p.id === l.locationId);
-      if (!here || !accepts(here, patch.category)) next.locationId = pickPlace(locations, patch.category, null, kindForCategory(patch.category))?.id ?? null;
+      if (!here || !accepts(here, patch.category))
+        next.locationId =
+          pickPlace(locations, patch.category, null, kindForCategory(patch.category))?.id ?? null;
     }
   }
   return next;
@@ -166,10 +194,14 @@ export function restoreLine(
 }
 
 /** Attaches AI suggestions to the unknown lines they answer. Nothing else about the lines changes. */
-export function withSuggestions(lines: readonly ReviewLine[], suggestions: readonly Suggestion[]): ReviewLine[] {
+export function withSuggestions(
+  lines: readonly ReviewLine[],
+  suggestions: readonly Suggestion[],
+): ReviewLine[] {
   const byText = new Map(suggestions.map((s) => [s.text, s]));
   return lines.map((l) => {
-    const suggestion = l.status === "unknown" ? byText.get(normalizeReceiptText(l.rawText)) : undefined;
+    const suggestion =
+      l.status === "unknown" ? byText.get(normalizeReceiptText(l.rawText)) : undefined;
     return suggestion ? { ...l, suggestion } : l;
   });
 }
@@ -178,7 +210,14 @@ export function withSuggestions(lines: readonly ReviewLine[], suggestions: reado
 export function applySuggestion(l: ReviewLine, locations: readonly PantryLocation[]): ReviewLine {
   const s = l.suggestion;
   if (!s) return l;
-  return { ...editLine(l, { name: s.name, category: s.category, locationId: pickPlace(locations, s.category, s.kind, kindForCategory(s.category))?.id ?? null }), suggestion: null };
+  return {
+    ...editLine(l, {
+      name: s.name,
+      category: s.category,
+      locationId: pickPlace(locations, s.category, s.kind, kindForCategory(s.category))?.id ?? null,
+    }),
+    suggestion: null,
+  };
 }
 
 export const confirmLine = (l: ReviewLine): ReviewLine => ({ ...l, confirmed: true });
@@ -186,7 +225,8 @@ export const confirmLine = (l: ReviewLine): ReviewLine => ({ ...l, confirmed: tr
 export const toggleSkip = (l: ReviewLine): ReviewLine => ({ ...l, skip: !l.skip, autoSkip: false });
 
 /** Lines still waiting for a person to confirm, edit or skip them. */
-export const unresolvedCount = (lines: readonly ReviewLine[]) => lines.filter((l) => !l.skip && !l.confirmed).length;
+export const unresolvedCount = (lines: readonly ReviewLine[]) =>
+  lines.filter((l) => !l.skip && !l.confirmed).length;
 
 /** Why a line cannot be saved yet, or null. */
 export function lineProblem(l: ReviewLine): string | null {
@@ -197,7 +237,11 @@ export function lineProblem(l: ReviewLine): string | null {
 
 export function canSave(lines: readonly ReviewLine[]): boolean {
   const active = lines.filter((l) => !l.skip);
-  return active.length > 0 && unresolvedCount(lines) === 0 && active.every((l) => lineProblem(l) === null);
+  return (
+    active.length > 0 &&
+    unresolvedCount(lines) === 0 &&
+    active.every((l) => lineProblem(l) === null)
+  );
 }
 
 /** Pantry items for the lines that are not skipped. */

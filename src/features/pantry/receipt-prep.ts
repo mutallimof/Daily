@@ -26,7 +26,11 @@ const windowFor = (width: number) => Math.max(15, Math.round(width / 25) | 1);
  * Runs the whole helper. `source` is the photo's size before it was resized to the working size; the
  * "too small" check needs the real resolution. `blackWhite` adds a local threshold (pure black on white).
  */
-export function prepareReceipt(gray: GrayImage, source: { width: number; height: number }, opts: { blackWhite: boolean }): Prepared {
+export function prepareReceipt(
+  gray: GrayImage,
+  source: { width: number; height: number },
+  opts: { blackWhite: boolean },
+): Prepared {
   const paper = findPaper(gray);
   const area = paper ? cropGray(gray, paper) : gray;
   const quality = assessQuality(area, source);
@@ -35,7 +39,10 @@ export function prepareReceipt(gray: GrayImage, source: { width: number; height:
   const tilt = estimateSkew(stretched);
   const level = rotateGray(stretched, -tilt);
   const processed: GrayImage = opts.blackWhite
-    ? { ...level, data: adaptiveThreshold(level.data, level.width, level.height, windowFor(level.width)) }
+    ? {
+        ...level,
+        data: adaptiveThreshold(level.data, level.width, level.height, windowFor(level.width)),
+      }
     : level;
 
   return { original: gray, processed, quality, steps: { cropped: paper !== null, tilt } };

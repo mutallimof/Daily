@@ -91,7 +91,7 @@ export function HomeVoxel({ d }: { d: HomeData }) {
           style={{ animation: "skin-cloud 38s linear infinite" }}
         />
         <img
-          src="/art/vox/town.svg"
+          src="/art/vox/town.webp"
           alt="A small voxel town with a gym, a pantry and the AI coach's tower"
           className="absolute inset-0 h-full w-full"
         />

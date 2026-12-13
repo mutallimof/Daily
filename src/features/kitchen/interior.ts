@@ -227,7 +227,8 @@ export function stackCount(item: Pick<PantryItem, "quantity" | "unit">): number 
 
 /** Short quantity for the badge: "3", "500 g", "1.5 kg". */
 export function badgeText(item: Pick<PantryItem, "quantity" | "unit">): string {
-  if (!isUnit(item.unit) || item.unit === "pieces") return String(Math.round(item.quantity * 100) / 100);
+  if (!isUnit(item.unit) || item.unit === "pieces")
+    return String(Math.round(item.quantity * 100) / 100);
   if (item.unit === "pack") return `${Math.round(item.quantity * 100) / 100} pk`;
   return formatAmount(item.quantity, item.unit);
 }

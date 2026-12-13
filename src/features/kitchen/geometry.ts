@@ -60,7 +60,12 @@ export function zoomBox(
   // the rectangle's centre goes to the middle of the part below the reserved band
   const cy = target.y + target.height / 2;
   const wantY = cy - (f * height + (usable * height) / 2);
-  const y = f === 0 ? fit(wantY, height, room.height) : height >= room.height ? wantY : clamp(wantY, -f * height, room.height - height);
+  const y =
+    f === 0
+      ? fit(wantY, height, room.height)
+      : height >= room.height
+        ? wantY
+        : clamp(wantY, -f * height, room.height - height);
   return { width, height, x: fit(target.x + target.width / 2 - width / 2, width, room.width), y };
 }
 

@@ -129,7 +129,9 @@ describe("different products never share a picture", () => {
   });
 
   it("holds for the dairy basics", () => {
-    const dairy = ["Butter", "Milk", "Cream", "Natural yogurt", "Cheese", "Eggs"].map((n) => resolveIcon({ name: n, category: "dairy" }));
+    const dairy = ["Butter", "Milk", "Cream", "Natural yogurt", "Cheese", "Eggs"].map((n) =>
+      resolveIcon({ name: n, category: "dairy" }),
+    );
     expect(new Set(dairy).size).toBe(dairy.length);
   });
 });
