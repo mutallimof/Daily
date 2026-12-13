@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Flame, Play, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { greeting, type HomeData } from "./data";
+import { MyAvatar } from "@/features/pet/MyAvatar";
 import { itemArt } from "@/features/skins/art";
 
 const OR = "#F05A28",
@@ -22,9 +23,11 @@ export function HomeWidgets({ d }: { d: HomeData }) {
       <div
         className={cn(
           w,
-          "bg-card p-5 text-[22px] font-semibold leading-tight tracking-tight text-muted-foreground",
+          "relative bg-card p-5 pr-24 text-[22px] font-semibold leading-tight tracking-tight text-muted-foreground",
         )}
+        data-pet-perch
       >
+        <MyAvatar className="absolute bottom-2 right-2 h-20 w-20" />
         {greeting(now)}
         {d.name ? `, ${d.name}` : ""}.{" "}
         {d.next ? (
@@ -37,7 +40,7 @@ export function HomeWidgets({ d }: { d: HomeData }) {
         )}{" "}
         <b className="text-foreground">{d.itemCount}</b> things in the kitchen.
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3" data-pet-perch>
         <button
           type="button"
           onClick={() => setOpen(true)}

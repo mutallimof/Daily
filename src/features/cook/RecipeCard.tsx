@@ -29,6 +29,8 @@ export type RecipeCardProps = {
   minutes?: number | null;
   expiring?: boolean;
   photo?: Photo | null;
+  /** How many of the ingredients are in the pantry, e.g. 6 of 8. */
+  stock?: { have: number; total: number };
   /** Position in a list: later cards slide in a little after earlier ones. */
   index?: number;
   /** The buttons in the detail view. */
@@ -36,10 +38,23 @@ export type RecipeCardProps = {
   className?: string;
 };
 
-/** A recipe as a collectible card: the dish is the hero, the name and numbers sit underneath. Tap it for the whole recipe. */
+/** A recipe card: the dish on its plate over a soft colour, the name and numbers underneath. Tap it for the whole recipe. */
 export function RecipeCard(props: RecipeCardProps) {
-  const { title, servings, facts, missing = [], minutes, expiring = false, photo = null, index = 0, className } = props;
+  const {
+    title,
+    servings,
+    facts,
+    lines = [],
+    missing = [],
+    minutes,
+    expiring = false,
+    photo = null,
+    stock,
+    index = 0,
+    className,
+  } = props;
   const [open, setOpen] = useState(false);
+  const full = stock && stock.total > 0 && stock.have === stock.total;
   return (
     <>
       <button
@@ -47,34 +62,60 @@ export function RecipeCard(props: RecipeCardProps) {
         onClick={() => setOpen(true)}
         aria-label={`Open ${title}`}
         className={cn(
-          "group press lift animate-rise relative block aspect-[4/5] w-full max-h-[30rem] cursor-pointer overflow-hidden rounded-3xl text-left shadow-pop ring-1 ring-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "group press lift animate-rise relative flex w-full cursor-pointer flex-col overflow-hidden rounded-3xl bg-card text-left text-card-foreground shadow-pop ring-1 ring-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           className,
         )}
         style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
       >
-        <RecipePhoto title={title} photo={photo} credit={false} className="absolute inset-0 h-full w-full" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" aria-hidden="true" />
-        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2 text-[11px] font-semibold">
-          <span className="flex flex-wrap gap-1.5">
-            {expiring && <span className="rounded-full bg-warning-soft px-2.5 py-1 text-warning-ink">Use soon</span>}
-            {missing.length > 0 && <span className="rounded-full bg-black/55 px-2.5 py-1 text-white backdrop-blur">{missing.length} to buy</span>}
-          </span>
-          <span className="rounded-full bg-black/55 px-2.5 py-1 text-white backdrop-blur">
-            {servings} {servings === 1 ? "serving" : "servings"}
-          </span>
-        </div>
-        <div className="absolute inset-x-0 bottom-0 space-y-2.5 p-4 text-white">
-          <h3 className="font-heading text-2xl font-bold leading-[1.1] drop-shadow-sm">{title}</h3>
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-black">
-              <Flame className="h-3.5 w-3.5" aria-hidden="true" /> {formatKcal(facts.perServing.kcal)}
+        <div className="relative">
+          <RecipePhoto
+            title={title}
+            photo={photo}
+            ingredients={lines.map((l) => l.need.name)}
+            credit={false}
+            className="aspect-[4/3] w-full p-5 transition-transform duration-300 ease-out-soft group-hover:scale-[1.03]"
+          />
+          <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2 text-[11px] font-semibold">
+            <span className="flex flex-wrap gap-1.5">
+              {stock && stock.total > 0 && (
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-1",
+                    full
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-background/85 text-foreground backdrop-blur",
+                  )}
+                >
+                  {stock.have}/{stock.total} in pantry
+                </span>
+              )}
+              {expiring && (
+                <span className="rounded-full bg-warning-soft px-2.5 py-1 text-warning-ink">
+                  Use soon
+                </span>
+              )}
             </span>
-            <span className="rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">{formatProtein(facts.perServing.protein_g)}</span>
+            <span className="rounded-full bg-background/85 px-2.5 py-1 text-foreground backdrop-blur">
+              {servings} {servings === 1 ? "serving" : "servings"}
+            </span>
+          </div>
+        </div>
+        <div className="space-y-2 p-4">
+          <h3 className="font-heading text-xl font-bold leading-tight">{title}</h3>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+            <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">
+              <Flame className="h-3.5 w-3.5" aria-hidden="true" />{" "}
+              {formatKcal(facts.perServing.kcal)}
+            </span>
+            <span className="rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">
+              {formatProtein(facts.perServing.protein_g)}
+            </span>
             {minutes ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-1 backdrop-blur">
+              <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-secondary-foreground">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {minutes} min
               </span>
             ) : null}
+            {missing.length > 0 && <span className="px-1">{missing.length} to buy</span>}
           </div>
         </div>
       </button>

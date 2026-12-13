@@ -140,7 +140,10 @@ export function KitchenSkin(p: Props) {
             </span>
           </span>
         </div>
-        <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+        <div
+          className="-mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none]"
+          data-pet-perch
+        >
           {places.map((pl, i) => {
             const Icon = placeIcon(pl.name, pl.kind);
             const on = i === idx;
@@ -253,7 +256,7 @@ export function KitchenSkin(p: Props) {
   const bar = (f: number) => (f > 0.5 ? "#B6F35C" : f > 0.25 ? "#FFC94A" : "#FF6FB5");
   return (
     <div className="space-y-3">
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none]" data-pet-perch>
         {places.map((pl, i) => (
           <button
             key={pl.id}

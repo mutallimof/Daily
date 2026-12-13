@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { CalendarDays, ChefHat, NotebookText, Salad, ShoppingCart, Sparkles } from "lucide-react";
+import { CalendarDays, NotebookText, Salad, ShoppingCart, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSkin } from "@/lib/skins";
 import { CookHero } from "@/features/skins/CookHero";
-import { CanCookTab } from "./CanCookTab";
 import { ChatTab } from "./ChatTab";
 import { NutritionTab } from "./NutritionTab";
 import { PlanTab } from "./PlanTab";
@@ -12,7 +11,6 @@ import { ShoppingTab } from "./ShoppingTab";
 
 const VIEWS = [
   { id: "plan", label: "Plan", icon: CalendarDays },
-  { id: "cook", label: "Can cook", icon: ChefHat },
   { id: "recipes", label: "Recipes", icon: NotebookText },
   { id: "chat", label: "Ask AI", icon: Sparkles },
   { id: "shopping", label: "Shopping", icon: ShoppingCart },
@@ -34,7 +32,6 @@ export function CookPage() {
           </div>
         )}
         {view === "plan" && <PlanTab />}
-        {view === "cook" && <CanCookTab />}
         {view === "recipes" && <RecipesTab />}
         {view === "chat" && <ChatTab />}
         {view === "shopping" && <ShoppingTab />}
@@ -43,7 +40,7 @@ export function CookPage() {
       <div
         role="tablist"
         aria-label="Cook"
-        className="sticky bottom-2 z-20 grid h-16 grid-cols-6 rounded-full border bg-card/95 px-1.5 shadow-pop backdrop-blur"
+        className="sticky bottom-2 z-20 grid h-16 grid-cols-5 rounded-full border bg-card/95 px-1.5 shadow-pop backdrop-blur"
       >
         {VIEWS.map(({ id, label, icon: Icon }) => (
           <button

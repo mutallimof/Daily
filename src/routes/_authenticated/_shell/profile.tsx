@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { StylePicker } from "@/components/StylePicker";
 import { ProfileHero, displayName } from "@/features/skins/ProfileHero";
 import { useSkin } from "@/lib/skins";
+import { AvatarPicker } from "@/features/pet/AvatarPicker";
 
 export const Route = createFileRoute("/_authenticated/_shell/profile")({
   head: () => ({ meta: [{ title: "Profile — Daily" }] }),
@@ -286,11 +287,13 @@ function ProfilePage() {
   return (
     <div className="space-y-6">
       <ProfileHero skin={skin} name={displayName(user)} />
+      <AvatarPicker skin={skin} />
       <section
         className="space-y-3 rounded-3xl bg-card p-4 text-card-foreground"
         aria-label="Style"
       >
         <h2 className="text-lg">Style</h2>
+        <p className="-mt-2 text-xs text-muted-foreground">Each style has its own avatars.</p>
         <StylePicker />
       </section>
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">

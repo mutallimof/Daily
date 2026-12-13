@@ -1,7 +1,8 @@
-import { SKINS, setSkin, useSkin } from "@/lib/skins";
+import { SKINS, useSkin } from "@/lib/skins";
+import { switchStyle } from "@/features/pet/switch";
 import { cn } from "@/lib/utils";
 
-/** Four big tiles: pick the style of the whole app. Changes at once, kept on this device. */
+/** Two big tiles: pick the style of the whole app. Changes at once, kept on this device. */
 export function StylePicker() {
   const skin = useSkin();
   return (
@@ -12,7 +13,7 @@ export function StylePicker() {
           type="button"
           role="radio"
           aria-checked={skin === s.id}
-          onClick={() => setSkin(s.id)}
+          onClick={() => skin !== s.id && switchStyle(s.id)}
           className={cn(
             "press rounded-2xl border p-3 text-left transition",
             skin === s.id ? "border-foreground ring-2 ring-primary" : "border-border",

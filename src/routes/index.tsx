@@ -381,6 +381,10 @@ function Index() {
       <footer className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-6 pb-[max(2rem,env(safe-area-inset-bottom))] text-sm text-[#8E8E93]">
         <Logo skin="widgets" markClassName="h-6 w-8" className="text-white" />
         <span>MIT license · Built by Fikrat Mutallimov · 2026</span>
+        <span className="w-full text-xs text-[#6E6E73]">
+          Avatars from 100 Avatars (Polygonal Mind), KayKit (Kay Lousberg) and Vuena, CC0.
+          Additional artwork by Mike Judge (Mini Mike&apos;s Metro Minis, CC BY 4.0).
+        </span>
       </footer>
     </div>
   );

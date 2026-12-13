@@ -178,6 +178,8 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_voxel: string | null
+          avatar_widgets: string | null
           created_at: string
           experience: string | null
           goal: string | null
@@ -188,6 +190,8 @@ export type Database = {
           weight_kg: number | null
         }
         Insert: {
+          avatar_voxel?: string | null
+          avatar_widgets?: string | null
           created_at?: string
           experience?: string | null
           goal?: string | null
@@ -198,6 +202,8 @@ export type Database = {
           weight_kg?: number | null
         }
         Update: {
+          avatar_voxel?: string | null
+          avatar_widgets?: string | null
           created_at?: string
           experience?: string | null
           goal?: string | null

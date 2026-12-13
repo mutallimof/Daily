@@ -8,6 +8,9 @@ import { clearPlanCache, readPlanCache, writePlanCache } from "@/lib/plan-cache"
 import { ChatPanel } from "@/components/ChatPanel";
 import { Logo } from "@/components/Logo";
 import { applySkin, useSkin } from "@/lib/skins";
+import { Pet } from "@/features/pet/Pet";
+import { StyleCurtain } from "@/features/pet/StyleCurtain";
+import { MyAvatar } from "@/features/pet/MyAvatar";
 
 export const Route = createFileRoute("/_authenticated/_shell")({
   component: Shell,
@@ -72,7 +75,10 @@ function Shell() {
   return (
     <div className="min-h-dvh md:flex">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r bg-sidebar p-4 md:flex">
-        <Logo className="mb-8 px-2 pt-2" />
+        <div className="mb-8 flex items-center justify-between gap-2 px-2 pt-2">
+          <Logo />
+          <MyAvatar className="h-11 w-11 shrink-0" />
+        </div>
         <nav className="flex flex-col gap-1">
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link
@@ -122,6 +128,8 @@ function Shell() {
       </nav>
 
       <ChatPanel />
+      <Pet />
+      <StyleCurtain />
     </div>
   );
 }

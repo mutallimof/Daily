@@ -1,4 +1,4 @@
-import { foodKind, gymKind } from "@/components/Illustration";
+import { gymKind } from "@/components/Illustration";
 import type { SkinId } from "@/lib/skins";
 
 type Look = SkinId;
@@ -30,20 +30,47 @@ export function gymArt(name: string, skin: Look, index = 0): string {
   return GYM[gymKind(name, index)]?.[skin] ?? GYM["dumbbell"]![skin];
 }
 
-const FOOD: Record<string, Record<Look, string>> = {
-  soup: { widgets: CLAY + "soup.svg", voxel: VOX + "bowl.svg" },
-  pasta: { widgets: CLAY + "ramen.svg", voxel: VOX + "bowl.svg" },
-  salad: { widgets: CLAY + "salad.svg", voxel: VOX + "avocado.svg" },
-  egg: { widgets: CLAY + "egg.svg", voxel: VOX + "egg.svg" },
-  fish: { widgets: CLAY + "ramen.svg", voxel: VOX + "bowl.svg" },
-  rice: { widgets: CLAY + "rice.svg", voxel: VOX + "bowl.svg" },
-  sweet: { widgets: CLAY + "apple.svg", voxel: VOX + "apple.svg" },
-  meat: { widgets: CLAY + "ramen.svg", voxel: VOX + "bowl.svg" },
-  bowl: { widgets: CLAY + "salad.svg", voxel: VOX + "bowl.svg" },
-};
-/** A dish for a recipe title. */
+/** Recipe titles to dishes, German and English. Order matters: the first match wins (pancake before cake). */
+const DISHES: [RegExp, string][] = [
+  [/smoothie|shake|lassi/i, "smoothie"],
+  [/pfannkuchen|pancake|crêpe|crepe|eierkuchen|waffel|waffle/i, "pancakes"],
+  [/shakshuka|menemen|eier in tomaten/i, "shakshuka"],
+  [/omelett|omelet|frittata|rührei|scrambled|tortilla de patatas/i, "omelette"],
+  [/kuchen|cake|torte|muffin|brownie|tiramisu|dessert|pudding/i, "cake"],
+  [/keks|cookie|plätzchen|biscuit/i, "cookies"],
+  [/pizza|flammkuchen/i, "pizza"],
+  [/burger/i, "burger"],
+  [/taco|quesadilla|nacho|fajita/i, "tacos"],
+  [/wrap|burrito|döner|doner|kebab|dürüm|shawarma/i, "wrap"],
+  [/sushi|maki|onigiri/i, "sushi"],
+  [/sandwich|panini|bagel|club|stulle|baguette/i, "sandwich"],
+  [/toast|bruschetta|stulle|brot mit|on bread/i, "toast"],
+  [/ramen|pho|udon|nudelsuppe|noodle soup/i, "ramen"],
+  [/suppe|soup|eintopf|stew|chili con|gulasch|goulash|brühe|broth|borscht|minestrone/i, "soup"],
+  [/curry|dal\b|dhal|masala|korma|tikka/i, "curry"],
+  [
+    /wok|stir[- ]?fry|gebraten|fried rice|bratreis|bratnudel|pad thai|chow mein|noodles?\b|nudeln asia/i,
+    "stirfry",
+  ],
+  [
+    /pasta|spaghetti|penne|nudel|lasagne|lasagna|tagliatelle|fusilli|carbonara|bolognese|gnocchi|mac.?n.?cheese|risotto/i,
+    "pasta",
+  ],
+  [/bowl|poke|buddha|reis|rice|bibimbap|couscous|quinoa|bulgur/i, "ricebowl"],
+  [/salat|salad|slaw/i, "salad"],
+  [/porridge|haferbrei|oats|overnight|müsli|muesli|granola|joghurt|yog/i, "oats"],
+  [/lachs|salmon|fisch|fish|thunfisch|tuna|garnele|shrimp|prawn|forelle|kabeljau|cod/i, "fish"],
+  [/steak|rind|beef|schnitzel|kotelett|frikadelle|meatball|hack|schwein|pork|lamm|lamb/i, "steak"],
+  [/hähnchen|haehnchen|huhn|chicken|pute|turkey|chick/i, "chicken"],
+];
+/** The dish drawing for a recipe title, or null when nothing matches (then a plate with its ingredients is drawn). */
+export function dishKind(title: string): string | null {
+  return DISHES.find(([re]) => re.test(title))?.[1] ?? null;
+}
+const dir = (skin: Look) => (skin === "voxel" ? "vox" : "clay");
+/** A dish for a recipe title, or the empty plate when the title matches no dish. */
 export function foodArt(title: string, skin: Look): string {
-  return FOOD[foodKind(title)]?.[skin] ?? FOOD["bowl"]![skin];
+  return `/art/dish/${dir(skin)}/${dishKind(title) ?? "plate"}.svg`;
 }
 
 /** Pantry items: German and English names first, then the item's category. Order matters (black pepper before peppers). */

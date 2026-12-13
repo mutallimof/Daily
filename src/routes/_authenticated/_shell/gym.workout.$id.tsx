@@ -21,6 +21,7 @@ import { draftFromPlan, setRowsFromDraft, type DraftExercise } from "@/features/
 import { cn } from "@/lib/utils";
 import { useSkin } from "@/lib/skins";
 import { WorkoutHero } from "@/features/skins/WorkoutHero";
+import { petCheer } from "@/features/pet/store";
 
 export const Route = createFileRoute("/_authenticated/_shell/gym/workout/$id")({
   head: () => ({ meta: [{ title: "Workout — Daily" }] }),
@@ -92,7 +93,10 @@ function WorkoutPage() {
   const [rest, setRest] = useState(0);
   const lastDone = useRef<number | null>(null);
   useEffect(() => {
-    if (lastDone.current !== null && doneCount > lastDone.current) setRest(90);
+    if (lastDone.current !== null && doneCount > lastDone.current) {
+      setRest(90);
+      petCheer();
+    }
     if (lastDone.current !== null && doneCount < lastDone.current) setRest(0);
     lastDone.current = doneCount;
   }, [doneCount]);
@@ -154,6 +158,7 @@ function WorkoutPage() {
           .map((s) => ({ done: s.done, weight_kg: s.weight_kg })),
       }));
       const ups = weightUpdates(session.items, performed);
+      petCheer();
       toast.success("Workout saved");
       if (ups.length) setOffer(ups);
       else leave();

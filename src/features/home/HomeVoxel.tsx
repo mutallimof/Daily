@@ -4,6 +4,7 @@ import { Dumbbell, Sparkles, Utensils, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { OPEN_CHAT_EVENT } from "@/components/ChatPanel";
 import type { HomeData } from "./data";
+import { MyAvatar } from "@/features/pet/MyAvatar";
 
 type Place = {
   id: "gym" | "pantry" | "ai";
@@ -84,7 +85,7 @@ export function HomeVoxel({ d }: { d: HomeData }) {
           }}
         />
       </div>
-      <div className="relative -mx-4 aspect-square overflow-hidden">
+      <div className="relative -mx-4 aspect-square overflow-hidden" data-pet-perch>
         <div
           className="absolute left-0 top-[8%] h-6 w-24 rounded-full bg-white/10"
           style={{ animation: "skin-cloud 38s linear infinite" }}
@@ -94,6 +95,7 @@ export function HomeVoxel({ d }: { d: HomeData }) {
           alt="A small voxel town with a gym, a pantry and the AI coach's tower"
           className="absolute inset-0 h-full w-full"
         />
+        <MyAvatar className="skin-bob absolute left-[47%] top-[52%] h-20 w-20" />
         {PLACES.map((p, i) => (
           <button
             key={p.id}

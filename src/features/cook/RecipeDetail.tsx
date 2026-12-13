@@ -29,8 +29,8 @@ export function RecipeDetail({ title, servings, facts, lines = [], missing = [],
         <DialogPrimitive.Content className="fixed inset-x-0 bottom-0 top-0 z-50 mx-auto flex max-w-xl flex-col overflow-hidden bg-background shadow-float duration-300 ease-out-soft data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-10 data-[state=open]:fade-in-0 sm:inset-y-4 sm:rounded-3xl">
           <div className="min-h-0 flex-1 overflow-y-auto">
             <div className="relative h-80 shrink-0">
-              <RecipePhoto title={title} photo={photo} credit={false} className="h-full w-full" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30" aria-hidden="true" />
+              <RecipePhoto title={title} photo={photo} ingredients={lines.map((l) => l.need.name)} credit={false} className="h-full w-full p-8" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" aria-hidden="true" />
               <DialogPrimitive.Close className="absolute right-3 top-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <X className="h-5 w-5" />
                 <span className="sr-only">Close</span>

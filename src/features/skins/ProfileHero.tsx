@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { logsQuery, profileQuery } from "@/features/gym/data";
 import type { SkinId } from "@/lib/skins";
+import { MyAvatar } from "@/features/pet/MyAvatar";
 
 /** First name from the sign-in: the name the account gave, else the part of the email before the @. */
 export function displayName(
@@ -23,8 +24,11 @@ export function ProfileHero({ skin, name }: { skin: Exclude<SkinId, "classic">; 
   if (skin === "widgets")
     return (
       <div className="space-y-3">
-        <h1 className="text-[5.5rem] leading-[0.85]">{name}</h1>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex items-end justify-between gap-2">
+          <h1 className="min-w-0 break-words text-[5.5rem] leading-[0.85]">{name}</h1>
+          <MyAvatar className="-mb-2 h-28 w-28 shrink-0" />
+        </div>
+        <div className="grid grid-cols-2 gap-3" data-pet-perch>
           <div className="h-36 rounded-[28px] p-4 text-[#0E0E0E]" style={{ background: "#F05A28" }}>
             <div className="text-[10px] font-bold uppercase tracking-[0.14em] opacity-60">
               Last 30 days
@@ -55,11 +59,7 @@ export function ProfileHero({ skin, name }: { skin: Exclude<SkinId, "classic">; 
           className="relative h-56 overflow-hidden rounded-2xl border-[1.5px] border-border"
           style={{ background: "radial-gradient(circle at 30% 60%,#3B2A7A,#211A42 70%)" }}
         >
-          <img
-            src="/art/vox/hero.svg"
-            alt="Your voxel hero"
-            className="skin-bob absolute bottom-2 left-2 h-52 w-40"
-          />
+          <MyAvatar className="skin-bob absolute bottom-3 left-2 h-40 w-40" />
           <div className="absolute left-44 right-3 top-4">
             <div className="px-tag text-[#FFC94A]">Level {level}</div>
             <div className="px-font truncate text-3xl leading-none">{name}</div>

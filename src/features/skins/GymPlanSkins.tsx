@@ -42,7 +42,7 @@ export function GymPlanWidgets({ sessions, nextId, onAdd }: Props) {
           </span>
         </Link>
       )}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-pet-perch>
         {sessions.map((s, i) => {
           const t = TINTS[i % TINTS.length]!;
           const on = flipped === s.id;
@@ -163,7 +163,7 @@ export function GymPlanVoxel({ sessions, nextId, onAdd }: Props) {
           {Math.floor(total / 60)} h {total % 60} m
         </div>
       </div>
-      <div className="space-y-2.5">
+      <div className="space-y-2.5" data-pet-perch>
         {sessions.map((s, i) => {
           const r = RARITY[i % RARITY.length]!;
           const next = s.id === nextId;

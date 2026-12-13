@@ -50,3 +50,6 @@ _public_release/
 
 # Personal study material (publisher word lists): never commit
 Deutsch!/
+
+# Raw art packs (large, kept on the device only). Only rendered sprites under public/ are committed.
+/assets/

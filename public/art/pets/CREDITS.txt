@@ -1,0 +1,11 @@
+Avatar sprite sheets (9 frames: idle, walk x4, sit, sleep, cheer, dangle), rendered from:
+
+w/  Widgets style
+  - 100 Avatars by Polygonal Mind — CC0 1.0
+  - KayKit Character Packs (Adventurers, Skeletons) by Kay Lousberg — CC0 1.0
+  - Cute Pets & Wildlife free sample by Vuena — CC0 1.0
+  - RobotExpressive (three.js examples) by Tomás Laulhé — CC0 1.0
+
+v/  Voxel style
+  - Mini Mike's Metro Minis by Mike Judge — CC BY 4.0
+    "Additional artwork by Mike Judge"
