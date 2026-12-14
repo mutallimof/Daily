@@ -345,6 +345,7 @@ export const totalsQuery = queryOptions({
       supabase
         .from("cooked_log")
         .select("id", { count: "exact", head: true })
+        .eq("user_id", (await supabase.auth.getSession()).data.session?.user.id ?? "")
         .is("undone_at", null),
     ]);
     return { workouts: w.count ?? 0, cooked: c.count ?? 0 };

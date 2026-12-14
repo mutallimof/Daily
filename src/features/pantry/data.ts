@@ -114,7 +114,11 @@ export const categoryApi = {
   /** Adds a category, or sets a new label on an existing one. Items keep their category key. */
   async save(key: string, label: string): Promise<void> {
     const user_id = await uid();
-    check(await supabase.from("pantry_categories").upsert({ user_id, key, label: label.trim() }));
+    check(
+      await supabase
+        .from("pantry_categories")
+        .upsert({ user_id, key, label: label.trim() }, { onConflict: "household_id,key" }),
+    );
   },
 };
 

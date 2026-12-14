@@ -26,20 +26,20 @@ import { useSkin } from "@/lib/skins";
 import { AvatarPicker } from "@/features/pet/AvatarPicker";
 import { WeeklyRecap } from "@/features/recap/WeeklyRecap";
 import { FeedbackSettings } from "@/components/FeedbackSettings";
+import { GOALS, MAX_GOALS, joinGoals, parseGoals, toggleGoal } from "@/features/social/progress";
+import { FriendsSection, NameSection, SharedKitchen } from "@/features/social/SocialSections";
 
 export const Route = createFileRoute("/_authenticated/_shell/profile")({
   head: () => ({ meta: [{ title: "Profile — Daily" }] }),
   component: ProfilePage,
 });
 
-const GOALS = ["Wider shoulders", "Stronger back", "Bigger arms", "Legs", "General fitness"];
-
 function ProfileForm() {
   const { data: profile, isLoading, isError, refetch } = useQuery(profileQuery);
   const invalidate = useInvalidateGym();
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
-  const [goal, setGoal] = useState("");
+  const [goals, setGoals] = useState<string[]>([]);
   const [perWeek, setPerWeek] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -47,7 +47,7 @@ function ProfileForm() {
     if (!profile) return;
     setHeight(profile.height_cm?.toString() ?? "");
     setWeight(profile.weight_kg?.toString() ?? "");
-    setGoal(profile.goal ?? "");
+    setGoals(parseGoals(profile.goal));
     setPerWeek(profile.sessions_per_week?.toString() ?? "");
   }, [profile]);
 
@@ -62,7 +62,7 @@ function ProfileForm() {
     }
     setBusy(true);
     try {
-      await gym.saveProfile({ ...parsed.value, goal: goal || null });
+      await gym.saveProfile({ ...parsed.value, goal: joinGoals(goals) || null });
       await invalidate();
       toast.success("Saved");
     } catch (e) {
@@ -105,19 +105,18 @@ function ProfileForm() {
       </div>
       <div className="space-y-2">
         <p className="text-xs text-muted-foreground" id="goal-label">
-          Goal
+          Goals · pick up to {MAX_GOALS}
         </p>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="goal-label">
+        <div className="flex flex-wrap gap-2" role="group" aria-labelledby="goal-label">
           {GOALS.map((g) => (
             <button
               key={g}
               type="button"
-              role="radio"
-              aria-checked={goal === g}
-              onClick={() => setGoal(g)}
+              aria-pressed={goals.includes(g)}
+              onClick={() => setGoals((gs) => toggleGoal(gs, g))}
               className={cn(
                 "h-11 rounded-full border px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                goal === g
+                goals.includes(g)
                   ? "border-primary-ink bg-accent font-semibold text-accent-foreground"
                   : "border-input bg-card text-muted-foreground",
               )}
@@ -169,18 +168,18 @@ function BodyWeight() {
   return (
     <section className="space-y-4" aria-label="Body weight">
       <h2 className="text-lg font-semibold">Body weight</h2>
-      <div className="flex flex-wrap items-end gap-2 tile p-4">
-        <label className="min-w-36 flex-1 space-y-1 text-xs text-muted-foreground">
+      <div className="grid grid-cols-[minmax(0,1fr)_5.5rem_auto] items-end gap-2 tile p-4">
+        <label className="min-w-0 space-y-1 text-xs text-muted-foreground">
           Date
           <Input
-            className="h-11"
+            className="h-11 w-full min-w-0 appearance-none [&::-webkit-date-and-time-value]:text-left"
             type="date"
             value={date}
             max={toISO(new Date())}
             onChange={(e) => setDate(e.target.value)}
           />
         </label>
-        <label className="w-28 space-y-1 text-xs text-muted-foreground">
+        <label className="min-w-0 space-y-1 text-xs text-muted-foreground">
           kg
           <Input
             className="h-11"
@@ -191,7 +190,7 @@ function BodyWeight() {
             onKeyDown={(e) => e.key === "Enter" && add()}
           />
         </label>
-        <Button className="h-11 px-6" onClick={add}>
+        <Button className="h-11 px-5" onClick={add}>
           Add
         </Button>
       </div>
@@ -286,11 +285,16 @@ function ProfilePage() {
   const navigate = useNavigate();
   const skin = useSkin();
   const { user } = Route.useRouteContext();
+  const nickname = useQuery(profileQuery).data?.nickname;
+  const name = nickname || displayName(user);
   return (
     <div className="space-y-6">
-      <ProfileHero skin={skin} name={displayName(user)} />
-      <WeeklyRecap name={displayName(user)} />
+      <ProfileHero skin={skin} name={name} />
+      <WeeklyRecap name={name} />
+      <NameSection />
       <AvatarPicker skin={skin} />
+      <SharedKitchen />
+      <FriendsSection skin={skin} />
       <section
         className="space-y-3 rounded-3xl bg-card p-4 text-card-foreground"
         aria-label="Style"

@@ -40,6 +40,7 @@ import {
   type RecipeFilter,
 } from "./recipe-filter";
 import { photoOf } from "./photo";
+import { useMyId } from "@/lib/me";
 
 type Screen =
   | { name: "list" }
@@ -59,6 +60,7 @@ export function RecipesTab() {
   const [filter, setFilter] = useState<RecipeFilter>("all");
   const [screen, setScreen] = useState<Screen>({ name: "list" });
   const [now, setNow] = useState(() => new Date());
+  const me = useMyId();
 
   // Keeps "Undo" honest: it disappears on its own when the time is up.
   useEffect(() => {
@@ -175,7 +177,11 @@ export function RecipesTab() {
   }));
   const shown = filterRecipes(entries, filter);
   const meals = activeMeals(logs.data ?? []);
-  const today = todayTotals(logs.data ?? [], now);
+  // what you ate today: your own meals only, not the rest of the household
+  const today = todayTotals(
+    (logs.data ?? []).filter((l) => !me || l.user_id === me),
+    now,
+  );
 
   return (
     <div className="space-y-4">

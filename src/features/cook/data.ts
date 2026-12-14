@@ -286,7 +286,7 @@ export const mealPlan = {
     check(
       await supabase.from("meal_plan").upsert(
         meals.map((m) => ({ ...m, user_id })),
-        { onConflict: "user_id,day,slot" },
+        { onConflict: "household_id,day,slot" },
       ),
     );
   },

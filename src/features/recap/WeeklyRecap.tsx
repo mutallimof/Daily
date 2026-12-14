@@ -14,9 +14,14 @@ const recapQuery = queryOptions({
   queryKey: ["gym", "recap"],
   queryFn: async () => {
     const since = new Date(weekBounds(new Date()).from.getTime() - 7 * 86_400_000).toISOString();
+    const me = (await supabase.auth.getSession()).data.session?.user.id ?? "";
     const [logs, cooked] = await Promise.all([
       supabase.from("workout_logs").select("id, finished_at").gte("finished_at", since),
-      supabase.from("cooked_log").select("title, cooked_at, undone_at").gte("cooked_at", since),
+      supabase
+        .from("cooked_log")
+        .select("title, cooked_at, undone_at")
+        .eq("user_id", me)
+        .gte("cooked_at", since),
     ]);
     const ids = (logs.data ?? []).map((l) => l.id);
     const sets = ids.length

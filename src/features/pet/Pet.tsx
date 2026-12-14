@@ -91,10 +91,28 @@ const clampX = (x: number) => Math.min(window.innerWidth - SIZE / 2, Math.max(SI
 const visibleTop = (r: DOMRect) =>
   r.width > SIZE && r.top > 70 && r.top < window.innerHeight - ground() - SIZE * 1.4;
 
-function perches(except: Element | null): Element[] {
-  return [...document.querySelectorAll("[data-pet-perch]")].filter(
-    (el) => el !== except && visibleTop(el.getBoundingClientRect()),
+/**
+ * Everything it can stand on: cards marked for it, plus any card (.tile), page title or section heading in the page.
+ * Mark an element data-pet-no-perch to keep it off.
+ */
+const PERCH = "[data-pet-perch], main .tile, main h1, main h2";
+const allPerches = () =>
+  [...document.querySelectorAll(PERCH)].filter(
+    (el) => !el.closest("[data-pet-no-perch], [role=dialog]"),
   );
+const recent: Element[] = [];
+function perches(except: Element | null): Element[] {
+  const seen = allPerches().filter((el) => el !== except && visibleTop(el.getBoundingClientRect()));
+  // somewhere new first: the last three spots only when there is nothing else
+  const fresh = seen.filter((el) => !recent.includes(el));
+  return fresh.length ? fresh : seen;
+}
+/** Picks a spot and remembers it, so it moves around the page instead of going back and forth. */
+function pickPerch(spots: Element[]): Element {
+  const el = spots[Math.floor(Math.random() * spots.length)]!;
+  recent.unshift(el);
+  recent.length = Math.min(recent.length, 3);
+  return el;
 }
 /** The page's spot for the avatar: the biggest one that is on screen. */
 function homeSpot(): Element | null {
@@ -313,8 +331,7 @@ function Walker({
       if (on?.edge === "home") {
         // leave the spot for a while, then come back on the next page
         const spots = perches(on.el);
-        if (spots.length && r < 0.7)
-          return hopTo(perchOn(spots[Math.floor(Math.random() * spots.length)]!, "top"), now);
+        if (spots.length && r < 0.7) return hopTo(perchOn(pickPerch(spots), "top"), now);
         return hopTo({ ground: st.x + rand(-80, 80) }, now);
       }
       if (on) {
@@ -327,8 +344,7 @@ function Walker({
         else if (r < 0.65) st.on = { ...on, edge: "hang", sit: false, walkTo: null };
         else if (r < 0.88) {
           const spots = perches(on.el);
-          if (spots.length)
-            hopTo(perchOn(spots[Math.floor(Math.random() * spots.length)]!, "top"), now);
+          if (spots.length) hopTo(perchOn(pickPerch(spots), "top"), now);
           else hopTo({ ground: st.x + rand(-60, 60) }, now);
           return;
         } else if (r < 0.95) {
@@ -341,8 +357,7 @@ function Walker({
       }
       // on the ground
       const spots = perches(null);
-      if (r < 0.5 && spots.length)
-        return hopTo(perchOn(spots[Math.floor(Math.random() * spots.length)]!, "top"), now);
+      if (r < 0.5 && spots.length) return hopTo(perchOn(pickPerch(spots), "top"), now);
       if (r < 0.62) {
         const home = homeSpot();
         if (home) return hopTo({ el: home, edge: "home", dx: 0, walkTo: null, sit: false }, now);
@@ -595,7 +610,7 @@ function Walker({
       if (st.mode === "drag") {
         feedback("drop");
         // dropped onto a card? stand on it
-        const spot = [...document.querySelectorAll("[data-pet-perch]")].find((p) => {
+        const spot = allPerches().find((p) => {
           const r = p.getBoundingClientRect();
           const feet = window.innerHeight - st.y;
           return (

@@ -13,6 +13,7 @@ import { normalizeReceiptText } from "./normalize";
 const row = (p: Partial<Alias> = {}): Alias => ({
   id: "a1",
   user_id: "u1",
+  household_id: "h1",
   raw_text: "H MILCH 1.5%",
   store: null,
   product_name: "Milk (UHT) 1.5%",

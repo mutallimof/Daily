@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { gym } from "@/features/gym/data";
 import { generatePlan } from "@/features/gym/ai.functions";
 import { cn } from "@/lib/utils";
+import { GOALS, MAX_GOALS, joinGoals, toggleGoal } from "@/features/social/progress";
 import { Logo } from "@/components/Logo";
 import { StylePicker } from "@/components/StylePicker";
 import { AvatarPicker } from "@/features/pet/AvatarPicker";
@@ -28,7 +29,6 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
   component: Onboarding,
 });
 
-const GOALS = ["Wider shoulders", "Stronger back", "Bigger arms", "Legs", "General fitness"];
 const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 
 function Chips({
@@ -68,7 +68,7 @@ function Onboarding() {
   const gen = useServerFn(generatePlan);
   const [height, setHeight] = useState("");
   const [weight, setWeight] = useState("");
-  const [goal, setGoal] = useState<string>(GOALS[0] ?? "");
+  const [goals, setGoals] = useState<string[]>([GOALS[0]]);
   const [perWeek, setPerWeek] = useState<number>(4);
   const [custom, setCustom] = useState("");
   const [level, setLevel] = useState<string>(LEVELS[1] ?? "");
@@ -81,7 +81,7 @@ function Onboarding() {
     await gym.saveProfile({
       height_cm: height ? Number(height) : null,
       weight_kg: weight ? Number(weight) : null,
-      goal,
+      goal: joinGoals(goals) || null,
       sessions_per_week: sessions,
       experience: level,
       onboarded,
@@ -144,8 +144,26 @@ function Onboarding() {
         </label>
       </div>
       <section className="space-y-2">
-        <p className="text-sm font-medium">Goal</p>
-        <Chips options={GOALS} value={goal} onChange={setGoal} />
+        <p className="text-sm font-medium">Goals</p>
+        <div className="flex flex-wrap gap-2">
+          {GOALS.map((g) => (
+            <button
+              type="button"
+              key={g}
+              onClick={() => setGoals((gs) => toggleGoal(gs, g))}
+              aria-pressed={goals.includes(g)}
+              className={cn(
+                "press h-11 rounded-full border px-4 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                goals.includes(g)
+                  ? "border-primary-ink bg-accent font-semibold text-accent-foreground"
+                  : "border-input bg-card",
+              )}
+            >
+              {g}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">Pick up to {MAX_GOALS}.</p>
       </section>
       <section className="space-y-2">
         <p className="text-sm font-medium">Sessions per week</p>

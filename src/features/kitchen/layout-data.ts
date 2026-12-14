@@ -55,7 +55,10 @@ export async function saveLayout(layout: Layout): Promise<void> {
   check(
     await supabase
       .from("kitchen_layouts")
-      .upsert({ user_id, layout: layout as unknown as Json, updated_at: new Date().toISOString() }),
+      .upsert(
+        { user_id, layout: layout as unknown as Json, updated_at: new Date().toISOString() },
+        { onConflict: "household_id" },
+      ),
   );
 }
 
@@ -126,9 +129,7 @@ async function upgradeOnce(user_id: string, saved: Layout): Promise<Layout> {
  */
 async function loadOrCreateLayout(): Promise<Layout> {
   const user_id = await uid();
-  const row = check(
-    await supabase.from("kitchen_layouts").select("layout").eq("user_id", user_id).maybeSingle(),
-  );
+  const row = check(await supabase.from("kitchen_layouts").select("layout").limit(1).maybeSingle());
   if (row) {
     const saved = readLayout(row.layout).layout;
     if (!saved) return DEFAULT_LAYOUT;

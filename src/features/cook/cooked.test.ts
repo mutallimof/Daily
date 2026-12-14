@@ -18,6 +18,7 @@ function log(p: Partial<CookedLog> = {}): CookedLog {
   return {
     id: `c${n}`,
     user_id: "u1",
+    household_id: "h1",
     recipe_id: null,
     title: "Rice and eggs",
     servings: 2,

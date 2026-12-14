@@ -31,6 +31,7 @@ export type Database = {
       };
       meal_plan: {
         Row: {
+          household_id: string;
           created_at: string;
           day: string;
           id: string;
@@ -43,6 +44,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           created_at?: string;
           day: string;
           id?: string;
@@ -55,6 +57,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           created_at?: string;
           day?: string;
           id?: string;
@@ -130,6 +133,7 @@ export type Database = {
       };
       product_aliases: {
         Row: {
+          household_id: string;
           category: string;
           created_at: string;
           default_location_kind: string | null;
@@ -143,6 +147,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           category?: string;
           created_at?: string;
           default_location_kind?: string | null;
@@ -156,6 +161,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           category?: string;
           created_at?: string;
           default_location_kind?: string | null;
@@ -172,6 +178,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          nickname: string | null;
           avatar_voxel: string | null;
           avatar_widgets: string | null;
           birthday: string | null;
@@ -185,6 +192,7 @@ export type Database = {
           weight_kg: number | null;
         };
         Insert: {
+          nickname?: string | null;
           avatar_voxel?: string | null;
           avatar_widgets?: string | null;
           birthday?: string | null;
@@ -198,6 +206,7 @@ export type Database = {
           weight_kg?: number | null;
         };
         Update: {
+          nickname?: string | null;
           avatar_voxel?: string | null;
           avatar_widgets?: string | null;
           birthday?: string | null;
@@ -214,6 +223,7 @@ export type Database = {
       };
       recipes: {
         Row: {
+          household_id: string;
           created_at: string;
           id: string;
           image_credit: string | null;
@@ -226,6 +236,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           created_at?: string;
           id?: string;
           image_credit?: string | null;
@@ -238,6 +249,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           created_at?: string;
           id?: string;
           image_credit?: string | null;
@@ -253,6 +265,7 @@ export type Database = {
       };
       recipe_ingredients: {
         Row: {
+          household_id: string;
           id: string;
           name: string;
           pantry_item_id: string | null;
@@ -263,6 +276,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           id?: string;
           name: string;
           pantry_item_id?: string | null;
@@ -273,6 +287,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           id?: string;
           name?: string;
           pantry_item_id?: string | null;
@@ -390,6 +405,7 @@ export type Database = {
       };
       cooked_log: {
         Row: {
+          household_id: string;
           carbs_g: number | null;
           cooked_at: string;
           fat_g: number | null;
@@ -406,6 +422,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           carbs_g?: number | null;
           cooked_at?: string;
           fat_g?: number | null;
@@ -422,6 +439,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           carbs_g?: number | null;
           cooked_at?: string;
           fat_g?: number | null;
@@ -439,8 +457,63 @@ export type Database = {
         };
         Relationships: [];
       };
+      households: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          invite_code: string;
+          name: string;
+        };
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invite_code?: string;
+          name?: string;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          invite_code?: string;
+          name?: string;
+        };
+        Relationships: [];
+      };
+      household_members: {
+        Row: { household_id: string; joined_at: string; role: string; user_id: string };
+        Insert: { household_id: string; joined_at?: string; role?: string; user_id: string };
+        Update: { household_id?: string; joined_at?: string; role?: string; user_id?: string };
+        Relationships: [];
+      };
+      friendships: {
+        Row: {
+          addressee: string;
+          created_at: string;
+          id: string;
+          requester: string;
+          status: string;
+        };
+        Insert: {
+          addressee: string;
+          created_at?: string;
+          id?: string;
+          requester: string;
+          status?: string;
+        };
+        Update: {
+          addressee?: string;
+          created_at?: string;
+          id?: string;
+          requester?: string;
+          status?: string;
+        };
+        Relationships: [];
+      };
       ingredient_nutrition: {
         Row: {
+          household_id: string;
           basis: string;
           carbs_g: number | null;
           fat_g: number | null;
@@ -452,6 +525,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           basis: string;
           carbs_g?: number | null;
           fat_g?: number | null;
@@ -463,6 +537,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           basis?: string;
           carbs_g?: number | null;
           fat_g?: number | null;
@@ -477,16 +552,19 @@ export type Database = {
       };
       kitchen_layouts: {
         Row: {
+          household_id: string;
           layout: Json;
           updated_at: string;
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           layout: Json;
           updated_at?: string;
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           layout?: Json;
           updated_at?: string;
           user_id?: string;
@@ -495,6 +573,7 @@ export type Database = {
       };
       kitchen_zones: {
         Row: {
+          household_id: string;
           created_at: string;
           height: number;
           id: string;
@@ -509,6 +588,7 @@ export type Database = {
           y: number;
         };
         Insert: {
+          household_id?: string;
           created_at?: string;
           height: number;
           id?: string;
@@ -523,6 +603,7 @@ export type Database = {
           y: number;
         };
         Update: {
+          household_id?: string;
           created_at?: string;
           height?: number;
           id?: string;
@@ -540,6 +621,7 @@ export type Database = {
       };
       pantry_log: {
         Row: {
+          household_id: string;
           at: string;
           id: string;
           kind: string;
@@ -549,6 +631,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           at?: string;
           id?: string;
           kind: string;
@@ -558,6 +641,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           at?: string;
           id?: string;
           kind?: string;
@@ -570,6 +654,7 @@ export type Database = {
       };
       pantry_items: {
         Row: {
+          household_id: string;
           added_at: string;
           category: string;
           expires_on: string | null;
@@ -584,6 +669,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           added_at?: string;
           category?: string;
           expires_on?: string | null;
@@ -598,6 +684,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           added_at?: string;
           category?: string;
           expires_on?: string | null;
@@ -615,18 +702,21 @@ export type Database = {
       };
       pantry_categories: {
         Row: {
+          household_id: string;
           created_at: string;
           key: string;
           label: string;
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           created_at?: string;
           key: string;
           label: string;
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           created_at?: string;
           key?: string;
           label?: string;
@@ -636,6 +726,7 @@ export type Database = {
       };
       pantry_locations: {
         Row: {
+          household_id: string;
           accepts: string[];
           created_at: string;
           id: string;
@@ -646,6 +737,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           accepts?: string[];
           created_at?: string;
           id?: string;
@@ -656,6 +748,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           accepts?: string[];
           created_at?: string;
           id?: string;
@@ -717,6 +810,7 @@ export type Database = {
       };
       shopping_list: {
         Row: {
+          household_id: string;
           created_at: string;
           done: boolean;
           id: string;
@@ -726,6 +820,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          household_id?: string;
           created_at?: string;
           done?: boolean;
           id?: string;
@@ -735,6 +830,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
+          household_id?: string;
           created_at?: string;
           done?: boolean;
           id?: string;
@@ -864,6 +960,15 @@ export type Database = {
       seed_example_plan: { Args: never; Returns: undefined };
       undo_cook: { Args: { p_log_id: string }; Returns: undefined };
       use_ai: { Args: { p_kind: string }; Returns: boolean };
+      my_progress: { Args: never; Returns: Json };
+      friend_cards: { Args: never; Returns: Json };
+      request_friend: { Args: { p_nickname: string }; Returns: string };
+      accept_friend: { Args: { p_id: string }; Returns: undefined };
+      household_info: { Args: never; Returns: Json };
+      join_household: { Args: { p_code: string }; Returns: string };
+      leave_household: { Args: never; Returns: string };
+      new_invite_code: { Args: never; Returns: string };
+      rename_household: { Args: { p_name: string }; Returns: undefined };
     };
     Enums: {
       [_ in never]: never;

@@ -9,6 +9,7 @@ export function item(p: Partial<PantryItem> = {}): PantryItem {
   return {
     id: `i${n}`,
     user_id: "u1",
+    household_id: "h1",
     name: "Milk",
     quantity: 1,
     unit: "l",
@@ -28,6 +29,7 @@ export function loc(p: Partial<PantryLocation> = {}): PantryLocation {
   return {
     id: `l${n}`,
     user_id: "u1",
+    household_id: "h1",
     name: "Fridge",
     kind: "fridge",
     parent_id: null,
@@ -43,6 +45,7 @@ export function alias(raw_text: string, product_name: string, p: Partial<Alias> 
   return {
     id: `a${n}`,
     user_id: "u1",
+    household_id: "h1",
     raw_text,
     store: null,
     product_name,
