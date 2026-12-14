@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { Dumbbell, House, LogOut, ShoppingBasket, User } from "lucide-react";
+import { CalendarDays, Dumbbell, House, LogOut, ShoppingBasket, User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { planQuery, profileQuery, type Session } from "@/features/gym/data";
 import { clearPlanCache, readPlanCache, writePlanCache } from "@/lib/plan-cache";
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/_authenticated/_shell")({
 const NAV = [
   { to: "/home", label: "Home", icon: House },
   { to: "/gym", label: "Gym", icon: Dumbbell },
+  { to: "/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/pantry", label: "Pantry", icon: ShoppingBasket },
   { to: "/profile", label: "Profile", icon: User },
 ] as const;
@@ -121,6 +122,11 @@ function Shell() {
         </button>
       </aside>
 
+      {/* Behind the phone's clock and battery: content scrolls under this strip, not under the status bar. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-background/90 backdrop-blur"
+      />
       <main className="min-w-0 flex-1 pb-[calc(var(--dock)+2.5rem+env(safe-area-inset-bottom))] md:pb-10">
         <div className="mx-auto max-w-5xl px-4 pt-[calc(1.25rem+env(safe-area-inset-top))] sm:px-8 sm:pt-[calc(2rem+env(safe-area-inset-top))]">
           {user.is_anonymous && (
@@ -143,10 +149,10 @@ function Shell() {
         </div>
       </main>
 
-      {/* The dock: floats over the page, one thumb reaches all four. */}
+      {/* The dock: floats over the page, one thumb reaches all five. */}
       <nav
         aria-label="Main"
-        className="dock fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid h-16 max-w-md grid-cols-4 rounded-full border-0 bg-secondary/95 px-1.5 shadow-pop backdrop-blur md:hidden"
+        className="dock fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid h-16 max-w-md grid-cols-5 rounded-full border-0 bg-secondary/95 px-1.5 shadow-pop backdrop-blur md:hidden"
       >
         {NAV.map(({ to, label, icon: Icon }) => (
           <Link

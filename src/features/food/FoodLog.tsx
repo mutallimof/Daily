@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { Loading, QueryError } from "@/components/states";
 import { useSkin } from "@/lib/skins";
 import { feedback } from "@/lib/feedback";
-import { profileQuery } from "@/features/gym/data";
+import { bodyWeightQuery, profileQuery } from "@/features/gym/data";
+import { changeOf } from "@/features/gym/body";
 import { cookedQuery, mealPlanQuery, nutritionQuery, recipesQuery } from "@/features/cook/data";
 import { toNutritionRows, recipeNutrition, type Amounts } from "@/features/cook/nutrition";
 import { groupByRecipe, toDrafts } from "@/features/cook/recipes";
@@ -74,6 +75,7 @@ export function FoodLog() {
   const log = useQuery(foodLogQuery);
   const cooked = useQuery(cookedQuery);
   const plans = useQuery(mealPlanQuery);
+  const weighIns = useQuery(bodyWeightQuery);
   const { facts } = useRecipeFacts();
   const invalidate = useInvalidateFood();
 
@@ -96,7 +98,14 @@ export function FoodLog() {
   const me = profile.data?.id ?? null;
   const entries = entriesForDay(log.data ?? [], cooked.data ?? [], me, day);
   const totals = sumEntries(entries);
-  const targets = targetsOf(profile.data, plannerGoal());
+  // targets come from lean mass once there is a body scan
+  const forTargets = profile.data
+    ? {
+        ...profile.data,
+        body_fat_pct: changeOf(weighIns.data ?? [], "body_fat_pct")?.value ?? null,
+      }
+    : null;
+  const targets = targetsOf(forTargets, plannerGoal());
   const open = openPlans((plans.data ?? []) as MealPlanLike[], entries, day);
   const isToday = dayKey(day) === dayKey(now);
 
@@ -172,7 +181,7 @@ export function FoodLog() {
       {editTargets && me && (
         <TargetsDialog
           userId={me}
-          profile={profile.data ?? null}
+          profile={forTargets}
           fallbackKcal={plannerGoal()}
           onClose={() => setEditTargets(false)}
         />

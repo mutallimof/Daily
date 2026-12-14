@@ -4,7 +4,7 @@ export const Route = createFileRoute("/_authenticated/_shell/gym")({
   head: () => ({
     meta: [
       { title: "Gym — Daily" },
-      { name: "description", content: "Your gym plan, week and month." },
+      { name: "description", content: "Your gym plan and exercise library." },
     ],
   }),
   component: GymLayout,
@@ -12,8 +12,7 @@ export const Route = createFileRoute("/_authenticated/_shell/gym")({
 
 const TABS = [
   { to: "/gym", label: "Plan", exact: true },
-  { to: "/gym/week", label: "Week", exact: false },
-  { to: "/gym/month", label: "Month", exact: false },
+  { to: "/calendar", label: "Calendar", exact: false },
   { to: "/gym/library", label: "Library", exact: false },
 ] as const;
 

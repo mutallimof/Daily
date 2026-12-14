@@ -1,5 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, TablesUpdate } from "@/integrations/supabase/types";
+import { estimateWeight, toHistory, type Estimate } from "./estimate";
+import { parseRepRange } from "./progress";
+import {
+  CATEGORY_LABEL,
+  isCategory,
+  occurrences,
+  REPEATS,
+  type Repeat,
+} from "@/features/calendar/model";
 
 type DB = SupabaseClient<Database>;
 type Args = Record<string, unknown>;
@@ -35,12 +44,13 @@ export const TOOL_DEFS = [
   {
     name: "swap_exercise",
     description:
-      "Swap the exercise of a session item for another library exercise, keeping sets/reps/weight.",
+      "Swap the exercise of a session item for another library exercise, keeping sets/reps. The weight is re-estimated from the user's workouts (the result says how).",
     parameters: obj({ id: str, exercise_id: str }, ["id", "exercise_id"]),
   },
   {
     name: "add_exercise",
-    description: "Add a library exercise to a session.",
+    description:
+      "Add a library exercise to a session. Leave weight_kg out: it is estimated from the user's logged workouts (the result says how, and a 'rough' guess means: tell the user to do one light test set first).",
     parameters: obj(
       { session_id: str, exercise_id: str, sets: int, reps: str, weight_kg: num, weight_note: str },
       ["session_id", "exercise_id"],
@@ -100,6 +110,29 @@ export const TOOL_DEFS = [
       experience: str,
     }),
   },
+  {
+    name: "get_calendar",
+    description:
+      "Read the user's calendar for up to 31 days: their own entries (work, meetings, study, university, friends, reservations, flights, rides, notes), entries their kitchen shared, scheduled and done workouts, planned meals. Use it before planning so workouts and meals fit around fixed plans.",
+    parameters: obj({ from: str, to: str }, ["from", "to"]),
+  },
+  {
+    name: "add_calendar_event",
+    description:
+      "Add an entry to the user's calendar, only when they asked for it. category: work, meeting, study, university, friends, reservation, flight, ride, note or other. Times HH:MM (optional), repeat none/weekdays/weekly.",
+    parameters: obj(
+      {
+        category: str,
+        title: str,
+        date: str,
+        start_time: str,
+        end_time: str,
+        repeat: str,
+        note: str,
+      },
+      ["category", "title", "date"],
+    ),
+  },
 ].map((t) => ({ type: "function" as const, ...t, strict: false }));
 
 // Tool arguments come from the model, so every value is checked before it reaches the database.
@@ -123,6 +156,40 @@ const strList = (a: Args, k: string): string[] => {
 type Defined<T> = { [K in keyof T]?: Exclude<T[K], undefined> };
 const compact = <T extends object>(o: T): Defined<T> =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Defined<T>;
+
+/** A starting weight for an exercise from the user's own logged workouts (see estimate.ts). */
+export async function estimateOnServer(
+  db: DB,
+  exerciseId: string,
+  reps: string,
+): Promise<Estimate | null> {
+  const [lib, logs] = await Promise.all([
+    db.from("exercises").select("id,name,family,equipment,muscle_group"),
+    db
+      .from("workout_logs")
+      .select("id,finished_at")
+      .order("finished_at", { ascending: false })
+      .limit(200),
+  ]);
+  const ids = (logs.data ?? []).map((l) => l.id);
+  if (!lib.data || !ids.length) return null;
+  const sets = await db
+    .from("workout_sets")
+    .select("exercise_id,log_id,weight_kg,reps,done")
+    .in("log_id", ids)
+    .eq("done", true);
+  const dates = new Map((logs.data ?? []).map((l) => [l.id, l.finished_at.slice(0, 10)]));
+  const target = lib.data.find((e) => e.id === exerciseId);
+  if (!target) return null;
+  return estimateWeight(
+    target,
+    parseRepRange(reps)?.min ?? 8,
+    toHistory(sets.data ?? [], dates),
+    lib.data,
+  );
+}
+
+const estimateNote = (e: Estimate | null) => (e?.kind === "rough" ? "(test set first)" : null);
 
 export async function runTool(db: DB, userId: string, name: string, a: Args): Promise<unknown> {
   const s = (k: string) => optStr(a, k) ?? "";
@@ -181,30 +248,53 @@ export async function runTool(db: DB, userId: string, name: string, a: Args): Pr
       return { ok: true };
     }
     case "swap_exercise": {
+      const { data: item } = await db
+        .from("session_exercises")
+        .select("reps")
+        .eq("id", s("id"))
+        .maybeSingle();
+      const est = await estimateOnServer(db, s("exercise_id"), item?.reps ?? "8-12");
       const { error } = await db
         .from("session_exercises")
-        .update({ exercise_id: s("exercise_id") })
+        .update({
+          exercise_id: s("exercise_id"),
+          weight_kg: est?.weight ?? null,
+          weight_note: estimateNote(est),
+        })
         .eq("id", s("id"));
       fail(error);
-      return { ok: true };
+      return {
+        ok: true,
+        weight_kg: est?.weight ?? null,
+        weight_from: est?.basis ?? "no history: start light",
+      };
     }
     case "add_exercise": {
       const { count } = await db
         .from("session_exercises")
         .select("id", { count: "exact", head: true })
         .eq("session_id", s("session_id"));
+      const reps = optStr(a, "reps") ?? "8-12";
+      const given = optNum(a, "weight_kg");
+      const est = given === undefined ? await estimateOnServer(db, s("exercise_id"), reps) : null;
       const { error } = await db.from("session_exercises").insert({
         user_id: userId,
         session_id: s("session_id"),
         exercise_id: s("exercise_id"),
         sets: optInt(a, "sets") ?? 3,
-        reps: optStr(a, "reps") ?? "8-12",
-        weight_kg: optNum(a, "weight_kg") ?? null,
-        weight_note: optStr(a, "weight_note") ?? null,
+        reps,
+        weight_kg: given ?? est?.weight ?? null,
+        weight_note: optStr(a, "weight_note") ?? estimateNote(est),
         position: count ?? 0,
       });
       fail(error);
-      return { ok: true };
+      return given !== undefined
+        ? { ok: true }
+        : {
+            ok: true,
+            weight_kg: est?.weight ?? null,
+            weight_from: est?.basis ?? "no history: start light",
+          };
     }
     case "remove_item": {
       const { error } = await db.from("session_exercises").delete().eq("id", s("id"));
@@ -264,6 +354,93 @@ export async function runTool(db: DB, userId: string, name: string, a: Args): Pr
     }
     case "unschedule": {
       const { error } = await db.from("scheduled_sessions").delete().eq("id", s("scheduled_id"));
+      fail(error);
+      return { ok: true };
+    }
+    case "get_calendar": {
+      const from = s("from");
+      const to = s("to");
+      const dayRe = /^\d{4}-\d{2}-\d{2}$/;
+      if (!dayRe.test(from) || !dayRe.test(to) || to < from)
+        throw new Error("from and to must be YYYY-MM-DD");
+      const span = (new Date(to).getTime() - new Date(from).getTime()) / 864e5;
+      if (span > 31) throw new Error("At most 31 days at a time");
+      const [ev, sch, sess, meals, logs] = await Promise.all([
+        db
+          .from("calendar_events")
+          .select("*")
+          .lte("date", to)
+          .or(`date.gte.${from},repeat.neq.none`),
+        db
+          .from("scheduled_sessions")
+          .select("id,date,session_id")
+          .gte("date", from)
+          .lte("date", to),
+        db.from("sessions").select("id,name"),
+        db
+          .from("meal_plan")
+          .select("id,day,slot,title,people,cook_user_id")
+          .gte("day", from)
+          .lte("day", to),
+        db
+          .from("workout_logs")
+          .select("session_name,finished_at")
+          .gte("finished_at", `${from}T00:00:00`)
+          .lte("finished_at", `${to}T23:59:59`),
+      ]);
+      const names = new Map((sess.data ?? []).map((x) => [x.id, x.name]));
+      return {
+        entries: (ev.data ?? []).flatMap((e) =>
+          occurrences(e, from, to).map((date) => ({
+            date,
+            category: e.category,
+            title: e.title,
+            from: e.start_time?.slice(0, 5) ?? null,
+            to: e.end_time?.slice(0, 5) ?? null,
+            mine: e.user_id === userId,
+          })),
+        ),
+        workouts_scheduled: (sch.data ?? []).map((x) => ({
+          scheduled_id: x.id,
+          date: x.date,
+          session_id: x.session_id,
+          name: names.get(x.session_id) ?? "?",
+        })),
+        workouts_done: (logs.data ?? []).map((l) => ({
+          date: l.finished_at.slice(0, 10),
+          name: l.session_name,
+        })),
+        meals_planned: (meals.data ?? []).map((m) => ({
+          date: m.day,
+          slot: m.slot,
+          title: m.title,
+          people: m.people,
+          cook_is_user: m.cook_user_id === userId,
+        })),
+      };
+    }
+    case "add_calendar_event": {
+      const category = s("category");
+      if (!isCategory(category))
+        throw new Error(`category must be one of: ${Object.keys(CATEGORY_LABEL).join(", ")}`);
+      const repeat = (optStr(a, "repeat") ?? "none") as Repeat;
+      if (!(REPEATS as readonly string[]).includes(repeat))
+        throw new Error("repeat must be none, weekdays or weekly");
+      const time = (k: string) => {
+        const v = optStr(a, k);
+        if (v && !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw new Error(`${k} must be HH:MM`);
+        return v ?? null;
+      };
+      const { error } = await db.from("calendar_events").insert({
+        user_id: userId,
+        category,
+        title: s("title").slice(0, 200),
+        date: s("date"),
+        start_time: time("start_time"),
+        end_time: time("end_time"),
+        repeat,
+        note: optStr(a, "note")?.slice(0, 1000) ?? null,
+      });
       fail(error);
       return { ok: true };
     }

@@ -92,7 +92,7 @@ export function ChatPanel() {
 
       {open && (
         <div className="fixed inset-0 z-50 flex flex-col bg-background md:inset-y-0 md:left-auto md:right-0 md:w-[400px] md:border-l md:shadow-xl">
-          <header className="flex h-14 items-center justify-between border-b px-4">
+          <header className="flex h-[calc(3.5rem+env(safe-area-inset-top))] items-center justify-between border-b px-4 pt-[env(safe-area-inset-top)] md:h-14 md:pt-0">
             <div className="flex items-center gap-2 font-semibold">
               <span className="h-2.5 w-2.5 rounded-full bg-primary" /> Coach
             </div>

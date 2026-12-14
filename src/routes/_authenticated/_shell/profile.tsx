@@ -19,6 +19,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { bodyWeightQuery, gym, profileQuery, useInvalidateGym } from "@/features/gym/data";
 import { toISO } from "@/features/gym/dates";
 import { parseProfileForm } from "@/features/gym/profile";
+import { BodyScanCard } from "@/features/gym/BodyScan";
+import { scanValue } from "@/features/gym/body";
 import { cn } from "@/lib/utils";
 import { StylePicker } from "@/components/StylePicker";
 import { ProfileHero, displayName } from "@/features/skins/ProfileHero";
@@ -139,6 +141,7 @@ function BodyWeight() {
   const invalidate = useInvalidateGym();
   const [date, setDate] = useState(() => toISO(new Date()));
   const [kg, setKg] = useState("");
+  const [scan, setScan] = useState({ fat: "", muscle: "", water: "" });
 
   async function add() {
     const value = Number(kg.replace(",", "."));
@@ -146,11 +149,26 @@ function BodyWeight() {
       toast.error("Enter a weight in kg");
       return;
     }
+    const fat = scanValue(scan.fat, 2, 70);
+    const muscle = scanValue(scan.muscle, 5, 150);
+    const water = scanValue(scan.water, 20, 80);
+    if (fat === "bad") return void toast.error("Body fat must be 2 to 70 %");
+    if (muscle === "bad" || (muscle !== null && muscle >= value))
+      return void toast.error("Muscle mass must be 5 to 150 kg, and less than your weight");
+    if (water === "bad") return void toast.error("Body water must be 20 to 80 %");
     try {
-      await gym.saveBodyWeight(date, value);
+      await gym.saveBodyWeight(date, value, {
+        body_fat_pct: fat,
+        muscle_kg: muscle,
+        water_pct: water,
+      });
+      // a scan done: the next one goes back to the automatic date
+      if (fat !== null || muscle !== null || water !== null)
+        await gym.saveProfile({ next_measure_on: null });
       if (!data.some((d) => d.date > date)) await gym.saveProfile({ weight_kg: value });
       await invalidate();
       setKg("");
+      setScan({ fat: "", muscle: "", water: "" });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not save");
     }
@@ -193,7 +211,33 @@ function BodyWeight() {
         <Button className="h-11 px-5" onClick={add}>
           Add
         </Button>
+        <details className="col-span-3 text-sm">
+          <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">
+            From a body scan (optional)
+          </summary>
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                ["fat", "Body fat %"],
+                ["muscle", "Muscle kg"],
+                ["water", "Water %"],
+              ] as const
+            ).map(([k, label]) => (
+              <label key={k} className="min-w-0 space-y-1 text-xs text-muted-foreground">
+                {label}
+                <Input
+                  className="h-11"
+                  inputMode="decimal"
+                  value={scan[k]}
+                  onChange={(e) => setScan((x) => ({ ...x, [k]: e.target.value }))}
+                />
+              </label>
+            ))}
+          </div>
+        </details>
       </div>
+
+      <BodyScanCard logs={data} />
 
       {isLoading ? (
         <Loading rows={1} className="h-56" />

@@ -8,6 +8,54 @@ export type Database = {
   };
   public: {
     Tables: {
+      calendar_events: {
+        Row: {
+          category: string;
+          created_at: string;
+          date: string;
+          end_time: string | null;
+          household_id: string | null;
+          id: string;
+          note: string | null;
+          repeat: string;
+          repeat_until: string | null;
+          shared: boolean;
+          start_time: string | null;
+          title: string;
+          user_id: string;
+        };
+        Insert: {
+          category: string;
+          created_at?: string;
+          date: string;
+          end_time?: string | null;
+          household_id?: string | null;
+          id?: string;
+          note?: string | null;
+          repeat?: string;
+          repeat_until?: string | null;
+          shared?: boolean;
+          start_time?: string | null;
+          title: string;
+          user_id?: string;
+        };
+        Update: {
+          category?: string;
+          created_at?: string;
+          date?: string;
+          end_time?: string | null;
+          household_id?: string | null;
+          id?: string;
+          note?: string | null;
+          repeat?: string;
+          repeat_until?: string | null;
+          shared?: boolean;
+          start_time?: string | null;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       ai_cache: {
         Row: {
           created_at: string;
@@ -42,6 +90,7 @@ export type Database = {
           slot: string;
           title: string;
           user_id: string;
+          cook_user_id: string | null;
         };
         Insert: {
           household_id?: string;
@@ -55,6 +104,7 @@ export type Database = {
           slot: string;
           title: string;
           user_id?: string;
+          cook_user_id?: string | null;
         };
         Update: {
           household_id?: string;
@@ -68,6 +118,7 @@ export type Database = {
           slot?: string;
           title?: string;
           user_id?: string;
+          cook_user_id?: string | null;
         };
         Relationships: [];
       };
@@ -194,6 +245,8 @@ export type Database = {
           fat_target_g: number | null;
           kcal_target: number | null;
           protein_target_g: number | null;
+          measure_every_days: number;
+          next_measure_on: string | null;
         };
         Insert: {
           nickname?: string | null;
@@ -212,6 +265,8 @@ export type Database = {
           fat_target_g?: number | null;
           kcal_target?: number | null;
           protein_target_g?: number | null;
+          measure_every_days?: number;
+          next_measure_on?: string | null;
         };
         Update: {
           nickname?: string | null;
@@ -230,6 +285,8 @@ export type Database = {
           fat_target_g?: number | null;
           kcal_target?: number | null;
           protein_target_g?: number | null;
+          measure_every_days?: number;
+          next_measure_on?: string | null;
         };
         Relationships: [];
       };
@@ -917,6 +974,9 @@ export type Database = {
           id: string;
           user_id: string;
           weight_kg: number;
+          body_fat_pct: number | null;
+          muscle_kg: number | null;
+          water_pct: number | null;
         };
         Insert: {
           created_at?: string;
@@ -924,6 +984,9 @@ export type Database = {
           id?: string;
           user_id?: string;
           weight_kg: number;
+          body_fat_pct?: number | null;
+          muscle_kg?: number | null;
+          water_pct?: number | null;
         };
         Update: {
           created_at?: string;
@@ -931,6 +994,9 @@ export type Database = {
           id?: string;
           user_id?: string;
           weight_kg?: number;
+          body_fat_pct?: number | null;
+          muscle_kg?: number | null;
+          water_pct?: number | null;
         };
         Relationships: [];
       };

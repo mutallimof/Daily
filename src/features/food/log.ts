@@ -168,6 +168,9 @@ export type Targets = Macros & {
 
 export type TargetProfile = {
   weight_kg?: number | null;
+  /** From the latest body scan; with it, energy comes from lean mass (Katch-McArdle). */
+  body_fat_pct?: number | null;
+  sessions_per_week?: number | null;
   goal?: string | null;
   kcal_target?: number | null;
   protein_target_g?: number | null;
@@ -189,13 +192,34 @@ export function macrosFor(kcal: number, weightKg?: number | null): Macros {
   return { kcal, protein_g, carbs_g, fat_g };
 }
 
+/** Activity factor from training days a week (the usual 1.375 / 1.55 / 1.725 steps). */
+export function activityFactor(sessionsPerWeek: number | null | undefined): number {
+  const n = sessionsPerWeek ?? 3;
+  if (n <= 2) return 1.375;
+  if (n <= 5) return 1.55;
+  return 1.725;
+}
+
 /**
- * A starting point, not advice: about 30 kcal per kg of body weight (2,000 without a weight), rounded to 50. It is
+ * Energy from lean mass: resting energy = 370 + 21.6 × lean kg (Katch-McArdle), times the activity factor. Null without
+ * a weight and a body-fat reading.
+ */
+export function leanMassKcal(p: TargetProfile): number | null {
+  const w = p.weight_kg;
+  const bf = p.body_fat_pct;
+  if (!w || w < 30 || w > 300 || bf == null || bf < 2 || bf > 70) return null;
+  const lean = w * (1 - bf / 100);
+  return (370 + 21.6 * lean) * activityFactor(p.sessions_per_week);
+}
+
+/**
+ * A starting point, not advice, rounded to 50 and kept between 1,400 and 4,000. With a body scan: from lean mass and
+ * training days (see `leanMassKcal`). Without: about 30 kcal per kg of body weight (2,000 without a weight). It is
  * clearly labelled as a suggestion in the app and can be changed.
  */
 export function suggestTargets(p: TargetProfile, fallbackKcal = DEFAULT_KCAL): Macros {
   const w = p.weight_kg && p.weight_kg >= 30 && p.weight_kg <= 300 ? p.weight_kg : null;
-  const raw = w ? w * 30 : fallbackKcal;
+  const raw = leanMassKcal(p) ?? (w ? w * 30 : fallbackKcal);
   const kcal = Math.min(4000, Math.max(1400, round(raw, 50)));
   return macrosFor(kcal, w);
 }

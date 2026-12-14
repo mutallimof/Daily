@@ -17,6 +17,7 @@ import { Route as DesignRouteImport } from './routes/design'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedShellRouteImport } from './routes/_authenticated/_shell'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedShellCalendarRouteImport } from './routes/_authenticated/_shell/calendar'
 import { Route as AuthenticatedShellGymRouteImport } from './routes/_authenticated/_shell/gym'
 import { Route as AuthenticatedShellHomeRouteImport } from './routes/_authenticated/_shell/home'
 import { Route as AuthenticatedShellPantryRouteImport } from './routes/_authenticated/_shell/pantry'
@@ -72,6 +73,12 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedShellCalendarRoute =
+  AuthenticatedShellCalendarRouteImport.update({
+    id: '/calendar',
+    path: '/calendar',
+    getParentRoute: () => AuthenticatedShellRoute,
+  } as any)
 const AuthenticatedShellGymRoute = AuthenticatedShellGymRouteImport.update({
   id: '/gym',
   path: '/gym',
@@ -174,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/design': typeof DesignRoute
   '/reset-password': typeof ResetPasswordRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/calendar': typeof AuthenticatedShellCalendarRoute
   '/gym': typeof AuthenticatedShellGymRouteWithChildren
   '/home': typeof AuthenticatedShellHomeRoute
   '/pantry': typeof AuthenticatedShellPantryRouteWithChildren
@@ -198,6 +206,7 @@ export interface FileRoutesByTo {
   '/design': typeof DesignRoute
   '/reset-password': typeof ResetPasswordRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/calendar': typeof AuthenticatedShellCalendarRoute
   '/home': typeof AuthenticatedShellHomeRoute
   '/profile': typeof AuthenticatedShellProfileRoute
   '/gym/library': typeof AuthenticatedShellGymLibraryRoute
@@ -223,6 +232,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/_shell': typeof AuthenticatedShellRouteWithChildren
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/_shell/calendar': typeof AuthenticatedShellCalendarRoute
   '/_authenticated/_shell/gym': typeof AuthenticatedShellGymRouteWithChildren
   '/_authenticated/_shell/home': typeof AuthenticatedShellHomeRoute
   '/_authenticated/_shell/pantry': typeof AuthenticatedShellPantryRouteWithChildren
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/design'
     | '/reset-password'
     | '/onboarding'
+    | '/calendar'
     | '/gym'
     | '/home'
     | '/pantry'
@@ -273,6 +284,7 @@ export interface FileRouteTypes {
     | '/design'
     | '/reset-password'
     | '/onboarding'
+    | '/calendar'
     | '/home'
     | '/profile'
     | '/gym/library'
@@ -297,6 +309,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/_shell'
     | '/_authenticated/onboarding'
+    | '/_authenticated/_shell/calendar'
     | '/_authenticated/_shell/gym'
     | '/_authenticated/_shell/home'
     | '/_authenticated/_shell/pantry'
@@ -381,6 +394,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/onboarding'
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/_shell/calendar': {
+      id: '/_authenticated/_shell/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof AuthenticatedShellCalendarRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
     }
     '/_authenticated/_shell/gym': {
       id: '/_authenticated/_shell/gym'
@@ -546,6 +566,7 @@ const AuthenticatedShellPantryRouteWithChildren =
   )
 
 interface AuthenticatedShellRouteChildren {
+  AuthenticatedShellCalendarRoute: typeof AuthenticatedShellCalendarRoute
   AuthenticatedShellGymRoute: typeof AuthenticatedShellGymRouteWithChildren
   AuthenticatedShellHomeRoute: typeof AuthenticatedShellHomeRoute
   AuthenticatedShellPantryRoute: typeof AuthenticatedShellPantryRouteWithChildren
@@ -553,6 +574,7 @@ interface AuthenticatedShellRouteChildren {
 }
 
 const AuthenticatedShellRouteChildren: AuthenticatedShellRouteChildren = {
+  AuthenticatedShellCalendarRoute: AuthenticatedShellCalendarRoute,
   AuthenticatedShellGymRoute: AuthenticatedShellGymRouteWithChildren,
   AuthenticatedShellHomeRoute: AuthenticatedShellHomeRoute,
   AuthenticatedShellPantryRoute: AuthenticatedShellPantryRouteWithChildren,

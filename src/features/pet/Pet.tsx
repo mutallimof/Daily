@@ -74,10 +74,20 @@ function markShown(id: string) {
 }
 
 const isMobile = () => window.innerWidth < 768;
+/**
+ * Where the avatar's feet go: on top of the dock, or on top of a bar that floats above it (an element marked
+ * data-pet-floor, like the workout's Finish bar), so it never stands in front of the buttons.
+ */
 function ground(): number {
-  if (!isMobile()) return 4;
-  const top = document.querySelector('nav[aria-label="Main"]')?.getBoundingClientRect().top;
-  return top ? Math.max(0, window.innerHeight - top - 6) : 76;
+  const floors = [...document.querySelectorAll("[data-pet-floor]")]
+    .map((el) => el.getBoundingClientRect())
+    .filter((r) => r.width > 0 && r.height > 0 && r.top > window.innerHeight / 2)
+    .map((r) => r.top);
+  if (!isMobile())
+    return floors.length ? Math.max(4, window.innerHeight - Math.min(...floors) - 6) : 4;
+  const dock = document.querySelector('nav[aria-label="Main"]')?.getBoundingClientRect().top;
+  const top = Math.min(...floors, ...(dock ? [dock] : []));
+  return Number.isFinite(top) ? Math.max(0, window.innerHeight - top - 6) : 76;
 }
 function tabX(): number | null {
   if (!isMobile()) return null;

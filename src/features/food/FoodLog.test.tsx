@@ -11,6 +11,7 @@ let foodRows: FoodRow[] = [];
 let cookedRows: CookedLog[] = [];
 let profile: Record<string, unknown> = {};
 let plans: Record<string, unknown>[] = [];
+let weighIns: Record<string, unknown>[] = [];
 
 const add = vi.fn(async (_: unknown) => {});
 const remove = vi.fn(async (_: string) => {});
@@ -27,6 +28,7 @@ vi.mock("./data", () => ({
 }));
 vi.mock("@/features/gym/data", () => ({
   profileQuery: { queryKey: ["gym", "profile"], queryFn: async () => profile },
+  bodyWeightQuery: { queryKey: ["gym", "body-weight"], queryFn: async () => weighIns },
 }));
 vi.mock("@/features/cook/data", () => ({
   cookedQuery: { queryKey: ["cook", "cooked"], queryFn: async () => cookedRows },
@@ -203,6 +205,15 @@ describe.each(["widgets", "voxel"] as const)("Food log in %s", (skin) => {
       protein_g: null,
     });
   });
+});
+
+it("suggests targets from lean mass after a body scan", async () => {
+  setSkin("widgets");
+  profile = { id: ME, weight_kg: 67.8, sessions_per_week: 4 };
+  weighIns = [{ id: "w1", date: "2026-12-14", weight_kg: 67.8, body_fat_pct: 12.8 }];
+  show();
+  expect(await screen.findByText(/Suggested 2,550 kcal/)).toBeTruthy();
+  weighIns = [];
 });
 
 it("suggests targets when none are set", async () => {

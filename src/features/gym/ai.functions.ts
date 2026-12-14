@@ -55,6 +55,8 @@ Rules:
 - For time limits (e.g. 45 minutes) trim sets or exercises sensibly.
 - For goal changes, adjust the plan with real edits (add/swap/update) and update_profile goal.
 - If a request is ambiguous (e.g. exercise appears in several sessions and it matters), ask one short question instead of guessing. Same weight change across all sessions is fine without asking.
+- Calendar: call get_calendar before planning workouts on dates, and keep workouts off days or times that are already busy. Add calendar entries only when the user asks.
+- New exercises get a starting weight estimated from the user's logged workouts. Say where it came from in a few words; a "rough" one means: do one light test set first.
 - After changes, reply with ONE short sentence confirming what changed. No tips, no extra text.`;
 
     const messages: ChatMessage[] = [
@@ -93,7 +95,7 @@ Rules:
           } else {
             try {
               result = await runTool(supabase, userId, c.function.name, args);
-              if (c.function.name !== "get_plan" && c.function.name !== "search_exercises")
+              if (!["get_plan", "search_exercises", "get_calendar"].includes(c.function.name))
                 changed = true;
             } catch (e) {
               result = { error: e instanceof Error ? e.message : String(e) };

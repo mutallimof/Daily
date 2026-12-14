@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { draftFromPlan, estimateMinutes, setRowsFromDraft, suggestNext } from "./workout";
+import {
+  canResume,
+  draftFromPlan,
+  estimateMinutes,
+  extraExercise,
+  setRowsFromDraft,
+  suggestNext,
+  withSetAdded,
+  withSetRemoved,
+} from "./workout";
 
 const item = (o: Record<string, unknown> = {}) => ({
   id: "i1",
@@ -71,5 +80,68 @@ describe("suggestNext", () => {
   });
   it("returns null without sessions", () => {
     expect(suggestNext([], [{ session_id: "a" }])).toBeNull();
+  });
+});
+
+describe("changing a workout while it runs", () => {
+  const plan = draftFromPlan([
+    {
+      id: "i1",
+      exercise_id: "e1",
+      sets: 2,
+      reps: "8-12",
+      weight_kg: 40,
+      exercise: { name: "Lat pulldown" },
+    },
+    {
+      id: "i2",
+      exercise_id: "e2",
+      sets: 3,
+      reps: "10",
+      weight_kg: null,
+      exercise: { name: "Shrug" },
+    },
+  ]);
+
+  it("adds an exercise with the estimated weight", () => {
+    const ex = extraExercise({ id: "e3", name: "Cable row" }, 35, "abc");
+    expect(ex).toMatchObject({
+      itemId: "extra:abc",
+      exerciseId: "e3",
+      plannedReps: "8-12",
+      plannedWeight: 35,
+    });
+    expect(ex.sets).toEqual([
+      { done: false, reps: "8", weight: "35" },
+      { done: false, reps: "8", weight: "35" },
+      { done: false, reps: "8", weight: "35" },
+    ]);
+    expect(extraExercise({ id: "e3", name: "Cable row" }, null).sets[0]!.weight).toBe("");
+  });
+
+  it("adds a set like the last one and keeps at least one", () => {
+    const one = { ...plan[0]!, sets: [{ done: true, reps: "12", weight: "45" }] };
+    expect(withSetAdded(one).sets[1]).toEqual({ done: false, reps: "12", weight: "45" });
+    expect(withSetRemoved(one).sets).toHaveLength(1);
+    expect(withSetRemoved(withSetAdded(one)).sets).toHaveLength(1);
+  });
+
+  it("resumes a workout with exercises removed or added, not one from an older plan", () => {
+    const extra = extraExercise({ id: "e3", name: "Cable row" }, null, "x");
+    expect(canResume([plan[1]!, extra], plan)).toBe(true);
+    expect(canResume([{ ...plan[0]!, itemId: "old-item" }], plan)).toBe(false);
+    expect(canResume([], plan)).toBe(false);
+  });
+
+  it("saves added exercises like planned ones", () => {
+    const rows = setRowsFromDraft([extraExercise({ id: "e3", name: "Cable row" }, 35, "x")]);
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toMatchObject({
+      exercise_id: "e3",
+      planned_reps: "8-12",
+      planned_weight_kg: 35,
+      weight_kg: 35,
+      reps: 8,
+    });
   });
 });

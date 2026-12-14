@@ -38,6 +38,8 @@ import { Empty, Loading, QueryError } from "@/components/states";
 import { ExerciseBrowser } from "@/features/gym/ExerciseBrowser";
 import { ReadyBadge, isReady, useExerciseSessions } from "@/features/gym/progress-ui";
 import { estimateMinutes } from "@/features/gym/workout";
+import { useWeightEstimate } from "@/features/gym/use-estimate";
+import { parseRepRange } from "@/features/gym/progress";
 import {
   gym,
   planQuery,
@@ -173,6 +175,7 @@ function SessionPage() {
   const navigate = useNavigate();
   const invalidate = useInvalidateGym();
   const { data: sessions = [], isLoading, isError, refetch } = useQuery(planQuery);
+  const estimate = useWeightEstimate();
   const session = sessions.find((s) => s.id === id);
   const [picker, setPicker] = useState<
     { mode: "add" } | { mode: "swap"; item: SessionExercise } | null
@@ -196,10 +199,16 @@ function SessionPage() {
   async function pick(e: Exercise) {
     if (!picker || !session) return;
     try {
-      if (picker.mode === "add") await gym.addItem(session.id, e.id, items.length);
-      else await gym.updateItem(picker.item.id, { exercise_id: e.id });
+      // a new exercise starts at a weight estimated from your workouts (none when there is nothing to go on)
+      const reps = picker.mode === "add" ? 8 : (parseRepRange(picker.item.reps)?.min ?? 8);
+      const est = estimate(e, reps);
+      if (picker.mode === "add")
+        await gym.addItem(session.id, e.id, items.length, { weight_kg: est?.weight ?? null });
+      else
+        await gym.updateItem(picker.item.id, { exercise_id: e.id, weight_kg: est?.weight ?? null });
       await invalidate();
       setPicker(null);
+      if (est) toast.message(`${e.name}: ${est.weight} kg`, { description: est.basis });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not save");
     }

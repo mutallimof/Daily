@@ -16,7 +16,7 @@ export function PantrySheet({
       {/* The title and the close button stay put; only the part below them scrolls. */}
       <SheetContent
         side="bottom"
-        className="flex h-dvh w-full max-w-none flex-col gap-0 border-0 p-0 sm:rounded-none"
+        className="flex h-dvh w-full max-w-none flex-col gap-0 border-0 p-0 pt-[env(safe-area-inset-top)] sm:rounded-none [&>button:first-child]:top-[calc(0.75rem+env(safe-area-inset-top))]"
         onOpenAutoFocus={(e) => e.preventDefault()}
       >
         <header className="mx-auto flex h-[4.25rem] w-full max-w-3xl shrink-0 items-center pl-4 pr-16">

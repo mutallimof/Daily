@@ -253,12 +253,22 @@ export const gym = {
     }
     return copy;
   },
-  async saveBodyWeight(date: string, weight_kg: number) {
+  /** A weigh-in; body scan values are optional (left out: an earlier scan that day is kept). */
+  async saveBodyWeight(
+    date: string,
+    weight_kg: number,
+    scan: {
+      body_fat_pct?: number | null;
+      muscle_kg?: number | null;
+      water_pct?: number | null;
+    } = {},
+  ) {
     const user_id = await uid();
+    const given = Object.fromEntries(Object.entries(scan).filter(([, v]) => v != null));
     check(
       await supabase
         .from("body_weight_logs")
-        .upsert({ user_id, date, weight_kg }, { onConflict: "user_id,date" }),
+        .upsert({ user_id, date, weight_kg, ...given }, { onConflict: "user_id,date" }),
     );
   },
   async deleteBodyWeight(id: string) {

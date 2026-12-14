@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Bell, BellOff, Check, Info } from "lucide-react";
+import { ArrowLeft, Bell, BellOff, Check, Info, Minus, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +14,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { QueryError } from "@/components/states";
 import { BodyMap } from "@/features/gym/BodyMap";
+import { ExerciseBrowser } from "@/features/gym/ExerciseBrowser";
+import { useWeightEstimate } from "@/features/gym/use-estimate";
+import { ScanReminder } from "@/features/gym/ScanReminder";
 import { ExerciseGuide } from "@/features/gym/ExerciseGuide";
 import {
   exercisesQuery,
@@ -31,7 +34,18 @@ import {
 } from "@/features/gym/rest-notify";
 import { feedback } from "@/lib/feedback";
 import { weightUpdates, type WeightUpdate } from "@/features/gym/progress";
-import { draftFromPlan, setRowsFromDraft, type DraftExercise } from "@/features/gym/workout";
+import {
+  canResume,
+  draftFromPlan,
+  extraExercise,
+  isExtra,
+  planAdditions,
+  setRowsFromDraft,
+  withSetAdded,
+  withSetRemoved,
+  type DraftExercise,
+  type PlanAddition,
+} from "@/features/gym/workout";
 import { cn } from "@/lib/utils";
 import { useSkin } from "@/lib/skins";
 import { WorkoutHero } from "@/features/skins/WorkoutHero";
@@ -70,10 +84,16 @@ function WorkoutPage() {
   const session = sessions?.find((s) => s.id === id);
   const { data: library } = useQuery(exercisesQuery);
   const [info, setInfo] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const estimate = useWeightEstimate();
 
   const [state, setState] = useState<Saved | null>(null);
   const [saving, setSaving] = useState(false);
-  const [offer, setOffer] = useState<WeightUpdate[] | null>(null);
+  /** After saving: plan changes to offer (new weights, exercises added today). Nothing changes unless accepted. */
+  const [offer, setOffer] = useState<{ weights: WeightUpdate[]; adds: PlanAddition[] } | null>(
+    null,
+  );
+  const [skip, setSkip] = useState<Set<string>>(new Set());
   const started = useRef(false);
   const skin = useSkin();
   const records = useQuery(recordsQuery);
@@ -87,10 +107,8 @@ function WorkoutPage() {
     started.current = true;
     const saved = load(id);
     const fresh = draftFromPlan(session.items);
-    const usable =
-      saved &&
-      saved.draft.length === fresh.length &&
-      saved.draft.every((d, i) => d.itemId === fresh[i]?.itemId);
+    // exercises taken out or added during the workout survive a reload
+    const usable = saved && canResume(saved.draft, fresh);
     setState(usable ? saved : { startedAt: new Date().toISOString(), draft: fresh });
   }, [session, id]);
 
@@ -134,16 +152,6 @@ function WorkoutPage() {
   if (isError) return <QueryError onRetry={() => refetch()} />;
   if (!session) return <p className="text-muted-foreground">Session not found.</p>;
   if (!state) return <div className="h-64 animate-pulse tile" />;
-  if (!session.items.length)
-    return (
-      <div className="space-y-3">
-        <p className="text-muted-foreground">This session has no exercises.</p>
-        <Link to="/gym/session/$id" params={{ id }} className="text-primary-ink underline">
-          Add exercises
-        </Link>
-      </div>
-    );
-
   function update(ei: number, si: number, patch: Partial<DraftExercise["sets"][number]>) {
     setState(
       (s) =>
@@ -155,6 +163,49 @@ function WorkoutPage() {
               : { ...e, sets: e.sets.map((x, j) => (j === si ? { ...x, ...patch } : x)) },
           ),
         },
+    );
+  }
+
+  function changeExercise(ei: number, change: (e: DraftExercise) => DraftExercise) {
+    setState((s) => s && { ...s, draft: s.draft.map((e, i) => (i === ei ? change(e) : e)) });
+  }
+
+  /** Takes an exercise out of this workout only (the plan stays). Undo puts it back where it was. */
+  function removeExercise(ei: number) {
+    const gone = state?.draft[ei];
+    if (!gone) return;
+    setState((s) => s && { ...s, draft: s.draft.filter((_, i) => i !== ei) });
+    toast(`${gone.name} removed from this workout`, {
+      action: {
+        label: "Undo",
+        onClick: () =>
+          setState(
+            (s) =>
+              s && {
+                ...s,
+                draft: [...s.draft.slice(0, ei), gone, ...s.draft.slice(ei)],
+              },
+          ),
+      },
+    });
+  }
+
+  function addExercise(e: { id: string; name: string; family: string; equipment: string }) {
+    const est = estimate(e, 8);
+    const ex = {
+      ...extraExercise(e, est?.weight ?? null),
+      note: est?.basis ?? "New for you: start light",
+    };
+    setState((s) => s && { ...s, draft: [...s.draft, ex] });
+    setAdding(false);
+    feedback("tap");
+    // let the new card render, then bring it into view
+    window.setTimeout(
+      () =>
+        document
+          .getElementById(`ex-${ex.itemId}`)
+          ?.scrollIntoView?.({ behavior: "smooth", block: "center" }),
+      80,
     );
   }
 
@@ -203,8 +254,11 @@ function WorkoutPage() {
         toast.success(`🏆 New personal record${prs.length > 1 ? "s" : ""}: ${names.join(", ")}`);
       } else petCheer();
       toast.success("Workout saved");
-      if (ups.length) setOffer(ups);
-      else leave();
+      const adds = planAdditions(state.draft);
+      if (ups.length || adds.length) {
+        setSkip(new Set());
+        setOffer({ weights: ups, adds });
+      } else leave();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not save the workout");
     } finally {
@@ -213,10 +267,22 @@ function WorkoutPage() {
   }
 
   async function applyUpdates() {
-    if (!offer) return;
+    if (!offer || !session) return;
     try {
-      await Promise.all(offer.map((u) => gym.updateItem(u.itemId, { weight_kg: u.to })));
+      const weights = offer.weights.filter((u) => !skip.has(`w:${u.itemId}`));
+      const adds = offer.adds.filter((a) => !skip.has(`a:${a.exerciseId}`));
+      await Promise.all(weights.map((u) => gym.updateItem(u.itemId, { weight_kg: u.to })));
+      // one after another, so positions stay in order
+      let position = session.items.length;
+      for (const a of adds)
+        await gym.addItem(session.id, a.exerciseId, position++, {
+          sets: a.sets,
+          reps: a.reps,
+          weight_kg: a.weight,
+        });
       await invalidate();
+      if (adds.length)
+        toast.success(`Added to ${session.name}: ${adds.map((a) => a.name).join(", ")}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Could not update the plan");
     }
@@ -228,7 +294,7 @@ function WorkoutPage() {
   const names = new Map(state.draft.map((d) => [d.exerciseId, d.name]));
 
   return (
-    <div className="space-y-5 pb-24">
+    <div className="space-y-5 pb-44 md:pb-24">
       <Link
         to="/gym/session/$id"
         params={{ id }}
@@ -236,6 +302,8 @@ function WorkoutPage() {
       >
         <ArrowLeft className="h-4 w-4" /> {session.name}
       </Link>
+
+      <ScanReminder />
 
       {(() => {
         const cur = state.draft.find((e) => e.sets.some((x) => !x.done));
@@ -260,7 +328,8 @@ function WorkoutPage() {
         {state.draft.map((ex, ei) => (
           <section
             key={ex.itemId}
-            className="animate-rise space-y-3 tile p-4"
+            id={`ex-${ex.itemId}`}
+            className="animate-rise scroll-mb-48 space-y-3 tile p-4"
             style={{ animationDelay: `${Math.min(ei, 8) * 60}ms` }}
             aria-label={ex.name}
           >
@@ -284,22 +353,37 @@ function WorkoutPage() {
                 <p className="text-xs text-muted-foreground">
                   {ex.sets.length} × {ex.plannedReps}
                   {ex.plannedWeight != null && ` · ${ex.plannedWeight} kg`}
+                  {isExtra(ex) && " · added today"}
                 </p>
+                {ex.note && <p className="mt-0.5 text-xs text-primary-ink">{ex.note}</p>}
               </div>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="-mr-2 -mt-2 shrink-0"
-                aria-label={`How to do ${ex.name}`}
-                onClick={() => setInfo(ex.exerciseId)}
-              >
-                <Info className="h-5 w-5" />
-              </Button>
+              <div className="-mr-2 -mt-2 flex shrink-0">
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`How to do ${ex.name}`}
+                  onClick={() => setInfo(ex.exerciseId)}
+                >
+                  <Info className="h-5 w-5" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`Remove ${ex.name} from this workout`}
+                  onClick={() => removeExercise(ei)}
+                >
+                  <Trash2 className="h-5 w-5" />
+                </Button>
+              </div>
             </div>
             <div className="grid grid-cols-[1.5rem_1fr_1fr_2.75rem] items-center gap-2 text-xs text-muted-foreground">
               <span />
               <span>Reps</span>
-              <span>kg</span>
+              {library?.find((l) => l.id === ex.exerciseId)?.equipment === "dumbbell" ? (
+                <span title="Weight of one dumbbell">kg each</span>
+              ) : (
+                <span>kg</span>
+              )}
               <span aria-hidden />
               {ex.sets.map((s, si) => (
                 <SetRow
@@ -311,11 +395,41 @@ function WorkoutPage() {
                 />
               ))}
             </div>
+            <div className="flex gap-2">
+              <Button
+                variant="secondary"
+                className="h-11 flex-1"
+                onClick={() => changeExercise(ei, withSetAdded)}
+              >
+                <Plus className="mr-1 h-4 w-4" /> Set
+              </Button>
+              <Button
+                variant="secondary"
+                className="h-11 flex-1"
+                disabled={ex.sets.length <= 1}
+                aria-label={`Remove the last set of ${ex.name}`}
+                onClick={() => changeExercise(ei, withSetRemoved)}
+              >
+                <Minus className="mr-1 h-4 w-4" /> Set
+              </Button>
+            </div>
           </section>
         ))}
       </div>
 
-      <div className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4rem+0.75rem)] z-20 rounded-full border bg-card/95 p-1.5 shadow-pop backdrop-blur md:sticky md:inset-x-auto md:bottom-4">
+      {!state.draft.length && (
+        <p className="rounded-2xl border border-dashed border-input p-6 text-center text-sm text-muted-foreground">
+          No exercises in this workout. Add one below.
+        </p>
+      )}
+      <Button variant="outline" className="h-12 w-full" onClick={() => setAdding(true)}>
+        <Plus className="mr-1 h-5 w-5" /> Add exercise
+      </Button>
+
+      <div
+        data-pet-floor
+        className="fixed inset-x-3 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4rem+0.75rem)] z-20 rounded-full border bg-card/95 p-1.5 shadow-pop backdrop-blur md:sticky md:inset-x-auto md:bottom-4"
+      >
         {rest > 0 && (
           <div
             className="mx-1 mb-1.5 flex animate-rise items-center justify-between rounded-full bg-foreground px-4 py-2 text-background"
@@ -375,6 +489,18 @@ function WorkoutPage() {
         </div>
       </div>
 
+      <Dialog open={adding} onOpenChange={setAdding}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Add an exercise</DialogTitle>
+          </DialogHeader>
+          <p className="-mt-2 text-sm text-muted-foreground">
+            Only for this workout. The weight is estimated from what you have lifted.
+          </p>
+          <ExerciseBrowser onPick={addExercise} />
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={!!infoExercise} onOpenChange={(o) => !o && setInfo(null)}>
         <DialogContent>
           <DialogHeader>
@@ -403,18 +529,47 @@ function WorkoutPage() {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Update plan weight?</DialogTitle>
+            <DialogTitle>Update your plan?</DialogTitle>
           </DialogHeader>
-          <ul className="space-y-1 text-sm">
-            {offer?.map((u) => (
-              <li key={u.itemId} className="flex justify-between gap-2">
-                <span className="truncate">{names.get(u.exerciseId)}</span>
-                <span className="shrink-0 text-muted-foreground">
-                  {u.from} → <span className="font-medium text-foreground">{u.to} kg</span>
-                </span>
-              </li>
-            ))}
-          </ul>
+          <p className="-mt-2 text-sm text-muted-foreground">
+            Untick what should stay as it is. Nothing changes unless you press Update.
+          </p>
+          {!!offer?.weights.length && (
+            <fieldset className="space-y-1">
+              <legend className="mb-1 text-xs font-medium text-muted-foreground">
+                New weights
+              </legend>
+              {offer.weights.map((u) => (
+                <OfferRow
+                  key={u.itemId}
+                  checked={!skip.has(`w:${u.itemId}`)}
+                  onToggle={() => setSkip((x) => toggled(x, `w:${u.itemId}`))}
+                  label={names.get(u.exerciseId) ?? "Exercise"}
+                  detail={
+                    <>
+                      {u.from} → <span className="font-medium text-foreground">{u.to} kg</span>
+                    </>
+                  }
+                />
+              ))}
+            </fieldset>
+          )}
+          {!!offer?.adds.length && (
+            <fieldset className="space-y-1">
+              <legend className="mb-1 text-xs font-medium text-muted-foreground">
+                Added today: put in {session.name}?
+              </legend>
+              {offer.adds.map((a) => (
+                <OfferRow
+                  key={a.exerciseId}
+                  checked={!skip.has(`a:${a.exerciseId}`)}
+                  onToggle={() => setSkip((x) => toggled(x, `a:${a.exerciseId}`))}
+                  label={a.name}
+                  detail={`${a.sets} × ${a.reps}${a.weight != null ? ` · ${a.weight} kg` : ""}`}
+                />
+              ))}
+            </fieldset>
+          )}
           <DialogFooter className="gap-2">
             <Button
               variant="outline"
@@ -480,5 +635,37 @@ function SetRow({
         <Check className="h-5 w-5" />
       </button>
     </>
+  );
+}
+
+const toggled = (set: Set<string>, key: string) => {
+  const next = new Set(set);
+  if (next.has(key)) next.delete(key);
+  else next.add(key);
+  return next;
+};
+
+function OfferRow({
+  checked,
+  onToggle,
+  label,
+  detail,
+}: {
+  checked: boolean;
+  onToggle: () => void;
+  label: string;
+  detail: React.ReactNode;
+}) {
+  return (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+      <input
+        type="checkbox"
+        className="h-5 w-5 accent-primary"
+        checked={checked}
+        onChange={onToggle}
+      />
+      <span className="min-w-0 flex-1 truncate">{label}</span>
+      <span className="shrink-0 text-muted-foreground">{detail}</span>
+    </label>
   );
 }

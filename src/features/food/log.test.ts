@@ -174,6 +174,15 @@ describe("targets", () => {
     expect(suggestTargets({}).kcal).toBe(2000);
     expect(suggestTargets({ weight_kg: 30 }).kcal).toBe(1400);
   });
+  it("uses lean mass and training days when there is a body scan", () => {
+    // 67.8 kg at 12.8 % fat: lean 59.1 kg → 370 + 21.6 × 59.1 = 1,647 × 1.55 (4 days) = 2,553 → 2,550
+    const t = suggestTargets({ weight_kg: 67.8, body_fat_pct: 12.8, sessions_per_week: 4 });
+    expect(t.kcal).toBe(2550);
+    expect(t.protein_g).toBe(110); // 1.6 g per kg of body weight
+    expect(suggestTargets({ weight_kg: 67.8, body_fat_pct: 12.8, sessions_per_week: 2 }).kcal).toBe(
+      2250,
+    );
+  });
   it("macros never go negative and add up to about the energy", () => {
     for (const kcal of [800, 1500, 2300, 4000, 6000]) {
       const m = macrosFor(kcal, 120);
