@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Flame, Play, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { greeting, type HomeData } from "./data";
+import { daysUntil, greeting, type HomeData } from "./data";
+import { soonLabel } from "./today";
+import { ShowMe } from "./ShowMe";
 import { MyAvatar } from "@/features/pet/MyAvatar";
 import { itemArt } from "@/features/skins/art";
 
@@ -18,8 +20,28 @@ export function HomeWidgets({ d }: { d: HomeData }) {
   const now = new Date();
   const soon = d.soon[0];
   const word = d.next?.name.split(" ")[0]?.slice(0, 6).toUpperCase() ?? "REST";
+  const step = d.setup;
   return (
     <div className="relative mx-auto max-w-md space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+          Today ·{" "}
+          {now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}
+        </span>
+        {d.level != null && (
+          <span className="flex gap-1.5 text-xs font-bold">
+            <span className="flex h-8 items-center rounded-full bg-card px-2.5">
+              LVL <span className="led ml-1 text-primary">{String(d.level).padStart(2, "0")}</span>
+            </span>
+            <span className="flex h-8 items-center rounded-full bg-card px-2.5">
+              Streak{" "}
+              <span className="led ml-1 text-[#B9C46A]">
+                {String(d.streak ?? 0).padStart(2, "0")}
+              </span>
+            </span>
+          </span>
+        )}
+      </div>
       <div
         className={cn(
           w,
@@ -27,7 +49,7 @@ export function HomeWidgets({ d }: { d: HomeData }) {
         )}
         data-pet-perch
       >
-        <MyAvatar className="absolute bottom-2 right-2 h-20 w-20" />
+        <MyAvatar className={cn("absolute right-2 h-20 w-20", step ? "top-2" : "bottom-2")} />
         {greeting(now)}
         {d.name ? `, ${d.name}` : ""}.{" "}
         {d.next ? (
@@ -39,6 +61,18 @@ export function HomeWidgets({ d }: { d: HomeData }) {
           "No session planned yet."
         )}{" "}
         <b className="text-foreground">{d.itemCount}</b> things in the kitchen.
+        {step && (
+          <div className="-mr-20 mt-3 rounded-[18px] rounded-bl-md bg-[#F5F5F7] px-3 py-2.5 text-[13px] font-semibold leading-snug tracking-normal text-[#0E0E0E]">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.12em] opacity-55">
+              Setup · step {step.n} of {d.setupTotal}
+            </span>
+            {step.say}{" "}
+            <ShowMe
+              step={step}
+              className="font-bold text-[#C2410C] underline-offset-4 hover:underline"
+            />
+          </div>
+        )}
       </div>
       <div className="grid grid-cols-2 gap-3" data-pet-perch>
         <button
@@ -89,10 +123,29 @@ export function HomeWidgets({ d }: { d: HomeData }) {
             alt=""
             className="skin-bob absolute inset-x-3 top-1 h-28 w-[calc(100%-1.5rem)] object-contain [animation-delay:-1.2s]"
           />
-          <div className="absolute bottom-3 left-3.5">
-            <div className="text-[10px] font-bold uppercase tracking-[0.14em] opacity-60">Cook</div>
-            <div className="text-base font-extrabold">{d.recipeCount} recipes</div>
-          </div>
+          {d.tonight ? (
+            <div className="absolute inset-x-3.5 bottom-3">
+              <div className="text-[10px] font-bold uppercase tracking-[0.14em] opacity-60">
+                {d.tonight.slot === "lunch" ? "Lunch today" : "Dinner tonight"}
+              </div>
+              <div className="line-clamp-2 text-base font-extrabold leading-tight">
+                {d.tonight.title}
+              </div>
+              <div className="mt-0.5 truncate text-[11px] font-semibold">
+                {d.tonight.cook
+                  ? `${d.tonight.cook === "You" ? "You cook" : `${d.tonight.cook} cooks`}`
+                  : "No cook yet"}
+                {d.tonight.total > 0 && ` · ${d.tonight.have}/${d.tonight.total} in pantry`}
+              </div>
+            </div>
+          ) : (
+            <div className="absolute bottom-3 left-3.5">
+              <div className="text-[10px] font-bold uppercase tracking-[0.14em] opacity-60">
+                Cook
+              </div>
+              <div className="text-base font-extrabold">{d.recipeCount} recipes</div>
+            </div>
+          )}
         </Link>
         <Link
           to="/pantry"
@@ -114,11 +167,47 @@ export function HomeWidgets({ d }: { d: HomeData }) {
               className="absolute bottom-3 left-3.5 max-w-[80%] truncate rounded-full bg-[#3a1426] px-2.5 py-1 text-[11px] font-semibold"
               style={{ color: PINK }}
             >
-              {soon.name}
+              {soon.expires_on ? soonLabel(soon.name, daysUntil(soon.expires_on)) : soon.name}
             </span>
           )}
         </Link>
-        <div className={cn(w, "col-span-2 bg-card p-4")} style={{ animationDelay: "300ms" }}>
+        <Link
+          to="/pantry"
+          search={{ sheet: "cook", view: "nutrition" }}
+          className={cn(w, "p-4")}
+          style={{ background: "#B9C46A", color: "#1d1f12", animationDelay: "300ms" }}
+        >
+          <div className="text-[10px] font-bold uppercase tracking-[0.14em] opacity-65">Eaten</div>
+          <div className="led text-3xl leading-tight">{Math.round(d.eatenKcal)}</div>
+          <div className="text-[11px] font-semibold">
+            of {d.targetKcal.toLocaleString("en-GB")} kcal · {Math.round(d.eatenProtein)} g protein
+          </div>
+          <div className="mt-2 h-1.5 rounded-full bg-[#1d1f12]/20">
+            <div
+              className="h-full rounded-full bg-[#1d1f12]"
+              style={{
+                width: `${Math.min(100, (d.eatenKcal / Math.max(1, d.targetKcal)) * 100)}%`,
+              }}
+            />
+          </div>
+        </Link>
+        <Link
+          to="/pantry"
+          search={{ sheet: "cook", view: "shopping" }}
+          className={cn(w, "flex flex-col justify-between bg-card p-4")}
+          style={{ animationDelay: "330ms" }}
+        >
+          <span className="flex items-start justify-between">
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+              Shopping{d.members > 1 ? " · shared" : ""}
+            </span>
+            <span className="led text-2xl leading-none text-primary">
+              {String(d.shoppingCount).padStart(2, "0")}
+            </span>
+          </span>
+          <span className="mt-2 text-[13px] leading-snug">{d.shoppingLine}</span>
+        </Link>
+        <div className={cn(w, "col-span-2 bg-card p-4")} style={{ animationDelay: "360ms" }}>
           <div className="flex items-center justify-between">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary">
               <Flame className="h-4 w-4 text-primary" />

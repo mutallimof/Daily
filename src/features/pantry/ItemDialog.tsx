@@ -18,10 +18,18 @@ type Props = {
   locations: readonly PantryLocation[];
   /** Place preselected for a new item. */
   defaultLocationId?: string;
+  /** Open straight on the barcode scanner (the Pantry's Barcode button). */
+  startScanning?: boolean;
   onClose: () => void;
 };
 
-export function ItemDialog({ item, locations, defaultLocationId = "", onClose }: Props) {
+export function ItemDialog({
+  item,
+  locations,
+  defaultLocationId = "",
+  startScanning = false,
+  onClose,
+}: Props) {
   const invalidate = useInvalidatePantry();
   const categories = useCategoryOptions();
   const [name, setName] = useState(item?.name ?? "");
@@ -33,7 +41,7 @@ export function ItemDialog({ item, locations, defaultLocationId = "", onClose }:
   const [note, setNote] = useState(item?.note ?? "");
   const [icon, setIcon] = useState<string | null>(item?.icon ?? null);
   const [picking, setPicking] = useState(false);
-  const [scanning, setScanning] = useState(false);
+  const [scanning, setScanning] = useState(startScanning);
   const [busy, setBusy] = useState(false);
 
   const qty = Number(quantity);
