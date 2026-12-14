@@ -7,7 +7,36 @@ export type ScannedProduct = {
   quantity: number;
   unit: Unit;
   category: string;
+  /** Nutrition per 100 g (or 100 ml) when Open Food Facts has at least the energy. Used by the food log. */
+  per100?: Per100;
 };
+
+export type Per100 = {
+  kcal: number;
+  protein_g: number | null;
+  carbs_g: number | null;
+  fat_g: number | null;
+};
+
+const num = (v: unknown): number | null => {
+  const n = typeof v === "string" ? Number(v.replace(",", ".")) : v;
+  return typeof n === "number" && Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+/** Energy and macros per 100 g from Open Food Facts "nutriments"; kJ is turned into kcal when kcal is missing. */
+export function parseNutriments(raw: unknown): Per100 | null {
+  if (!raw || typeof raw !== "object") return null;
+  const n = raw as Record<string, unknown>;
+  const kj = num(n["energy-kj_100g"]) ?? num(n["energy_100g"]);
+  const kcal = num(n["energy-kcal_100g"]) ?? (kj === null ? null : kj / 4.184);
+  if (kcal === null || kcal > 1000) return null;
+  return {
+    kcal: Math.round(kcal * 10) / 10,
+    protein_g: num(n["proteins_100g"]),
+    carbs_g: num(n["carbohydrates_100g"]),
+    fat_g: num(n["fat_100g"]),
+  };
+}
 
 const CATEGORY: [RegExp, string][] = [
   [/frozen|surgel/, "frozen"],
@@ -58,7 +87,14 @@ export function parseOffProduct(code: string, json: unknown): ScannedProduct | n
     ? (p["categories_tags"] as unknown[]).join(" ").toLowerCase()
     : "";
   const category = CATEGORY.find(([re]) => re.test(tags))?.[1] ?? "other";
-  return { code, name: name.slice(0, 80), ...parseQuantity(str("quantity")), category };
+  const per100 = parseNutriments(p["nutriments"]);
+  return {
+    code,
+    name: name.slice(0, 80),
+    ...parseQuantity(str("quantity")),
+    category,
+    ...(per100 ? { per100 } : {}),
+  };
 }
 
 export const isBarcode = (s: string) => /^\d{8,14}$/.test(s);
@@ -70,7 +106,7 @@ export async function lookupBarcode(
 ): Promise<ScannedProduct | null> {
   if (!isBarcode(code)) return null;
   const res = await fetcher(
-    `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,product_name_en,generic_name,brands,quantity,categories_tags`,
+    `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_de,product_name_en,generic_name,brands,quantity,categories_tags,nutriments`,
   );
   if (!res.ok) return null;
   return parseOffProduct(code, await res.json());

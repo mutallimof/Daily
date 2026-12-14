@@ -190,6 +190,10 @@ export type Database = {
           onboarded: boolean;
           sessions_per_week: number | null;
           weight_kg: number | null;
+          carbs_target_g: number | null;
+          fat_target_g: number | null;
+          kcal_target: number | null;
+          protein_target_g: number | null;
         };
         Insert: {
           nickname?: string | null;
@@ -204,6 +208,10 @@ export type Database = {
           onboarded?: boolean;
           sessions_per_week?: number | null;
           weight_kg?: number | null;
+          carbs_target_g?: number | null;
+          fat_target_g?: number | null;
+          kcal_target?: number | null;
+          protein_target_g?: number | null;
         };
         Update: {
           nickname?: string | null;
@@ -218,6 +226,10 @@ export type Database = {
           onboarded?: boolean;
           sessions_per_week?: number | null;
           weight_kg?: number | null;
+          carbs_target_g?: number | null;
+          fat_target_g?: number | null;
+          kcal_target?: number | null;
+          protein_target_g?: number | null;
         };
         Relationships: [];
       };
@@ -508,6 +520,63 @@ export type Database = {
           id?: string;
           requester?: string;
           status?: string;
+        };
+        Relationships: [];
+      };
+      food_log: {
+        Row: {
+          barcode: string | null;
+          carbs_g: number | null;
+          created_at: string;
+          eaten_at: string;
+          fat_g: number | null;
+          grams: number | null;
+          id: string;
+          kcal: number;
+          plan_id: string | null;
+          portions: number | null;
+          protein_g: number | null;
+          recipe_id: string | null;
+          slot: string;
+          source: string;
+          title: string;
+          user_id: string;
+        };
+        Insert: {
+          barcode?: string | null;
+          carbs_g?: number | null;
+          created_at?: string;
+          eaten_at?: string;
+          fat_g?: number | null;
+          grams?: number | null;
+          id?: string;
+          kcal: number;
+          plan_id?: string | null;
+          portions?: number | null;
+          protein_g?: number | null;
+          recipe_id?: string | null;
+          slot: string;
+          source: string;
+          title: string;
+          user_id?: string;
+        };
+        Update: {
+          barcode?: string | null;
+          carbs_g?: number | null;
+          created_at?: string;
+          eaten_at?: string;
+          fat_g?: number | null;
+          grams?: number | null;
+          id?: string;
+          kcal?: number;
+          plan_id?: string | null;
+          portions?: number | null;
+          protein_g?: number | null;
+          recipe_id?: string | null;
+          slot?: string;
+          source?: string;
+          title?: string;
+          user_id?: string;
         };
         Relationships: [];
       };

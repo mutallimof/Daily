@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 import { useSkin } from "@/lib/skins";
 import { CookHero } from "@/features/skins/CookHero";
 import { ChatTab } from "./ChatTab";
-import { NutritionTab } from "./NutritionTab";
+import { Link } from "@tanstack/react-router";
+import { FoodLog } from "@/features/food/FoodLog";
 import { PlanTab } from "./PlanTab";
 import { RecipesTab } from "./RecipesTab";
 import { ShoppingTab } from "./ShoppingTab";
@@ -14,7 +15,7 @@ const VIEWS = [
   { id: "recipes", label: "Recipes", icon: NotebookText },
   { id: "chat", label: "Ask AI", icon: Sparkles },
   { id: "shopping", label: "Shopping", icon: ShoppingCart },
-  { id: "nutrition", label: "Nutrition", icon: Salad },
+  { id: "nutrition", label: "Food log", icon: Salad },
 ] as const;
 
 type View = (typeof VIEWS)[number]["id"];
@@ -35,7 +36,18 @@ export function CookPage({ initialView }: { initialView?: View | undefined } = {
         {view === "recipes" && <RecipesTab />}
         {view === "chat" && <ChatTab />}
         {view === "shopping" && <ShoppingTab />}
-        {view === "nutrition" && <NutritionTab />}
+        {view === "nutrition" && (
+          <div className="space-y-4">
+            <FoodLog />
+            <Link
+              to="/pantry"
+              search={{ sheet: "settings", section: "nutrition" }}
+              className="block min-h-11 py-3 text-center text-sm text-muted-foreground underline-offset-4 hover:underline"
+            >
+              Edit the nutrition table
+            </Link>
+          </div>
+        )}
       </div>
       <div
         role="tablist"

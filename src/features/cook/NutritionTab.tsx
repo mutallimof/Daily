@@ -8,7 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Empty, Loading, QueryError } from "@/components/states";
 import { asOptions, Choice } from "@/features/pantry/ui";
 import { cook, nutritionQuery, useInvalidateCook, type NutritionDbRow } from "./data";
-import { EatenSection } from "./EatenSection";
 import { ingredientKey } from "./names";
 import { BASIS_LABEL, isBasis, type NutritionBasis } from "./nutrition";
 
@@ -27,7 +26,6 @@ export function NutritionTab() {
 
   return (
     <div className="space-y-6">
-      <EatenSection />
       <div className="space-y-4">
         <h2 className="text-xl font-semibold">Foods</h2>
         <div className="flex gap-2">
